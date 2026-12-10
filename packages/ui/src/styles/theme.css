@@ -40,6 +40,10 @@
   --warning-foreground: #ffffff;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
+  /* 0.9 (A6): status TEXT on its own 15 % tint (Badge, chips). ≥ 4.6:1 on the tint over --background, --card and --muted. */
+  --success-text: #046a4d;
+  --warning-text: #984207;
+  --destructive-text: #b01b1b;
   /* Laurel gold UI tokens: --gold for 1px borders/rings/icons; --gold-tint + --foreground (15.58:1 AAA) for badges */
   --gold: #b6924b;
   --gold-tint: #f8f3e8;
@@ -52,7 +56,9 @@
   --gold-metal-end: #d9bc80;
   --gold-edge: #a5843f;
   --border: #dcdde6;
-  --input: #c9cad4;
+  /* 0.9 (A6): control edge (fields, outline buttons, checkbox, switch track). Was #c9cad4 = 1.51:1 on --background;
+     now 3.40:1 on --background, 3.67:1 on --card, 3.17:1 on --muted (WCAG 1.4.11 ≥ 3:1). Same steel hue, toward navy. */
+  --input: #838498;
   --ring: #b6924b;
   --logo-ring: #16173a;
   --bar: #16173a;
@@ -93,6 +99,10 @@
   --warning-foreground: #0c0d24;
   --destructive: #f87171;
   --destructive-foreground: #0c0d24;
+  --success-text: #34d399;
+  --warning-text: #fbbf24;
+  /* 0.9 (A6): #f87171 on its tint over --muted was 4.43:1; now ≥ 4.91:1 */
+  --destructive-text: #f98080;
   --gold: #d8bf8c;
   --gold-tint: #26233d;
   /* text ON solid gold (Button gold, nav counts): stays navy, 9.65:1 on #d8bf8c. Text on --gold-tint uses --foreground. */
@@ -104,7 +114,8 @@
   --gold-metal-end: #d9bc80;
   --gold-edge: #8e6d2f;
   --border: #2b2e63;
-  --input: #383c7a;
+  /* 0.9 (A6): was #383c7a = 1.72:1 on --card; now 3.47:1 on --background, 3.13:1 on --card. */
+  --input: #616596;
   --ring: #d8bf8c;
   --logo-ring: #d8bf8c;
   --bar: #0c0d24;
@@ -150,6 +161,9 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success-text: var(--success-text);
+  --color-warning-text: var(--warning-text);
+  --color-destructive-text: var(--destructive-text);
   --color-gold: var(--gold);
   --color-gold-tint: var(--gold-tint);
   --color-bar: var(--bar);

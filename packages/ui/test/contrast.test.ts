@@ -1,0 +1,37 @@
+/**
+ * 0.9 (A6): WCAG contrast of the theme tokens, computed from theme.css itself, light and dark.
+ * Control edges (--input) ≥ 3:1 on every surface a control sits on (WCAG 1.4.11); status text on its own 15 % tint
+ * (Badge success / warning / danger) ≥ 4.5:1 (WCAG 1.4.3). If you change a colour in theme.css, this must stay green.
+ */
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+import { describe, expect, it } from "vitest"
+
+const css = readFileSync(resolve(__dirname, "../src/styles/theme.css"), "utf8")
+function block(sel: string): Record<string, string> {
+  const start = css.indexOf(sel + " {"), body = css.slice(start, css.indexOf("}", start))
+  const out: Record<string, string> = {}
+  for (const m of body.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})/g)) out[m[1]] = m[2]
+  return out
+}
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+const lin = (c: number) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2])
+export const ratio = (a: number[], b: number[]) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+/** color-mix(fg a, bg) in sRGB, rounded like a browser paints it. */
+const over = (fg: number[], bg: number[], a: number) => fg.map((v, i) => Math.round(v * a + bg[i] * (1 - a)))
+
+describe.each([[":root", "light"], [".dark", "dark"]])("theme %s (%s)", (sel) => {
+  const t = block(sel)
+  const surfaces = ["background", "card"]
+  it("ratio helper matches the WCAG reference (black on white = 21)", () => { expect(ratio([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5) })
+  it("--input (control edge) ≥ 3:1 on --background and --card", () => {
+    for (const s of surfaces) expect(ratio(rgb(t.input), rgb(t[s])), "--input on --" + s).toBeGreaterThanOrEqual(3)
+  })
+  it("Badge status text ≥ 4.5:1 on its own 15 % tint (over --background, --card, --muted)", () => {
+    for (const k of ["success", "warning", "destructive"]) for (const s of [...surfaces, "muted"]) {
+      const fill = over(rgb(t[k]), rgb(t[s]), 0.15)
+      expect(ratio(rgb(t[k + "-text"]), fill), "--" + k + "-text on " + k + "/15 over --" + s).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+})

@@ -5,9 +5,9 @@ const badgeVariants = cva("inline-flex items-center gap-1 rounded-full px-2.5 py
   variants: { variant: {
     neutral: "bg-muted text-muted-foreground",
     info: "bg-primary/12 text-primary",
-    success: "bg-success/15 text-success",
-    warning: "bg-warning/15 text-warning",
-    danger: "bg-destructive/15 text-destructive",
+    success: "bg-success/15 text-success-text",
+    warning: "bg-warning/15 text-warning-text",
+    danger: "bg-destructive/15 text-destructive-text",
     gold: "bg-gold-tint text-foreground ring-1 ring-inset ring-gold/35",
   } },
   defaultVariants: { variant: "neutral" },
