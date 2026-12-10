@@ -50,12 +50,43 @@ export function Switch({ className, haptic = true, onCheckedChange, ...p }: Reac
   )
 }
 
-/** Radio list. Dot springs in. Rows are 44 px tall so a thumb can hit them. */
-export function RadioGroup({ className, ...p }: React.ComponentProps<typeof RG.Root>) {
-  return <RG.Root className={cn("grid gap-1", className)} {...p} />
+const RadioVariant = React.createContext<"list" | "card">("list")
+
+/**
+ * Radio list. Dot springs in. Rows are 44 px tall so a thumb can hit them.
+ * 0.9: variant="card" = choice cards (icon tile + title + one line + optional count chip), 2 per row from 640 px, stacked below.
+ */
+export function RadioGroup({ className, variant = "list", ...p }: React.ComponentProps<typeof RG.Root> & { /** 0.9: "card" = choice cards. Default "list". */ variant?: "list" | "card" }) {
+  return <RadioVariant.Provider value={variant}>
+    <RG.Root className={cn(variant === "card" ? "grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2" : "grid gap-1", className)} {...p} />
+  </RadioVariant.Provider>
 }
-/** Use for one option inside a RadioGroup (label text as children, 44 px row). For independent yes/no options use Checkbox instead. */
-export function RadioGroupItem({ className, children, ...p }: React.ComponentProps<typeof RG.Item>) {
+/**
+ * Use for one option inside a RadioGroup (label text as children, 44 px row). In a variant="card" group pass title /
+ * description / icon / count instead of children. For independent yes/no options use Checkbox instead.
+ */
+export function RadioGroupItem({ className, children, title, description, icon, count, ...p }: Omit<React.ComponentProps<typeof RG.Item>, "title"> & {
+  /** card: bold title. */ title?: React.ReactNode
+  /** card: one muted line under the title. */ description?: React.ReactNode
+  /** card: icon in the 40 px tile. */ icon?: React.ReactNode
+  /** card: small chip under the text ("3 ມື້ນີ້"); hidden when empty or 0. */ count?: React.ReactNode
+}) {
+  const variant = React.useContext(RadioVariant)
+  if (variant === "card") return (
+    <RG.Item className={cn("vks-press group relative grid min-h-[7.25rem] min-w-0 grid-cols-[2.5rem_minmax(0,1fr)] content-start items-start gap-x-3 gap-y-1 rounded-2xl border border-input bg-card px-4 py-3.5 text-left text-foreground transition-[border-color,box-shadow] duration-150",
+      "hover:border-[color-mix(in_oklab,var(--primary)_45%,var(--border))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      "data-[state=checked]:border-primary data-[state=checked]:shadow-[inset_0_0_0_1px_var(--primary)] disabled:cursor-not-allowed disabled:opacity-50", className)} {...p}>
+      <span aria-hidden className="row-span-2 grid size-10 place-items-center rounded-xl bg-primary/10 text-primary [&_svg]:size-5">{icon}</span>
+      <span className="min-w-0 leading-normal">
+        <b className="block pr-6 text-base font-bold leading-snug">{title ?? children}</b>
+        {description && <small className="block text-sm leading-normal text-muted-foreground">{description}</small>}
+      </span>
+      {count !== undefined && count !== null && count !== "" && count !== 0 && <span className="col-start-2 inline-flex justify-self-start rounded-full bg-primary/12 px-2.5 py-0.5 text-xs font-semibold leading-normal text-primary">{count}</span>}
+      <span aria-hidden className="absolute right-3 top-3 flex size-5 items-center justify-center rounded-full border-[1.5px] border-input bg-card group-data-[state=checked]:border-primary">
+        <span className="size-2.5 scale-0 rounded-full bg-primary transition-transform duration-300 ease-[var(--ease-spring)] group-data-[state=checked]:scale-100" />
+      </span>
+    </RG.Item>
+  )
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-1 text-sm has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
       <RG.Item className={cn("vks-cb flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] border-input bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=checked]:border-success", className)} {...p}>
