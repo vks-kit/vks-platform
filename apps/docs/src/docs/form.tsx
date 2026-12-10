@@ -6,6 +6,7 @@ import { Pencil, Lock } from "@vks-kit/ui/icons"
 import { fmtKip } from "@vks-kit/core"
 import type { Doc } from "./types"
 import { FieldErrorDemo, HeadSlotDemo, Phone030Demo, ComboFooterDemo } from "./kit090"
+import { SectionCardDemo, RadioCardsDemo, ReceiptDemo } from "./kit092"
 
 const Row = ({ label, out, children }: { label: string; out: string; children: React.ReactNode }) => (
   <div className="grid min-w-0 gap-1.5"><Label>{label}</Label>{children}<code className="truncate text-xs text-muted-foreground">value = {out}</code></div>
@@ -165,7 +166,7 @@ export const formDocs: Doc[] = [
   {
     slug: "form-dialog", name: "Form dialog", group: "Form", badge: "New",
     desc: "The frame for every form in a popup: sticky title and footer, only the body scrolls and never sideways. sm / md / lg widths on desktop, a sheet on a phone. Field = label + control + error or hint; FormSection = a muted group title.",
-    file: "packages/ui/src/components/form-dialog.tsx", importLine: 'import { FormDialogContent, Field, FormSection, FormActions, FoldSection, scrollToFirstError, type FormDialogSize } from "@vks-kit/ui"',
+    file: "packages/ui/src/components/form-dialog.tsx", importLine: 'import { FormDialogContent, Field, FormSection, FormActions, FoldSection, scrollToFirstError, type FormDialogSize, type FormSectionTone } from "@vks-kit/ui"',
     demo: () => <FormDialogDemo />,
     code: `<Dialog open={open} onOpenChange={setOpen}>
   <FormDialogContent size="md" title="ເພີ່ມສະຖານທີ່"
@@ -186,8 +187,17 @@ const save = () => { const e = validate(); setErr(e); if (Object.keys(e).length)
       { id: "below-title", title: "0.9: a choice under the title (belowTitle)", note: "The dialog's own start choice sits in the sticky header, not in the form column (HR ຮັບເຂົ້າວຽກ: ຄົນໃໝ່ · ຮັບກັບຄືນ).", demo: () => <HeadSlotDemo />,
         code: `<FormDialogContent title="ຮັບເຂົ້າວຽກ"
   belowTitle={<ToggleGroup type="single" variant="segmented" value={kind} onValueChange={(x) => x && setKind(x)} className="w-full sm:w-auto">…</ToggleGroup>}
-  footer={…}>…</FormDialogContent>` }],
+  footer={…}>…</FormDialogContent>` },
+      { id: "section-card", title: "0.9: FormSection variant=\"card\" (icon tile + title + sub)", note: "The HR section card: 36 px icon tile (tone tints the tile only), 16 px bold title, one muted line, the fields as its body. grid = 2 columns from md, 1 on a phone. right = a chip or small button in the header.", demo: () => <SectionCardDemo />,
+        code: `<FormSection variant="card" icon={<User />} title="ຂໍ້ມູນສ່ວນຕົວ" sub="ຊື່ຕາມບັດປະຈຳຕົວ" grid>
+  <Field label="ຊື່" htmlFor="fn"><Input id="fn" /></Field>
+  <Field label="ນາມສະກຸນ" htmlFor="ln"><Input id="ln" /></Field>
+</FormSection>
+<FormSection variant="card" tone="warning" icon={<TriangleAlert />} title="ຄ່າປັບເມື່ອອອກ" right={<Badge variant="warning">2 ລາຍການ</Badge>}>…</FormSection>` }],
     props: [
+      { name: "FormSection: variant", type: '"title" | "card"', def: '"title"', desc: "0.9: card = bordered section card with icon / title / sub; children = the body (fields)." },
+      { name: "FormSection: icon / title / sub / right", type: "ReactNode", desc: "0.9 card: tile icon, 16 px heading, muted line, header end slot." },
+      { name: "FormSection: tone / grid / id", type: '"primary" | "danger" | "warning" | "success" / boolean / string', def: '"primary" / false', desc: "0.9 card: tile tint; 2-column body from md; id (the h3 gets id-title, section aria-labelledby)." },
       { name: "title / description", type: "ReactNode", desc: "Sticky header. Keep the description to one line." },
       { name: "footer", type: "ReactNode", desc: "Sticky footer, buttons right-aligned; respects the phone safe area." },
       { name: "size", type: '"sm" | "md" | "lg"', def: '"md"', desc: "Desktop width: 36 / 48 / 64 rem. A phone always gets the full-width sheet." },
@@ -280,11 +290,18 @@ workDaysText("1010100") // "ຈ ພ ສ"`,
   {
     slug: "facts", name: "Facts", group: "Form", badge: "New",
     desc: "The read-only half of view-first. Facts = label/value rows for a narrow side panel; FactGrid = label-over-value cells in 2 columns for a record popup. Empty values show —.",
-    file: "packages/ui/src/components/facts.tsx", importLine: 'import { Facts, FactGrid } from "@vks-kit/ui"',
+    file: "packages/ui/src/components/facts.tsx", importLine: 'import { Facts, FactGrid, type ReceiptSection } from "@vks-kit/ui"',
     demo: () => <div className="grid w-full max-w-md gap-4"><Facts rows={factRows} /><FactGrid rows={[...factRows, ["ທີ່ຢູ່", "ບ້ານ ໂພນສະອາດ, ເມືອງ ສີສັດຕະນາກ, ນະຄອນຫຼວງວຽງຈັນ", true]]} /></div>,
     code: `<Facts rows={[["ລູກຄ້າ", c.name], ["ໂທ", c.phone], ["ໝາຍເຫດ", c.note]]} />
 <FactGrid rows={[["ລູກຄ້າ", c.name], ["ໂທ", c.phone], ["ທີ່ຢູ່", c.address, true]]} />  // true = full width`,
+    examples: [{ id: "receipt", title: "0.9: Facts variant=\"receipt\" (ຈະບັນທຶກ)", note: "What the save will write, live next to the form: headed sections split by dividers, label/value rows, amount lines with dotted leaders (third item true = not charged, struck through) and a total.", demo: () => <ReceiptDemo />,
+      code: `<Facts variant="receipt" label="ຈະບັນທຶກ" sections={[
+  { title: "ວັນທີ", rows: [["ແຈ້ງ", "01/12/2026"], ["ມື້ສຸດທ້າຍ", "15/12/2026"]] },
+  { title: "ຄ່າປັບ", lines: [["ເຄື່ອງແບບ", "300,000"], ["ແຈ້ງບໍ່ຮອດ 15 ມື້", "200,000", true]], total: ["ລວມ", "300,000 ກີບ"] },
+  { title: "ສິດຮັບຄືນ", body: <Badge variant="success">ຮັບຄືນໄດ້</Badge> },
+]} />` }],
     props: [
+      { name: "variant / sections / label", type: '"list" | "receipt" / ReceiptSection[] / string', def: '"list"', desc: "0.9: receipt = sections { title; rows?; lines?: [label, amount, off?][]; total?; body? } with dividers. label = accessible name." },
       { name: "rows (Facts)", type: "[label, value][]", desc: "" }, { name: "cols", type: '"6rem" | "8rem"', def: '"8rem"', desc: "Label column width." },
       { name: "rows (FactGrid)", type: "[label, value, wide?][]", desc: "wide spans both columns." },
     ],
@@ -453,7 +470,14 @@ phoneLaE164(phone)                                                              
   <RadioGroupItem value="day">ກະກາງເວັນ</RadioGroupItem>
   <RadioGroupItem value="night">ກະກາງຄືນ</RadioGroupItem>
 </RadioGroup>`,
-    props: [{ name: "value / onValueChange", type: "string / (v: string) => void", desc: "Radix RadioGroup props." }, { name: "disabled", type: "boolean", desc: "On an item: greys that row." }],
+    examples: [{ id: "cards", title: "0.9: variant=\"card\" (choice cards with counts)", note: "One question, 2–4 big choices (HR ເພີ່ມຜູ້ສະໝັກ: ສະໝັກແບບໃດ?). 2 per row from 640 px, stacked below; arrows move, Space picks (Radix). count = a small chip, hidden when 0.", demo: () => <RadioCardsDemo />,
+      code: `<RadioGroup variant="card" value={kind} onValueChange={setKind} aria-label="ສະໝັກແບບໃດ?">
+  <RadioGroupItem value="new" icon={<UserPlus />} title="ຄົນໃໝ່" description="ບໍ່ເຄີຍສະໝັກບໍ່ເຄີຍເຮັດວຽກ" />
+  <RadioGroupItem value="cc" icon={<CalendarDays />} title="ມີນັດຈາກສູນໂທ" description="ນັດມື້ນີ້" count="3 ມື້ນີ້" />
+</RadioGroup>` }],
+    props: [{ name: "value / onValueChange", type: "string / (v: string) => void", desc: "Radix RadioGroup props." }, { name: "disabled", type: "boolean", desc: "On an item: greys that row." },
+      { name: "variant", type: '"list" | "card"', def: '"list"', desc: "0.9: card = choice cards." },
+      { name: "RadioGroupItem: title / description / icon / count", type: "ReactNode", desc: "0.9 card: bold title, muted line, 40 px tile icon, count chip (hidden when empty or 0)." }],
     notes: ["More than ~5 options: use Select or Combobox. 2-3 short options in a row: ToggleGroup variant=\"segmented\"."],
   },
   {

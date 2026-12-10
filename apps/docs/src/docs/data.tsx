@@ -5,6 +5,7 @@ import { fmtKip, fmtKipShort } from "@vks-kit/core"
 import { Roadmap, DependencyMap } from "@vks-kit/ui"
 import { ApprovalCard, diffFields } from "@vks-kit/ui"
 import type { Doc } from "./types"
+import { TimelineIconDemo, StickyColDemo, PhoneRowsDemo, SlimStripDemo, PersonCardDemo } from "./kit092"
 
 type Row = { id: string; site: string; guard: string; time: string; status: string; shift: string; kip: number }
 const rows: Row[] = [
@@ -65,7 +66,7 @@ export const dataDocs: Doc[] = [
   {
     slug: "data-table", name: "Data table", group: "Data display", badge: "Mobile",
     desc: "A table on desktop that turns into cards on a phone when there are more than 4 columns. Loading, error and empty states built in.",
-    file: "packages/ui/src/components/data-table.tsx", importLine: 'import { DataTable, revealDelay, type Column } from "@vks-kit/ui"',
+    file: "packages/ui/src/components/data-table.tsx", importLine: 'import { DataTable, revealDelay, type Column, type DataTableSwipe } from "@vks-kit/ui"',
     demo: () => <DT />,
     code: `const cols: Column<Row>[] = [
   { key: "s", header: "ຈຸດ", cell: (r) => r.site, primary: true },
@@ -80,6 +81,18 @@ export const dataDocs: Doc[] = [
       { id: "reveal", title: "Rows fill in after loading", note: "When loading ends the rows fade in top to bottom, 40 ms apart, only the first 8 wait (whole list under 400 ms). skeletonRows = your page size so nothing jumps. reveal=\"none\" turns it off.", demo: () => <RevealDemo />, code: `<DataTable loading={loading} rows={rows} skeletonRows={8} reveal="stagger" … />` },
       { id: "error", title: "Error with retry", demo: () => <DT mode="error" />, code: `<DataTable error="ໂຫຼດບໍ່ສຳເລັດ" onRetry={refetch} … />` },
       { id: "empty", title: "Empty", demo: () => <DT mode="empty" />, code: `<DataTable rows={[]} emptyTitle="ຍັງບໍ່ມີຂໍ້ມູນ" … />` },
+      { id: "sticky-first", title: "0.9: stickyFirst (pinned name column)", note: "A wide table scrolls sideways and the first column stays put, with an opaque fill that follows the row (card / zebra / hover) and a 1 px edge.", demo: () => <StickyColDemo />,
+        code: `<DataTable mode="table" stickyFirst columns={cols} rows={people} rowKey={(p) => p.id} onRowClick={open} />` },
+      { id: "phone-rows", title: "0.9: phone rows with avatar, chip and swipe (rowsLook=\"list\")", note: "HR phone list: avatar (row: \"lead\") · name + status chip (row: \"chip\") on line 1, code · site on line 2, ⋯ on the right; 56 px rows in one card. swipe = the second action behind a left swipe (keep it in ⋯ too). rowsAt=\"always\" shows it at every width (here, so desktop can see it).", demo: () => <PhoneRowsDemo />,
+        code: `const cols: Column<Emp>[] = [
+  { key: "av", header: "", cell: (e) => <Avatar name={e.name} />, row: "lead" },
+  { key: "n", header: "ຊື່", cell: (e) => e.name, row: "title" },
+  { key: "s", header: "ສະຖານະ", cell: (e) => <Badge variant="success">ເຮັດວຽກ</Badge>, row: "chip" },
+  { key: "c", header: "ລະຫັດ", cell: (e) => e.code, row: "sub" },
+  { key: "a", header: "", cell: (e) => <IconButton label="ເພີ່ມເຕີມ" … />, row: "action" },
+]
+<DataTable mode="rows" rowsLook="list" columns={cols} rows={rows} rowKey={(e) => e.id} onRowClick={open}
+  swipe={{ label: "ລຶບ", icon: <Trash2 />, onAction: (e) => remove(e.id) }} />` },
     ],
     props: [
       { name: "columns", type: "{ key; header; cell(row); primary?; className? }[]", desc: "primary columns become the card title on a phone." },
@@ -90,7 +103,10 @@ export const dataDocs: Doc[] = [
       { name: "mode", type: '"auto" | "table" | "cards" | "rows"', def: '"auto"', desc: "auto = table on desktop, cards on a phone when there are more than 4 columns. table / cards force one layout." },
       { name: "sortValue (column)", type: "(row: T) => string | number | Date", desc: "Give it to a column to make its header sortable." },
       { name: "forceCards", type: "boolean", desc: "Deprecated: use mode=\"cards\". Still works." },
-      { name: "row (column)", type: '"title" | "sub" | "action"', desc: "With mode=\"rows\": title = line 1, sub = line 2 (joined with ·), action = the button on the right. Other columns are not shown on a phone." },
+      { name: "row (column)", type: '"title" | "sub" | "action" | "lead" | "chip"', desc: "With mode=\"rows\": title = line 1, sub = line 2 (joined with ·), action = the button on the right. 0.9: lead = left of both lines (Avatar), chip = after the title. Other columns are not shown on a phone." },
+      { name: "stickyFirst", type: "boolean", desc: "0.9: table view: the first column is pinned while the table scrolls sideways." },
+      { name: "rowsLook / rowsAt", type: '"cards" | "list" / "phone" | "always"', def: '"cards" / "phone"', desc: "0.9 mode=\"rows\": list = one card with 56 px rows split by lines; always = 2-line rows at every width." },
+      { name: "swipe / rowLabel", type: "{ label; icon?; onAction(row) } / (row) => string", desc: "0.9 mode=\"rows\": swipe-left second action (SwipeRow); accessible name of a tappable row." },
     ],
     notes: ["A long list a person works through on a phone (calls, tasks): mode=\"rows\". Two lines per row, ~8 rows per 360×780 screen, instead of ~2 label/value cards. Desktop still shows the table.",
       "Rows sit in a minmax(0,1fr) grid: a long line truncates, a row never gets wider than the screen (also inside SwipeRow)."],
@@ -141,7 +157,16 @@ const data = sortRows(rows, sort, (r, k) => r[k])
   { label: "ຊ້າ", value: "18", hint: "-4 ຈາກມື້ວານ", tone: "warning", icon: <Clock /> },
   { label: "ເງິນເດືອນ", value: fmtKipShort(482000000), hint: "+3.2%", icon: <Wallet /> },
 ]} />`,
-    props: [{ name: "items", type: '{ label; value: ReactNode; hint?; tone?; icon?: ReactNode; trend?: "up" | "down" | "flat"; spark?: number[] }[]', desc: "hint starting with + or - gets an automatic up/down arrow pill. spark draws a faint trend line behind the tile." }],
+    props: [{ name: "items", type: '{ label; value: ReactNode; hint?; tone?; icon?: ReactNode; trend?: "up" | "down" | "flat"; spark?: number[] }[]', desc: "hint starting with + or - gets an automatic up/down arrow pill. spark draws a faint trend line behind the tile." },
+      { name: "variant", type: '"tiles" | "slim"', def: '"tiles"', desc: "0.9: slim = ONE line ≤ 48 px, no card: \"label <b>value</b> suffix\" cells; scrolls sideways on a phone." },
+      { name: "items[].filter / items[].suffix", type: "string / string", desc: "0.9 slim: a cell with filter is a 44 px toggle button (aria-pressed); suffix = text after the number." },
+      { name: "active / onFilter / label", type: "string | null / (f: string | null) => void / string", desc: "0.9 slim: the filter that is on; pressing it again gives null; accessible name of the strip." }],
+    examples: [{ id: "slim", title: "0.9: variant=\"slim\" (numbers that filter)", note: "Report pages (SSO, ໃບເຕືອນ): one slim line instead of tiles. Plain sums stay text; a number that leads to a list is a button that filters it (press again to clear). device: both.", demo: () => <SlimStripDemo />,
+      code: `<KpiStrip variant="slim" label="ສະຫຼຸບ" active={filter} onFilter={setFilter} items={[
+  { label: "", value: "24", suffix: "ຄົນ" },
+  { label: "ຄ່າປັບລວມ", value: "1,200,000", suffix: "ກີບ" },
+  { label: "ຄົນ ≥ 2 ໃບ", value: "3", tone: "danger", filter: "rep" },
+]} />` }],
   },
   {
     slug: "timeline", name: "Timeline", group: "Data display", badge: "New",
@@ -156,6 +181,8 @@ const data = sortRows(rows, sort, (r, k) => r[k])
       { name: "items", type: '{ id; time; title; detail?; tone?: "success" | "warning" | "danger" | "neutral"; actor?; changes? }[]', desc: "" },
       { name: "items[].actor", type: "string", desc: "Audit trail: who did it. Shown after the time." },
       { name: "items[].changes", type: "{ field; label; from; to }[]", desc: "Audit trail: changed fields, old value struck through, then the new one. Build it with diffFields(before, after, { labels, ignore })." },
+      { name: "items[].icon", type: "ReactNode", desc: "0.9: a 28 px tinted circle with the icon instead of the dot (tint = tone; tone \"primary\" added)." },
+      { name: "items[].group", type: "string", desc: "0.9: group head (month) shown where the value changes. Keep items sorted." },
     ],
     examples: [
       { id: "audit", title: "Audit trail (who, what, when, diff)", note: "Same Timeline with actor and changes. diffFields skips fields that did not change; pass ignore for noise such as updatedAt.", demo: () => <div className="w-full max-w-sm"><Timeline items={[
@@ -167,6 +194,11 @@ const data = sortRows(rows, sort, (r, k) => r[k])
   id: e.id, time: e.at, actor: e.by, title: e.action,
   changes: diffFields(e.before, e.after, { labels: { shift: "ກະ", site: "ສະຖານທີ່" }, ignore: ["updatedAt"] }),
 }))} />` },
+      { id: "icons-months", title: "0.9: icons + month heads (profile ປະຫວັດ)", note: "Each event gets an icon circle in its tone; group puts a month head above the first event of each month.", demo: () => <TimelineIconDemo />,
+        code: `<Timeline items={[
+  { id: "2", group: "ທັນວາ 2026", time: "08/12/2026", title: "ຍ້າຍຈຸດ", icon: <ArrowRightLeft />, tone: "primary" },
+  { id: "1", group: "ສິງຫາ 2026", time: "15/08/2026", title: "ເລີ່ມວຽກ", icon: <BriefcaseBusiness /> },
+]} />` },
     ],
     notes: ["Audit rows are read-only. Never let the user edit history in place."],
   },
@@ -244,8 +276,12 @@ const data = sortRows(rows, sort, (r, k) => r[k])
         demo: () => <div className="flex items-center gap-4"><ProgressRing value={86} label="86%" /><ProgressRing value={42} tone="warning" size={80} label="42%" /></div>,
         code: `<ProgressRing value={86} label="86%" />
 <ProgressRing value={42} tone="warning" size={80} label="42%" />` },
+      { id: "person-card", title: "0.9: UserChip variant=\"card\" (chosen person)", note: "Top of every person form: who the form is about. meta = code · site, chip = status Badge, onChange shows ປ່ຽນ (back to the picker), danger = red edge.", demo: () => <PersonCardDemo />,
+        code: `<UserChip variant="card" name={p.name} meta={<><b>{p.code}</b> · {p.site}</>} chip={<Badge variant="success">ເຮັດວຽກ</Badge>}
+  onChange={reopenPicker} changeLabel="ປ່ຽນຄົນ" />` },
     ],
-    props: [{ name: "name", type: "string", desc: "Avatar: initials come from it." }, { name: "size", type: "number", def: "40", desc: "px" }, { name: "value / max / label", type: "number / number / string", def: "— / 100 / —", desc: "Progress." }],
+    props: [{ name: "name", type: "string", desc: "Avatar: initials come from it." }, { name: "size", type: "number", def: "40", desc: "px" }, { name: "value / max / label", type: "number / number / string", def: "— / 100 / —", desc: "Progress." },
+      { name: "UserChip: variant / meta / chip / onChange / changeLabel / danger", type: '"row" | "card" / ReactNode / ReactNode / () => void / ReactNode / boolean', def: '"row" / — / — / — / "ປ່ຽນ" / false', desc: "0.9 card: the chosen-person card." }],
   },
   {
     slug: "accordion", name: "Accordion", group: "Data display", badge: "Stable",

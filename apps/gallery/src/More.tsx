@@ -26,6 +26,8 @@ import { QrScanner, PhotoCapture, CaptureStamp, stampPhoto, stampTime } from "@v
 import { fmtKip, fmtKipShort, t, setLang, getLang } from "@vks-kit/core"
 import { DataDemo } from "../../docs/src/docs/more"
 import { FieldErrorDemo, AlertBoxDemo, OtherPillsDemo, DateRulesDemo, ConfirmSummaryDemo, Phone030Demo, ComboFooterDemo, HeadSlotDemo } from "../../docs/src/docs/kit090"
+import { SectionCardDemo, RadioCardsDemo, TimelineIconDemo, StickyColDemo, PhoneRowsDemo, SlimStripDemo, GapRailDemo, ReceiptDemo, PersonCardDemo } from "../../docs/src/docs/kit092"
+import { HrBoard } from "../../docs/src/docs/kit092-board"
 
 function FieldsGallery() {
   const [txt, setTxt] = React.useState(""); const [phone, setPhone] = React.useState(""); const [money, setMoney] = React.useState<number | null>(1500000)
@@ -640,7 +642,7 @@ function Kit090() {
   const T = ({ id, title, children }: { id: string; title: string; children: React.ReactNode }) => (
     <Card data-k1={id} className="min-w-0"><CardHeader><CardTitle className="text-base">{title}</CardTitle></CardHeader><CardContent className="grid min-w-0 gap-3">{children}</CardContent></Card>
   )
-  return <Sec id="kit-0-9" title="0.9 · HR options: Field optional + errors, Alert box, ອື່ນໆ pills, day rules + quick dates, confirm summary, 030 phone, combobox footer, dialog head slot">
+  return <Sec id="kit-0-9" title="0.9 · HR options: Field optional + errors, Alert box, ອື່ນໆ pills, day rules + quick dates, confirm summary, 030 phone, combobox footer, dialog head slot · K2: section card, radio cards, timeline icons, pinned column, phone rows, slim totals, section rail, rich kanban, receipt, person card">
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
       <T id="b1b2" title="B1 · B2 Field optional + error (role=alert, scroll to first error)"><FieldErrorDemo /></T>
       <T id="b3" title="B3 Alert variant box"><AlertBoxDemo /></T>
@@ -650,6 +652,21 @@ function Kit090() {
       <T id="b8" title="B8 PhoneInput allow030"><Phone030Demo /></T>
       <T id="b9" title="B9 Combobox footerAction"><ComboFooterDemo /></T>
       <T id="b10" title="B10 FormDialogContent belowTitle"><div className="flex"><HeadSlotDemo /></div></T>
+    </div>
+    <h3 className="mb-3 mt-8 text-base font-bold">K2 · B11–B20</h3>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+      <T id="b11" title="B11 FormSection variant=card"><SectionCardDemo /></T>
+      <T id="b12" title="B12 RadioGroup variant=card (title + count)"><RadioCardsDemo /></T>
+      <T id="b13" title="B13 Timeline icon + month heads"><TimelineIconDemo /></T>
+      <T id="b14" title="B14 DataTable stickyFirst"><StickyColDemo /></T>
+      <T id="b15" title="B15 DataTable rows: 2 lines + swipe (rowsLook=list)"><PhoneRowsDemo /></T>
+      <T id="b16" title="B16 KpiStrip variant=slim (numbers filter)"><SlimStripDemo /></T>
+      <T id="b19" title="B19 Facts variant=receipt"><ReceiptDemo /></T>
+      <T id="b20" title="B20 UserChip variant=card"><PersonCardDemo /></T>
+    </div>
+    <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4">
+      <T id="b17" title="B17 Wizard layout=rail + gaps (✓ ຄົບ / ຍັງວ່າງ N / ຂາດ N)"><GapRailDemo /></T>
+      <T id="b18" title="B18 Kanban chips +N · actions · onMove confirm · day groups"><HrBoard /></T>
     </div>
   </Sec>
 }

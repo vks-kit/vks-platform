@@ -7,18 +7,29 @@
 - Live docs: #/docs/kanban
 
 ```ts
-import { Kanban, moveCard, type KanbanCard } from "@vks-kit/ui/kanban"
+import { Kanban, moveCard, chipOverflow, groupCards, type KanbanCard, type KanbanMove, type KanbanGroup, type KanbanChip } from "@vks-kit/ui/kanban"
 ```
 
 ## When to use
 
-- **Kanban**: Task board. Desktop: drag cards between columns (mouse drags after 4 px; keyboard: Space + arrows; cards move live while dragging). Desktop columns stay on one row and share the width (min 8.5rem); more than fit scroll sideways, never wrap to a second row. Phone: no dragging — one column per screen with a tab strip (name + count) and swipe between columns; a tap opens the "move to" sheet, or with phoneTap="open" the card itself (onOpen). Use for status boards (todo / doing / done); for a plain list use ListGroup instead. Import from "@vks-kit/ui/kanban".
+- **Kanban**: Task board. Desktop: drag cards between columns (mouse drags after 4 px; keyboard: Space + arrows; cards move live while dragging). Desktop columns stay on one row and share the width (min 8.5rem); more than fit scroll sideways, never wrap to a second row. Phone: no dragging — one column per screen with a tab strip (name + count) and swipe between columns; a tap opens the "move to" sheet, or with phoneTap="open" the card itself (onOpen). 0.9: rich cards (chips row with +N, action row, gold edge) or renderCard, an onMove confirm hook (e.g. open the stage dialog; false puts the card back) and groups = day buckets inside each column. Use for status boards (todo / doing / done); for a plain list use ListGroup instead. Import from "@vks-kit/ui/kanban".
 
 ## Example
 
 ```tsx
 <Kanban columns={[{ id: "todo", title: "ຕ້ອງເຮັດ" }, { id: "done", title: "ສຳເລັດ" }]}
   cards={cards} onChange={(next, { id, to }) => { setCards(next); save(id, to) }} />
+```
+
+### 0.9: HR ຮັບສະໝັກ board (chips, actions, confirm, day groups)
+
+Drag a card to another column (or press its stage button): a ConfirmDialog asks first; ຍົກເລີກ puts the card back. ລໍຖ້າສຳພາດ is split into ມື້ນີ້ · ມື້ອື່ນ · ຕໍ່ໄປ.
+
+```tsx
+<Kanban columns={cols} cards={cards.map((c) => ({ ...c, chips: chipsOf(c), actions: <Button size="sm" onClick={() => next(c)}>ສຳພາດ</Button> }))}
+  groups={[{ id: "today", title: "ມື້ນີ້", accent: true }, { id: "tomorrow", title: "ມື້ອື່ນ" }, { id: "later", title: "ຕໍ່ໄປ" }]}
+  onMove={({ card, to }) => askStageDialog(card, to)}   // Promise<boolean>
+  onChange={(next) => setCards(next)} phoneTap="open" onOpen={openApplicant} />
 ```
 
 ## Props
@@ -33,6 +44,10 @@ import { Kanban, moveCard, type KanbanCard } from "@vks-kit/ui/kanban"
 | onAdd | (column) => void |  | Shows a + button under each column. |
 | onOpen | (card) => void |  | Click / tap a card. |
 | emptyLabel / addLabel | string | "ລາກບັດມາວາງບ່ອນນີ້" / "ເພີ່ມບັດ" |  |
+| cards[].chips / cards[].actions / tone "gold" | { label; tone?; icon? }[] / ReactNode |  | 0.9: one chip row (maxChips, rest = +N with the full list in its title) and an action row over a divider (presses there never drag or open). gold edge for done. |
+| maxChips / renderCard | number / (card, { phone, lifted }) => ReactNode | 2 / — | 0.9: chips before +N; draw the card body yourself (frame, edge and action row stay). |
+| onMove | ({ id, from, to, card }) => boolean \| Promise<boolean> |  | 0.9: confirm before a card changes column (drag or phone sheet), e.g. open the stage dialog; false = the card goes back, onChange does not run. |
+| groups / cards[].group | { id; title; accent? }[] / string |  | 0.9: buckets inside each column (ມື້ນີ້ · ມື້ອື່ນ · ຕໍ່ໄປ) with a head and count; accent = gold dot. |
 
 ## Notes
 

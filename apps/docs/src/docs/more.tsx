@@ -242,7 +242,9 @@ export const moreDocs: Doc[] = [
     code: `<Kbd>Ctrl</Kbd> <Kbd>K</Kbd>
 <CopyButton value={code} />` },
   { slug: "step-progress", name: "Step progress", group: "Layout & navigation", badge: "New", desc: "Compact 'Step 2 of 4' bar for long phone forms where the full wizard header won't fit.", file: "packages/ui/src/components/wizard.tsx", importLine: imp("StepProgress"), demo: StepProgDemo,
-    code: `<StepProgress step={1} total={4} label="ລາຍງານເຫດການ" />` },
+    code: `<StepProgress step={1} total={4} label="ລາຍງານເຫດການ" />
+<StepProgress step={2} total={4} label="ທີ່ຢູ່" gaps={{ missing: 1, empty: 1 }} tried={tried} />   // 0.9: chip ຍັງວ່າງ 2 / ຂາດ 1`,
+    props: [{ name: "step / total / label", type: "number / number / ReactNode", desc: "" }, { name: "gaps / tried", type: "{ missing?; empty? } / boolean", desc: "0.9: state chip after the label (see Wizard gaps)." }] },
   { slug: "performance", name: "Performance tiers", group: "Foundations", badge: "New", desc: "High-end vs low-end phone mode. Lite drops blur, looping motion and heavy shadows.", file: "packages/ui/src/lib/perf.tsx", importLine: imp("PerfProvider, initPerf, PerfToggle, usePerf"), demo: PerfDemo,
     code: `// main.tsx
 initPerf()   // sets <html data-perf> before first paint

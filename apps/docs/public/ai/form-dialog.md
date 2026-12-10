@@ -7,14 +7,14 @@
 - Live docs: #/docs/form-dialog
 
 ```ts
-import { FormDialogContent, Field, FormSection, FormActions, FoldSection, scrollToFirstError, type FormDialogSize } from "@vks-kit/ui"
+import { FormDialogContent, Field, FormSection, FormActions, FoldSection, scrollToFirstError, type FormDialogSize, type FormSectionTone } from "@vks-kit/ui"
 ```
 
 ## When to use
 
 - **FormDialogContent**: Use for any form inside a Dialog: sticky header + footer, only the body scrolls (never sideways), sm/md/lg widths on desktop, sheet on phone; for a yes/no question use ConfirmDialog instead.
 - **Field**: Use for one labelled control in a form (label, the control, then an error or a muted hint); for a read-only value use Facts instead.
-- **FormSection**: Use for a muted section title between groups of fields in a form body; for a page title use PageHeader instead.
+- **FormSection**: Use for a muted section title between groups of fields in a form body; with variant="card" (0.9) it is the whole section card: icon tile + title + sub line, the fields as its body (grid = 2 columns from md). For a page title use PageHeader instead.
 - **FormActions**: Use for the buttons of a FormDialogContent footer: one main action, up to two secondary ones, and any rarer ones (edit, delete, block). Desktop: everything in one row. Phone: the main action full width + a "⋯" button that opens an ActionSheet with the rest, so a footer never wraps into two rows of five buttons. For a yes/no use ConfirmDialog.
 - **FoldSection**: Use for a part of a long form that can fold on a phone (details that are not needed every time). The header shows what is still missing, so nobody has to open it to know; desktop shows the section open with a plain title. For a fixed section title use FormSection instead.
 
@@ -62,10 +62,25 @@ The dialog's own start choice sits in the sticky header, not in the form column 
   footer={…}>…</FormDialogContent>
 ```
 
+### 0.9: FormSection variant="card" (icon tile + title + sub)
+
+The HR section card: 36 px icon tile (tone tints the tile only), 16 px bold title, one muted line, the fields as its body. grid = 2 columns from md, 1 on a phone. right = a chip or small button in the header.
+
+```tsx
+<FormSection variant="card" icon={<User />} title="ຂໍ້ມູນສ່ວນຕົວ" sub="ຊື່ຕາມບັດປະຈຳຕົວ" grid>
+  <Field label="ຊື່" htmlFor="fn"><Input id="fn" /></Field>
+  <Field label="ນາມສະກຸນ" htmlFor="ln"><Input id="ln" /></Field>
+</FormSection>
+<FormSection variant="card" tone="warning" icon={<TriangleAlert />} title="ຄ່າປັບເມື່ອອອກ" right={<Badge variant="warning">2 ລາຍການ</Badge>}>…</FormSection>
+```
+
 ## Props
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
+| FormSection: variant | "title" \| "card" | "title" | 0.9: card = bordered section card with icon / title / sub; children = the body (fields). |
+| FormSection: icon / title / sub / right | ReactNode |  | 0.9 card: tile icon, 16 px heading, muted line, header end slot. |
+| FormSection: tone / grid / id | "primary" \| "danger" \| "warning" \| "success" / boolean / string | "primary" / false | 0.9 card: tile tint; 2-column body from md; id (the h3 gets id-title, section aria-labelledby). |
 | title / description | ReactNode |  | Sticky header. Keep the description to one line. |
 | footer | ReactNode |  | Sticky footer, buttons right-aligned; respects the phone safe area. |
 | size | "sm" \| "md" \| "lg" | "md" | Desktop width: 36 / 48 / 64 rem. A phone always gets the full-width sheet. |

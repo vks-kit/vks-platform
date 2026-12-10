@@ -36,6 +36,17 @@ import { Timeline, diffFields } from "@vks-kit/ui"
 }))} />
 ```
 
+### 0.9: icons + month heads (profile ປະຫວັດ)
+
+Each event gets an icon circle in its tone; group puts a month head above the first event of each month.
+
+```tsx
+<Timeline items={[
+  { id: "2", group: "ທັນວາ 2026", time: "08/12/2026", title: "ຍ້າຍຈຸດ", icon: <ArrowRightLeft />, tone: "primary" },
+  { id: "1", group: "ສິງຫາ 2026", time: "15/08/2026", title: "ເລີ່ມວຽກ", icon: <BriefcaseBusiness /> },
+]} />
+```
+
 ## Props
 
 | Prop | Type | Default | Notes |
@@ -43,6 +54,8 @@ import { Timeline, diffFields } from "@vks-kit/ui"
 | items | { id; time; title; detail?; tone?: "success" \| "warning" \| "danger" \| "neutral"; actor?; changes? }[] |  |  |
 | items[].actor | string |  | Audit trail: who did it. Shown after the time. |
 | items[].changes | { field; label; from; to }[] |  | Audit trail: changed fields, old value struck through, then the new one. Build it with diffFields(before, after, { labels, ignore }). |
+| items[].icon | ReactNode |  | 0.9: a 28 px tinted circle with the icon instead of the dot (tint = tone; tone "primary" added). |
+| items[].group | string |  | 0.9: group head (month) shown where the value changes. Keep items sorted. |
 
 ## Notes
 

@@ -12,7 +12,7 @@ import { KpiStrip } from "@vks-kit/ui"
 
 ## When to use
 
-- **KpiStrip**: Use for a row of 2-6 headline numbers at the top of a dashboard. For one big metric with a trend line use StatCard instead; for a chart use @vks-kit/ui/charts instead.
+- **KpiStrip**: Use for a row of 2-6 headline numbers at the top of a dashboard. For one big metric with a trend line use StatCard instead; for a chart use @vks-kit/ui/charts instead. 0.9: variant="slim" = ONE line ≤ 48 px, no card (report pages): "label <b>n</b> suffix" cells; an item with filter is a 44 px button that filters the list below (active / onFilter, press again to clear); a sum without filter stays plain text. Phone: scrolls sideways.
 
 ## Example
 
@@ -24,8 +24,23 @@ import { KpiStrip } from "@vks-kit/ui"
 ]} />
 ```
 
+### 0.9: variant="slim" (numbers that filter)
+
+Report pages (SSO, ໃບເຕືອນ): one slim line instead of tiles. Plain sums stay text; a number that leads to a list is a button that filters it (press again to clear). device: both.
+
+```tsx
+<KpiStrip variant="slim" label="ສະຫຼຸບ" active={filter} onFilter={setFilter} items={[
+  { label: "", value: "24", suffix: "ຄົນ" },
+  { label: "ຄ່າປັບລວມ", value: "1,200,000", suffix: "ກີບ" },
+  { label: "ຄົນ ≥ 2 ໃບ", value: "3", tone: "danger", filter: "rep" },
+]} />
+```
+
 ## Props
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | items | { label; value: ReactNode; hint?; tone?; icon?: ReactNode; trend?: "up" \| "down" \| "flat"; spark?: number[] }[] |  | hint starting with + or - gets an automatic up/down arrow pill. spark draws a faint trend line behind the tile. |
+| variant | "tiles" \| "slim" | "tiles" | 0.9: slim = ONE line ≤ 48 px, no card: "label <b>value</b> suffix" cells; scrolls sideways on a phone. |
+| items[].filter / items[].suffix | string / string |  | 0.9 slim: a cell with filter is a 44 px toggle button (aria-pressed); suffix = text after the number. |
+| active / onFilter / label | string \| null / (f: string \| null) => void / string |  | 0.9 slim: the filter that is on; pressing it again gives null; accessible name of the strip. |

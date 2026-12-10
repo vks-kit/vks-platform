@@ -1,7 +1,7 @@
 import * as React from "react"
 import type { Doc } from "./types"
 
-const L = (k: "Charts" | "ChartsShare" | "ChartsSchedule" | "ChartsMotion" | "ChartsShareMotion" | "ChartsScheduleMotion" | "Map" | "MapLabels" | "Board" | "Scan" | "Stamp" | "Sign"): React.FC => React.lazy(() => import("./heavy-demos").then((m) => ({ default: m[k] })))
+const L = (k: "Charts" | "ChartsShare" | "ChartsSchedule" | "ChartsMotion" | "ChartsShareMotion" | "ChartsScheduleMotion" | "Map" | "MapLabels" | "Board" | "HrBoard" | "Scan" | "Stamp" | "Sign"): React.FC => React.lazy(() => import("./heavy-demos").then((m) => ({ default: m[k] })))
 
 export const heavyDocs: Doc[] = [
   {
@@ -94,7 +94,7 @@ export const heavyDocs: Doc[] = [
   {
     slug: "kanban", name: "Kanban", group: "Heavy (lazy)", badge: "Lazy",
     desc: "Task board. Desktop: drag cards between columns (keyboard: Space + arrows). Phone: no dragging — one column per screen with count tabs, swipe between columns, tap a card to move it from a bottom sheet. ~17 KB gzip.",
-    file: "packages/ui/src/heavy/kanban.tsx", importLine: 'import { Kanban, moveCard, type KanbanCard } from "@vks-kit/ui/kanban"',
+    file: "packages/ui/src/heavy/kanban.tsx", importLine: 'import { Kanban, moveCard, chipOverflow, groupCards, type KanbanCard, type KanbanMove, type KanbanGroup, type KanbanChip } from "@vks-kit/ui/kanban"',
     demo: L("Board"),
     code: `<Kanban columns={[{ id: "todo", title: "ຕ້ອງເຮັດ" }, { id: "done", title: "ສຳເລັດ" }]}
   cards={cards} onChange={(next, { id, to }) => { setCards(next); save(id, to) }} />`,
@@ -102,7 +102,16 @@ export const heavyDocs: Doc[] = [
       { name: "phoneTap", type: '"move" | "open"', def: '"move"', desc: "Phone: what a tap on a card does. \"open\" calls onOpen (recommended when the card has its own actions: tap opens, moving is inside); \"move\" shows the move-to sheet." },
       { name: "columns", type: "{ id; title; tone? }[]", desc: "tone colours the dot: muted | primary | warning | success | destructive. Desktop columns stay on one row (min 8.5rem) and scroll sideways when they do not fit." }, { name: "cards", type: "{ id; column; title; meta?; tone? }[]", desc: "tone colours the left edge." },
       { name: "onChange", type: "(cards, { id, to }) => void", desc: "Fires once on drop, only when something changed." }, { name: "onAdd", type: "(column) => void", desc: "Shows a + button under each column." },
-      { name: "onOpen", type: "(card) => void", desc: "Click / tap a card." }, { name: "emptyLabel / addLabel", type: "string", def: '"ລາກບັດມາວາງບ່ອນນີ້" / "ເພີ່ມບັດ"', desc: "" }],
+      { name: "onOpen", type: "(card) => void", desc: "Click / tap a card." }, { name: "emptyLabel / addLabel", type: "string", def: '"ລາກບັດມາວາງບ່ອນນີ້" / "ເພີ່ມບັດ"', desc: "" },
+      { name: "cards[].chips / cards[].actions / tone \"gold\"", type: "{ label; tone?; icon? }[] / ReactNode", desc: "0.9: one chip row (maxChips, rest = +N with the full list in its title) and an action row over a divider (presses there never drag or open). gold edge for done." },
+      { name: "maxChips / renderCard", type: "number / (card, { phone, lifted }) => ReactNode", def: "2 / —", desc: "0.9: chips before +N; draw the card body yourself (frame, edge and action row stay)." },
+      { name: "onMove", type: "({ id, from, to, card }) => boolean | Promise<boolean>", desc: "0.9: confirm before a card changes column (drag or phone sheet), e.g. open the stage dialog; false = the card goes back, onChange does not run." },
+      { name: "groups / cards[].group", type: "{ id; title; accent? }[] / string", desc: "0.9: buckets inside each column (ມື້ນີ້ · ມື້ອື່ນ · ຕໍ່ໄປ) with a head and count; accent = gold dot." }],
+    examples: [{ id: "hr", title: "0.9: HR ຮັບສະໝັກ board (chips, actions, confirm, day groups)", note: "Drag a card to another column (or press its stage button): a ConfirmDialog asks first; ຍົກເລີກ puts the card back. ລໍຖ້າສຳພາດ is split into ມື້ນີ້ · ມື້ອື່ນ · ຕໍ່ໄປ.", demo: L("HrBoard"),
+      code: `<Kanban columns={cols} cards={cards.map((c) => ({ ...c, chips: chipsOf(c), actions: <Button size="sm" onClick={() => next(c)}>ສຳພາດ</Button> }))}
+  groups={[{ id: "today", title: "ມື້ນີ້", accent: true }, { id: "tomorrow", title: "ມື້ອື່ນ" }, { id: "later", title: "ຕໍ່ໄປ" }]}
+  onMove={({ card, to }) => askStageDialog(card, to)}   // Promise<boolean>
+  onChange={(next) => setCards(next)} phoneTap="open" onOpen={openApplicant} />` }],
     notes: ["Phone: tab strip with counts + swipe between columns; tap a card → sheet with a \"move to\" list (and an Open button when onOpen is set). Desktop (md+): columns share the width, drag and drop.", "Optional phone labels: moveLabel, openLabel.", "dropCard(cards, id, overId, columnIds) and moveCard are pure and unit tested — use them server-side too."],
   },
   {

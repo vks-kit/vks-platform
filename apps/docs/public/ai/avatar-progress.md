@@ -14,7 +14,7 @@ import { Avatar, AvatarGroup, UserChip, Progress, ProgressRing } from "@vks-kit/
 
 - **Avatar**: Photo with a soft fade-in; falls back to initials on a colour picked from the name (same person = same colour). ring = gold conic ring (supervisor / on duty). status = presence dot; "online" pulses unless the phone is in lite mode.
 - **AvatarGroup**: Overlapping stack. Shows max, then a "+N" chip. Fans out on hover (desktop).
-- **UserChip**: Profile row: avatar + name + sub line. Common in lists, headers, sidebars.
+- **UserChip**: Profile row: avatar + name + sub line. Common in lists, headers, sidebars. 0.9: variant="card" = the chosen-person card at the top of a person form: bordered card, name 16 px bold, meta line (code · site), a status chip and a ປ່ຽນ button (onChange) that goes back to the picker.
 - **Progress**: Use for a linear percent bar (upload, form completion). For a circular gauge use ProgressRing instead; for numbered steps use StepProgress instead; for an indeterminate wait use Spinner instead.
 - **ProgressRing**: Circular progress (patrol completion, shift time). Arc eases with the iOS curve.
 
@@ -44,6 +44,15 @@ Circular gauge for a single score. tone: success | warning | danger | gold.
 <ProgressRing value={42} tone="warning" size={80} label="42%" />
 ```
 
+### 0.9: UserChip variant="card" (chosen person)
+
+Top of every person form: who the form is about. meta = code · site, chip = status Badge, onChange shows ປ່ຽນ (back to the picker), danger = red edge.
+
+```tsx
+<UserChip variant="card" name={p.name} meta={<><b>{p.code}</b> · {p.site}</>} chip={<Badge variant="success">ເຮັດວຽກ</Badge>}
+  onChange={reopenPicker} changeLabel="ປ່ຽນຄົນ" />
+```
+
 ## Props
 
 | Prop | Type | Default | Notes |
@@ -51,3 +60,4 @@ Circular gauge for a single score. tone: success | warning | danger | gold.
 | name | string |  | Avatar: initials come from it. |
 | size | number | 40 | px |
 | value / max / label | number / number / string | — / 100 / — | Progress. |
+| UserChip: variant / meta / chip / onChange / changeLabel / danger | "row" \| "card" / ReactNode / ReactNode / () => void / ReactNode / boolean | "row" / — / — / — / "ປ່ຽນ" / false | 0.9 card: the chosen-person card. |

@@ -7,7 +7,7 @@
 - Live docs: #/docs/data-table
 
 ```ts
-import { DataTable, revealDelay, type Column } from "@vks-kit/ui"
+import { DataTable, revealDelay, type Column, type DataTableSwipe } from "@vks-kit/ui"
 ```
 
 ## When to use
@@ -67,6 +67,30 @@ When loading ends the rows fade in top to bottom, 40 ms apart, only the first 8 
 <DataTable rows={[]} emptyTitle="ຍັງບໍ່ມີຂໍ້ມູນ" … />
 ```
 
+### 0.9: stickyFirst (pinned name column)
+
+A wide table scrolls sideways and the first column stays put, with an opaque fill that follows the row (card / zebra / hover) and a 1 px edge.
+
+```tsx
+<DataTable mode="table" stickyFirst columns={cols} rows={people} rowKey={(p) => p.id} onRowClick={open} />
+```
+
+### 0.9: phone rows with avatar, chip and swipe (rowsLook="list")
+
+HR phone list: avatar (row: "lead") · name + status chip (row: "chip") on line 1, code · site on line 2, ⋯ on the right; 56 px rows in one card. swipe = the second action behind a left swipe (keep it in ⋯ too). rowsAt="always" shows it at every width (here, so desktop can see it).
+
+```tsx
+const cols: Column<Emp>[] = [
+  { key: "av", header: "", cell: (e) => <Avatar name={e.name} />, row: "lead" },
+  { key: "n", header: "ຊື່", cell: (e) => e.name, row: "title" },
+  { key: "s", header: "ສະຖານະ", cell: (e) => <Badge variant="success">ເຮັດວຽກ</Badge>, row: "chip" },
+  { key: "c", header: "ລະຫັດ", cell: (e) => e.code, row: "sub" },
+  { key: "a", header: "", cell: (e) => <IconButton label="ເພີ່ມເຕີມ" … />, row: "action" },
+]
+<DataTable mode="rows" rowsLook="list" columns={cols} rows={rows} rowKey={(e) => e.id} onRowClick={open}
+  swipe={{ label: "ລຶບ", icon: <Trash2 />, onAction: (e) => remove(e.id) }} />
+```
+
 ## Props
 
 | Prop | Type | Default | Notes |
@@ -83,7 +107,10 @@ When loading ends the rows fade in top to bottom, 40 ms apart, only the first 8 
 | mode | "auto" \| "table" \| "cards" \| "rows" | "auto" | auto = table on desktop, cards on a phone when there are more than 4 columns. table / cards force one layout. |
 | sortValue (column) | (row: T) => string \| number \| Date |  | Give it to a column to make its header sortable. |
 | forceCards | boolean |  | Deprecated: use mode="cards". Still works. |
-| row (column) | "title" \| "sub" \| "action" |  | With mode="rows": title = line 1, sub = line 2 (joined with ·), action = the button on the right. Other columns are not shown on a phone. |
+| row (column) | "title" \| "sub" \| "action" \| "lead" \| "chip" |  | With mode="rows": title = line 1, sub = line 2 (joined with ·), action = the button on the right. 0.9: lead = left of both lines (Avatar), chip = after the title. Other columns are not shown on a phone. |
+| stickyFirst | boolean |  | 0.9: table view: the first column is pinned while the table scrolls sideways. |
+| rowsLook / rowsAt | "cards" \| "list" / "phone" \| "always" | "cards" / "phone" | 0.9 mode="rows": list = one card with 56 px rows split by lines; always = 2-line rows at every width. |
+| swipe / rowLabel | { label; icon?; onAction(row) } / (row) => string |  | 0.9 mode="rows": swipe-left second action (SwipeRow); accessible name of a tappable row. |
 
 ## Notes
 

@@ -6,6 +6,7 @@ import { QrScanner, PhotoCapture, CaptureStamp, stampPhoto, stampTime } from "@v
 import { Button, SignaturePad, useIsMobile, type SignaturePadHandle } from "@vks-kit/ui"
 import { RefreshCw } from "@vks-kit/ui/icons"
 import { useT } from "./kit"
+export { HrBoard } from "./kit092-board"
 
 const week = ["ຈ", "ອ", "ພ", "ພຫ", "ສ", "ສ.", "ອາ"].map((d, i) => ({ d, ok: [82, 91, 88, 95, 90, 70, 65][i], late: [8, 4, 6, 2, 5, 12, 9][i] }))
 const lbl = { ok: "ຕົງເວລາ", late: "ຊ້າ", miss: "ພາດ", rate: "% ຕົງເວລາ", a: "ທີມ A", b: "ທີມ B" }

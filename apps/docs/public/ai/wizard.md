@@ -7,7 +7,7 @@
 - Live docs: #/docs/wizard
 
 ```ts
-import { Wizard } from "@vks-kit/ui"
+import { Wizard, gapState, type StepGaps } from "@vks-kit/ui"
 ```
 
 ## When to use
@@ -23,6 +23,15 @@ import { Wizard } from "@vks-kit/ui"
 </Wizard>
 ```
 
+### 0.9: section rail with ✓ ຄົບ / ຍັງວ່າງ N / ຂາດ N
+
+HR hire / edit forms: each section says what is still empty. Before a save try everything empty is amber ຍັງວ່າງ; after one, missing required turns red ຂາດ. Press ບັນທຶກ on the last step to see it.
+
+```tsx
+<Wizard layout="rail" steps={["ຂໍ້ມູນສ່ວນຕົວ", "ທີ່ຢູ່", "ເອກະສານ"]} step={step} onStep={setStep}
+  gaps={[{}, { missing: 1, empty: 1 }, { empty: 2 }]} tried={tried} onFinish={save} …>{…}</Wizard>
+```
+
 ## Props
 
 | Prop | Type | Default | Notes |
@@ -32,3 +41,5 @@ import { Wizard } from "@vks-kit/ui"
 | onFinish | () => void |  |  |
 | canNext | boolean | true | Disable Next until the step is valid. |
 | finishLabel / nextLabel / backLabel | string | "Done" / "Next" / "Back" |  |
+| gaps / tried | ({ missing?; empty? } \| undefined)[] / boolean |  | 0.9: per step what is empty → chip ✓ ຄົບ / ຍັງວ່າງ N / ຂາດ N (red only after tried). gapState(g, tried) is the pure rule. |
+| layout / railTitle | "dots" \| "rail" / string | "dots" / "ພາກສ່ວນ" | 0.9: rail = section rail on the left from md (number · name · chip, tap = go there, total + gold bar at the bottom); phone shows StepProgress with the chip. |

@@ -4,6 +4,7 @@ import { AppShell, Sidebar, SidebarSheet, BottomNav, Fab, PageHeader, LoginCard,
 import { MessageCircle, Pencil } from "@vks-kit/ui/icons"
 import { Menu, ShieldCheck, Clock, MapPin, Phone, Mail, Bell as BellIcon, Lock, Globe, Moon } from "@vks-kit/ui/icons"
 import type { Doc } from "./types"
+import { GapRailDemo } from "./kit092"
 import { useT } from "./kit"
 
 const nav: NavItem[] = [
@@ -284,7 +285,7 @@ export const layoutDocs: Doc[] = [
   {
     slug: "wizard", name: "Wizard", group: "Layout & navigation", badge: "New",
     desc: "Multi-step form with a step bar. Long forms on a phone should always be a wizard.",
-    file: "packages/ui/src/components/wizard.tsx", importLine: 'import { Wizard } from "@vks-kit/ui"',
+    file: "packages/ui/src/components/wizard.tsx", importLine: 'import { Wizard, gapState, type StepGaps } from "@vks-kit/ui"',
     demo: () => <WizardDemo />,
     code: `<Wizard steps={["ຂໍ້ມູນ", "ຮູບ", "ຢືນຢັນ"]} step={step} onStep={setStep} onFinish={submit}
   canNext={valid} finishLabel="ສົ່ງ" nextLabel="ຕໍ່ໄປ" backLabel="ກັບຄືນ">
@@ -294,7 +295,12 @@ export const layoutDocs: Doc[] = [
       { name: "steps", type: "string[]", desc: "" }, { name: "step / onStep", type: "number / (i) => void", desc: "0-based." },
       { name: "onFinish", type: "() => void", desc: "" }, { name: "canNext", type: "boolean", def: "true", desc: "Disable Next until the step is valid." },
       { name: "finishLabel / nextLabel / backLabel", type: "string", def: '"Done" / "Next" / "Back"', desc: "" },
+      { name: "gaps / tried", type: "({ missing?; empty? } | undefined)[] / boolean", desc: "0.9: per step what is empty → chip ✓ ຄົບ / ຍັງວ່າງ N / ຂາດ N (red only after tried). gapState(g, tried) is the pure rule." },
+      { name: "layout / railTitle", type: '"dots" | "rail" / string', def: '"dots" / "ພາກສ່ວນ"', desc: "0.9: rail = section rail on the left from md (number · name · chip, tap = go there, total + gold bar at the bottom); phone shows StepProgress with the chip." },
     ],
+    examples: [{ id: "rail", title: "0.9: section rail with ✓ ຄົບ / ຍັງວ່າງ N / ຂາດ N", note: "HR hire / edit forms: each section says what is still empty. Before a save try everything empty is amber ຍັງວ່າງ; after one, missing required turns red ຂາດ. Press ບັນທຶກ on the last step to see it.", demo: () => <GapRailDemo />,
+      code: `<Wizard layout="rail" steps={["ຂໍ້ມູນສ່ວນຕົວ", "ທີ່ຢູ່", "ເອກະສານ"]} step={step} onStep={setStep}
+  gaps={[{}, { missing: 1, empty: 1 }, { empty: 2 }]} tried={tried} onFinish={save} …>{…}</Wizard>` }],
   },
   {
     slug: "touch", name: "Pull to refresh & swipe row", group: "Mobile & touch", badge: "Mobile",
