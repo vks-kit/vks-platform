@@ -13,11 +13,42 @@ import { useIsMobile } from "../lib/use-media"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "../components/overlay"
 
 export type KanbanTone = "muted" | "primary" | "warning" | "success" | "destructive"
-export type KanbanCard = { id: string; column: string; title: string; meta?: string; tone?: KanbanTone }
+export type KanbanChipTone = "neutral" | "info" | "success" | "warning" | "danger" | "gold"
+export type KanbanChip = { label: string; tone?: KanbanChipTone; icon?: React.ReactNode }
+export type KanbanCard = { id: string; column: string; title: string; meta?: string; tone?: KanbanTone | "gold"
+  /** 0.9: one row of status chips under the meta; only maxChips show, the rest become "+N" (full text in its title). */
+  chips?: KanbanChip[]
+  /** 0.9: buttons at the bottom of the card, over a divider (stage actions). Clicks / keys there never drag or open the card. */
+  actions?: React.ReactNode
+  /** 0.9: id of a group inside the column (day buckets: today / tomorrow / later), see Kanban groups. */
+  group?: string }
+export type KanbanMove = { id: string; from: string; to: string; card: KanbanCard }
+export type KanbanGroup = { id: string; title: string; /** marks the head (gold dot), e.g. today */ accent?: boolean }
 export type KanbanColumn = { id: string; title: string; tone?: KanbanTone }
 
 const DOT: Record<KanbanTone, string> = { muted: "bg-muted-foreground/50", primary: "bg-primary", warning: "bg-warning", success: "bg-success", destructive: "bg-destructive" }
-const EDGE: Record<KanbanTone, string> = { muted: "before:bg-muted-foreground/40", primary: "before:bg-primary", warning: "before:bg-warning", success: "before:bg-success", destructive: "before:bg-destructive" }
+const EDGE: Record<KanbanTone | "gold", string> = { muted: "before:bg-muted-foreground/40", primary: "before:bg-primary", warning: "before:bg-warning", success: "before:bg-success", destructive: "before:bg-destructive", gold: "before:bg-gold" }
+const CHIP: Record<KanbanChipTone, string> = { neutral: "bg-muted text-muted-foreground", info: "bg-primary/12 text-primary", success: "bg-success/15 text-success-text", warning: "bg-warning/15 text-warning-text", danger: "bg-destructive/15 text-destructive-text", gold: "bg-gold-tint text-foreground ring-1 ring-inset ring-gold/35" }
+
+/** Chips that fit + how many are left for the "+N" chip. Pure, so it is unit tested. */
+export function chipOverflow<T>(chips: T[] | undefined, max = 2): { shown: T[]; more: number; hidden: T[] } {
+  const all = chips ?? [], n = Math.max(0, max)
+  return { shown: all.slice(0, n), more: Math.max(0, all.length - n), hidden: all.slice(n) }
+}
+
+/**
+ * Split one column's cards into group buckets in the order of groups (cards without a known group go last, under no head);
+ * empty buckets are dropped. Pure, so it is unit tested.
+ */
+export function groupCards(cards: KanbanCard[], groups: KanbanGroup[] | undefined): { group: KanbanGroup | null; cards: KanbanCard[] }[] {
+  if (!groups || !groups.length) return [{ group: null, cards }]
+  const ids = new Set(groups.map((g) => g.id))
+  const out = groups.map((g) => ({ group: g as KanbanGroup | null, cards: cards.filter((c) => c.group === g.id) }))
+  out.push({ group: null, cards: cards.filter((c) => !c.group || !ids.has(c.group)) })
+  return out.filter((b) => b.cards.length)
+}
+
+type CardCtx = { lines?: 1; maxChips: number; render?: (card: KanbanCard, ctx: { phone: boolean; lifted: boolean }) => React.ReactNode }
 
 /** Move a card to another column (and position). Pure, so it is unit tested. */
 export function moveCard(cards: KanbanCard[], id: string, toColumn: string, overId?: string): KanbanCard[] {
@@ -47,11 +78,38 @@ export function dropCard(cards: KanbanCard[], id: string, overId: string, column
   return { cards: moveCard(cards, id, to, overCard?.id), to }
 }
 
-/** cardLines from Kanban props, read by every card body (desktop, drag overlay, phone). */
-const LinesCtx = React.createContext<1 | undefined>(undefined)
+/** cardLines / maxChips / renderCard from Kanban props, read by every card body (desktop, drag overlay, phone). */
+const LinesCtx = React.createContext<CardCtx>({ maxChips: 2 })
+
+/** Stops a press inside the action row from starting a drag, opening the card or the keyboard drag. */
+const stop = { onPointerDown: (e: React.SyntheticEvent) => e.stopPropagation(), onKeyDown: (e: React.SyntheticEvent) => e.stopPropagation(), onClick: (e: React.SyntheticEvent) => e.stopPropagation() }
 
 function CardBody({ card, lifted, phone }: { card: KanbanCard; lifted?: boolean; phone?: boolean }) {
-  const lines = React.useContext(LinesCtx)
+  const { lines, maxChips, render } = React.useContext(LinesCtx)
+  const rich = !!render || !!card.chips?.length || !!card.actions
+  if (rich) {
+    const { shown, more, hidden } = chipOverflow(card.chips, maxChips)
+    return (
+      <div data-slot="kanban-card" className={cn("relative overflow-hidden rounded-2xl border bg-card p-3 pl-3.5 text-card-foreground",
+        "before:absolute before:inset-y-0 before:left-0 before:w-1", EDGE[card.tone ?? "muted"],
+        lifted ? "rotate-2 scale-[1.04] shadow-[0_18px_40px_-12px_rgb(0_0_0/.35)] ring-2 ring-primary/30" : "shadow-sm transition-shadow hover:shadow-md")}>
+        {render ? render(card, { phone: !!phone, lifted: !!lifted }) : <>
+          <div className="flex min-w-0 items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-bold leading-normal" title={card.title}>{card.title}</div>
+              {card.meta && <div className="truncate text-xs leading-normal text-muted-foreground" title={card.meta}>{card.meta}</div>}
+            </div>
+            {phone ? <ChevronRight aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground/60" /> : <GripVertical aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground/60" />}
+          </div>
+          {shown.length > 0 && <div className="mt-1.5 flex h-[26px] min-w-0 flex-nowrap items-center gap-1">
+            {shown.map((c, i) => <span key={i} title={c.label} className={cn("inline-flex min-w-0 max-w-full shrink items-center gap-1 truncate rounded-full px-2.5 py-0.5 text-xs font-semibold leading-normal [&_svg]:size-3 [&_svg]:shrink-0", CHIP[c.tone ?? "neutral"])}>{c.icon}<span className="truncate">{c.label}</span></span>)}
+            {more > 0 && <span title={hidden.map((c) => c.label).join(" · ")} className="inline-flex shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold leading-normal text-muted-foreground">+{more}</span>}
+          </div>}
+        </>}
+        {card.actions && <div {...stop} className="mt-2 grid auto-cols-[minmax(0,1fr)] grid-flow-col gap-1.5 border-t pt-2 [&>*]:min-w-0">{card.actions}</div>}
+      </div>
+    )
+  }
   return (
     <div className={cn("relative flex items-start gap-2 overflow-hidden rounded-xl border bg-card p-3 pl-3.5 text-card-foreground",
       "before:absolute before:inset-y-0 before:left-0 before:w-1", EDGE[card.tone ?? "muted"],
@@ -77,7 +135,13 @@ function Card({ card, onOpen }: { card: KanbanCard; onOpen?: (c: KanbanCard) => 
   )
 }
 
-function Column({ col, cards, onAdd, onOpen, emptyLabel, addLabel }: { col: KanbanColumn; cards: KanbanCard[]; onAdd?: (col: string) => void; onOpen?: (c: KanbanCard) => void; emptyLabel: string; addLabel: string }) {
+/** Group head inside a column (day bucket): title + count, gold dot when accent. */
+function GroupHead({ g, n }: { g: KanbanGroup; n: number }) {
+  return <div data-slot="kanban-group" className={cn("flex items-center justify-between gap-1.5 border-b px-1 pb-1 pt-1.5 text-xs font-bold leading-normal", g.accent ? "text-foreground" : "text-muted-foreground")}>
+    <span className="inline-flex items-center gap-1.5">{g.accent && <span aria-hidden className="size-2 rounded-full bg-gold" />}{g.title}</span><span className="tabular-nums">{n}</span></div>
+}
+
+function Column({ col, cards, onAdd, onOpen, emptyLabel, addLabel, groups }: { col: KanbanColumn; cards: KanbanCard[]; onAdd?: (col: string) => void; onOpen?: (c: KanbanCard) => void; emptyLabel: string; addLabel: string; groups?: KanbanGroup[] }) {
   const { setNodeRef, isOver } = useDroppable({ id: col.id, data: { type: "column" } })
   return (
     <section ref={setNodeRef} aria-label={col.title}
@@ -90,7 +154,7 @@ function Column({ col, cards, onAdd, onOpen, emptyLabel, addLabel }: { col: Kanb
       </header>
       <SortableContext items={cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
         <div className="flex min-h-24 flex-1 flex-col gap-2">
-          {cards.map((c) => <Card key={c.id} card={c} onOpen={onOpen} />)}
+          {groupCards(cards, groups).map((b, bi) => <React.Fragment key={b.group?.id ?? "_" + bi}>{b.group && <GroupHead g={b.group} n={b.cards.length} />}{b.cards.map((c) => <Card key={c.id} card={c} onOpen={onOpen} />)}</React.Fragment>)}
           {cards.length === 0 && (
             <div className={cn("grid min-h-24 flex-1 place-items-center rounded-xl border-2 border-dashed px-3 text-center text-xs leading-normal text-muted-foreground transition-colors",
               isOver ? "border-primary/50 bg-primary/5" : "border-border")}>{emptyLabel}</div>
@@ -123,8 +187,32 @@ type KanbanProps = {
    * works, and moving is done inside the record.
    */
   phoneTap?: "open" | "move"
+  /**
+   * 0.9: confirm hook before a card changes column (drag on desktop, move sheet on phone). Return false (or a promise of
+   * false) to put the card back, e.g. after a stage dialog was cancelled; true = onChange runs. Reorders inside a column skip it.
+   */
+  onMove?: (move: KanbanMove) => boolean | Promise<boolean>
+  /** 0.9: draw the inside of every card yourself (the frame, tone edge and action row stay). */
+  renderCard?: (card: KanbanCard, ctx: { phone: boolean; lifted: boolean }) => React.ReactNode
+  /** 0.9: how many chips before "+N". Default 2. */
+  maxChips?: number
+  /** 0.9: buckets inside every column (day groups: ມື້ນີ້ · ມື້ອື່ນ · ຕໍ່ໄປ) by card.group, each with a head and its count. */
+  groups?: KanbanGroup[]
 }
-function KanbanDesktop({ columns, cards, onChange, onAdd, onOpen, emptyLabel = "ລາກບັດມາວາງບ່ອນນີ້", addLabel = "ເພີ່ມບັດ", className }: KanbanProps) {
+/** Run the onMove hook (if any) and then onChange; a refused move leaves the board as it was. */
+async function confirmMove(p: KanbanProps, next: KanbanCard[], id: string, from: string, to: string) {
+  if (from !== to && p.onMove) {
+    const card = p.cards.find((c) => c.id === id); if (!card) return
+    let ok = false
+    try { ok = await p.onMove({ id, from, to, card }) } catch { ok = false }
+    if (!ok) return
+  }
+  if (from !== to) haptics.success()
+  p.onChange(next, { id, to })
+}
+
+function KanbanDesktop(props: KanbanProps) {
+  const { columns, cards, onAdd, onOpen, emptyLabel = "ລາກບັດມາວາງບ່ອນນີ້", addLabel = "ເພີ່ມບັດ", className, groups } = props
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
@@ -164,14 +252,13 @@ function KanbanDesktop({ columns, cards, onChange, onAdd, onOpen, emptyLabel = "
     const next = r?.cards ?? cur, to = next.find((c) => c.id === id)?.column ?? startCol.current
     const changed = next.length !== cards.length || next.some((c, i) => c.id !== cards[i].id || c.column !== cards[i].column)
     if (!changed) return
-    if (to !== startCol.current) haptics.success()
-    onChange(next, { id, to })
+    void confirmMove(props, next, id, startCol.current, to)
   }
 
   return (
     <DndContext sensors={sensors} collisionDetection={collide} onDragStart={start} onDragOver={over} onDragEnd={end} onDragCancel={() => setActive(null)}>
       <div className={cn("-mx-1 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto scroll-px-1 px-1 pb-3 md:mx-0 md:grid md:snap-none md:px-0 md:grid-flow-col md:auto-cols-[minmax(8.5rem,1fr)] md:gap-2 md:overflow-x-auto", className)}>
-        {columns.map((c) => <Column key={c.id} col={c} cards={view.filter((k) => k.column === c.id)} onAdd={onAdd} onOpen={onOpen} emptyLabel={emptyLabel} addLabel={addLabel} />)}
+        {columns.map((c) => <Column key={c.id} col={c} cards={view.filter((k) => k.column === c.id)} onAdd={onAdd} onOpen={onOpen} emptyLabel={emptyLabel} addLabel={addLabel} groups={groups} />)}
       </div>
       {/* Portal: a transformed ancestor (page enter animation) would otherwise offset the fixed overlay. */}
       {typeof document !== "undefined" && createPortal(
@@ -181,7 +268,8 @@ function KanbanDesktop({ columns, cards, onChange, onAdd, onOpen, emptyLabel = "
 }
 
 /* Phone board: one column per screen (tabs + swipe). A tap opens the "move to" sheet, or the card (phoneTap="open"). No drag, so it never fights page scrolling. */
-function KanbanPhone({ columns, cards, onChange, onAdd, onOpen, addLabel = "ເພີ່ມບັດ", moveLabel = "ຍ້າຍໄປ", openLabel = "ເບິ່ງລາຍລະອຽດ", className, phoneTap }: KanbanProps) {
+function KanbanPhone(props: KanbanProps) {
+  const { columns, cards, onAdd, onOpen, addLabel = "ເພີ່ມບັດ", moveLabel = "ຍ້າຍໄປ", openLabel = "ເບິ່ງລາຍລະອຽດ", className, phoneTap, groups } = props
   const tapOpens = phoneTap === "open" && !!onOpen
   const [idx, setIdx] = React.useState(0), [picked, setPicked] = React.useState<string | null>(null)
   const track = React.useRef<HTMLDivElement>(null), tabs = React.useRef<(HTMLButtonElement | null)[]>([])
@@ -193,7 +281,7 @@ function KanbanPhone({ columns, cards, onChange, onAdd, onOpen, addLabel = "ເ�
     if (!card) return
     setPicked(null)
     if (to === card.column) return
-    haptics.success(); onChange(moveCard(cards, card.id, to), { id: card.id, to })
+    void confirmMove(props, moveCard(cards, card.id, to), card.id, card.column, to)
   }
   return (
     <div className={cn("space-y-3", className)}>
@@ -209,8 +297,15 @@ function KanbanPhone({ columns, cards, onChange, onAdd, onOpen, addLabel = "ເ�
       <div ref={track} onScroll={onScroll} className="-mx-1 flex snap-x snap-mandatory items-start overflow-x-auto px-1 [scrollbar-width:none]">
         {columns.map((c) => { const list = cards.filter((k) => k.column === c.id)
           return <section key={c.id} aria-label={c.title} className="w-full shrink-0 snap-center space-y-2 px-0.5 pb-2">
-            {list.map((k) => <button key={k.id} type="button" onClick={() => (tapOpens ? onOpen!(k) : setPicked(k.id))} aria-haspopup="dialog"
-              className="vks-press block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><CardBody card={k} phone /></button>)}
+            {groupCards(list, groups).map((b, bi) => <React.Fragment key={b.group?.id ?? "_" + bi}>{b.group && <GroupHead g={b.group} n={b.cards.length} />}
+              {b.cards.map((k) => { const tap = () => (tapOpens ? onOpen!(k) : setPicked(k.id))
+                // a card with its own buttons cannot be a <button> (no nested buttons): same look as a div role=button
+                return k.actions
+                  ? <div key={k.id} role="button" tabIndex={0} onClick={tap} onKeyDown={(e) => e.key === "Enter" && tap()} aria-haspopup="dialog"
+                      className="vks-press block w-full cursor-pointer rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><CardBody card={k} phone /></div>
+                  : <button key={k.id} type="button" onClick={tap} aria-haspopup="dialog"
+                      className="vks-press block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><CardBody card={k} phone /></button> })}
+            </React.Fragment>)}
             {list.length === 0 && <div className="grid min-h-32 place-items-center rounded-xl border-2 border-dashed px-3 text-center text-sm leading-normal text-muted-foreground">ບໍ່ມີບັດໃນຄໍລຳນີ້</div>}
             {onAdd && <button type="button" onClick={() => onAdd(c.id)} className="vks-press flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed text-sm font-medium text-muted-foreground"><Plus className="size-4" />{addLabel}</button>}
           </section> })}
@@ -240,11 +335,14 @@ function KanbanPhone({ columns, cards, onChange, onAdd, onOpen, addLabel = "ເ�
  * Task board. Desktop: drag cards between columns (mouse drags after 4 px; keyboard: Space + arrows; cards move live while dragging).
  * Desktop columns stay on one row and share the width (min 8.5rem); more than fit scroll sideways, never wrap to a second row.
  * Phone: no dragging — one column per screen with a tab strip (name + count) and swipe between columns; a tap opens the "move to" sheet, or with phoneTap="open" the card itself (onOpen).
+ * 0.9: rich cards (chips row with +N, action row, gold edge) or renderCard, an onMove confirm hook (e.g. open the stage dialog;
+ * false puts the card back) and groups = day buckets inside each column.
  * Use for status boards (todo / doing / done); for a plain list use ListGroup instead. Import from "@vks-kit/ui/kanban".
  */
 export function Kanban(props: KanbanProps) {
   const mobile = useIsMobile()
-  return <LinesCtx.Provider value={props.cardLines}>{mobile ? <KanbanPhone {...props} /> : <KanbanDesktop {...props} />}</LinesCtx.Provider>
+  const ctx = React.useMemo<CardCtx>(() => ({ lines: props.cardLines, maxChips: props.maxChips ?? 2, render: props.renderCard }), [props.cardLines, props.maxChips, props.renderCard])
+  return <LinesCtx.Provider value={ctx}>{mobile ? <KanbanPhone {...props} /> : <KanbanDesktop {...props} />}</LinesCtx.Provider>
 }
 
 
