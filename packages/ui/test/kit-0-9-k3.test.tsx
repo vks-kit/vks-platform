@@ -116,7 +116,7 @@ describe("0.9 K3 parts", () => {
   })
   it("C4 ControlRow renders every slot in one row container", () => {
     const { container } = render(<ControlRow lead={<i>L</i>} search={<i>S</i>} quick={<i>Q</i>} filter={<i>F</i>} count={<><b>9</b> ຄົນ</>} end={<i>E</i>} />)
-    expect(container.querySelector("[data-slot=control-row]")!.textContent).toBe("LSFQ9 ຄົນE")
+    expect(container.querySelector("[data-slot=control-row]")!.textContent).toBe("SFLQ9 ຄົນE")
   })
   it("C5 FilterPopover: count badge, chips group, combo view with keys", async () => {
     const groups: FilterGroup[] = [{ key: "st", title: "ສະຖານະ", options: [{ value: "a", label: "ເຮັດວຽກ", count: 5 }] },

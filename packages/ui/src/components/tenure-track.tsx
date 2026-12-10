@@ -98,8 +98,12 @@ export function TenureTrack({ start, end, today, points, spans = [], label, long
   }, [both])
   React.useLayoutEffect(() => { lay() })
   React.useEffect(() => {
-    if (typeof ResizeObserver === "undefined" || !bar.current) return
-    const ro = new ResizeObserver(() => lay()); ro.observe(bar.current); return () => ro.disconnect()
+    let live = true
+    document.fonts?.ready.then(() => { if (live) lay() })   // label widths change when the Lao web font arrives
+    if (typeof ResizeObserver === "undefined" || !bar.current) return () => { live = false }
+    const ro = new ResizeObserver(() => lay())
+    for (const el of [bar.current, nm.current, dt.current]) if (el) { ro.observe(el); el.querySelectorAll(":scope > span").forEach((s) => ro.observe(s)) }
+    return () => { live = false; ro.disconnect() }
   }, [lay])
 
   const spanLab = spans.map((s, i) => ({ s, i, x1: X(s.from), x2: X(s.to) })).filter((o) => o.s.label && o.x2 > o.x1)

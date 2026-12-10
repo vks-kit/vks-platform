@@ -58,8 +58,10 @@ export function SidePaneDialogDemo({ defaultOpen }: { defaultOpen?: boolean }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild><Button variant="outline">ເປີດ ລາອອກ (lg + ຕົວຢ່າງ)</Button></DialogTrigger>
       <FormDialogContent size="lg" title="ລາອອກ" description="ຟອມຊ້າຍ · ຕົວຢ່າງຂວາ (≥ 980 px)"
-        footer={<FormActions lead={<FormProgressFooter items={items} okText="ພ້ອມບັນທຶກ · ລາອອກ" />}
-          primary={<Button disabledReason={p.reason} onBlockedPress={() => document.getElementById(p.missing[0]?.id ?? "")?.focus()} onClick={() => { toast.success("ບັນທຶກແລ້ວ"); setOpen(false) }}><Save />ບັນທຶກ</Button>} />}>
+        footer={<div className="flex w-full flex-col gap-2 md:flex-row md:items-center">
+          <FormProgressFooter items={items} okText="ພ້ອມບັນທຶກ · ລາອອກ" />
+          <div className="md:shrink-0"><FormActions primary={<Button disabledReason={p.reason} onBlockedPress={() => document.getElementById(p.missing[0]?.id ?? "")?.focus()} onClick={() => { toast.success("ບັນທຶກແລ້ວ"); setOpen(false) }}><Save />ບັນທຶກ</Button>} /></div>
+        </div>}>
         <DialogSidePane preview={preview}>
           <div className="grid gap-4">
             <Field label="ເລືອກຍາມ" htmlFor="k3-sp-who"><PersonPicker id="k3-sp-who" people={PEOPLE} value={who} onChange={setWho} /></Field>

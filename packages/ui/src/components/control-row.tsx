@@ -30,10 +30,10 @@ export function ControlRow({ lead, search, quick, filter, count, end, className 
   const item = "flex-none"
   return (
     <div data-slot="control-row" className={cn("flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 lg:flex-nowrap", className)}>
-      {lead && <div className={cn(item, "order-3 lg:order-1")}>{lead}</div>}
       {search && <div className="order-1 min-w-0 flex-[1_1_12rem] lg:order-2 lg:max-w-[17rem] lg:min-w-[11rem] lg:flex-[0_1_17rem]">{search}</div>}
       {filter && <div className={cn(item, "order-2 lg:order-4")}>{filter}</div>}
       <div className="order-4 flex min-w-0 basis-full items-center gap-2 overflow-x-auto py-0.5 [scrollbar-width:none] lg:contents">
+        {lead && <div className={cn(item, "lg:order-1")}>{lead}</div>}
         {quick && <div className="flex flex-none items-center gap-2 lg:order-3 lg:min-w-0 lg:flex-[0_1_auto] lg:overflow-x-auto lg:[scrollbar-width:none]">{quick}</div>}
         {count != null && <span className="ml-auto flex-none whitespace-nowrap text-sm leading-normal tabular-nums text-muted-foreground lg:order-5 [&_b]:text-foreground">{count}</span>}
         {end && <div className={cn(item, "lg:order-6 lg:-ml-1")}>{end}</div>}

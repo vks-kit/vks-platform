@@ -36,8 +36,10 @@ export const kit093Docs: Doc[] = [
 ]
 const p = formProgress(items)   // { done, total, missing, reason: "ຍັງຂາດ: …" | null }
 <FormDialogContent size="lg" title="ລາອອກ"
-  footer={<FormActions lead={<FormProgressFooter items={items} okText="ພ້ອມບັນທຶກ" />}
-    primary={<Button disabledReason={p.reason}>ບັນທຶກ</Button>} />}>
+  footer={<div className="flex w-full flex-col gap-2 md:flex-row md:items-center">
+    <FormProgressFooter items={items} okText="ພ້ອມບັນທຶກ" />
+    <div className="md:shrink-0"><FormActions primary={<Button disabledReason={p.reason}>ບັນທຶກ</Button>} /></div>
+  </div>}>
   <DialogSidePane preview={<Ticket />}>{form}</DialogSidePane>
 </FormDialogContent>`,
     examples: [
@@ -54,7 +56,7 @@ const p = formProgress(items)   // { done, total, missing, reason: "ຍັງຂ
       { name: "view / onViewChange", type: '"form" | "preview"', desc: "Control the narrow view." },
       { name: "formLabel / previewLabel / paneLabel", type: "string", def: '"ຟອມ" / "ຕົວຢ່າງ" / "ຕົວຢ່າງ"', desc: "Switch labels and the aside's name." },
     ],
-    notes: ["Use FormDialogContent size=\"lg\" (1024): the pane measures the dialog itself, so it also works in a custom width.", "focusField(id) scrolls, focuses and flashes the field (opacity-only ring).", "Mockup: hr_v49_preview.js pvReq / pvFoot / pvOpen / pvSide / pvMob."],
+    notes: ["Phone: FormActions drops its lead slot, so put FormProgressFooter above FormActions (flex-col, md:flex-row) as in the example; it then stays visible on the sheet.", "Use FormDialogContent size=\"lg\" (1024): the pane measures the dialog itself, so it also works in a custom width.", "focusField(id) scrolls, focuses and flashes the field (opacity-only ring).", "Mockup: hr_v49_preview.js pvReq / pvFoot / pvOpen / pvSide / pvMob."],
   },
   {
     slug: "control-row", name: "ControlRow & FilterPopover", group: "Layout & navigation", badge: "New",

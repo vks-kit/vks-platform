@@ -93,7 +93,8 @@ export function DialogSidePane({ preview, children, breakpoint = 980, formLabel 
   React.useLayoutEffect(() => {
     const el = ref.current; if (!el) return
     const box = el.closest<HTMLElement>("[role=dialog]") ?? el
-    const m = () => setSide(box.getBoundingClientRect().width >= breakpoint)
+    // offsetWidth = layout width: the dialog's open animation scales it (transform), which must not count
+    const m = () => setSide(box.offsetWidth >= breakpoint)
     m()
     if (typeof ResizeObserver === "undefined") return
     const ro = new ResizeObserver(m); ro.observe(box); return () => ro.disconnect()
