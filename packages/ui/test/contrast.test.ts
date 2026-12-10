@@ -21,12 +21,25 @@ export const ratio = (a: number[], b: number[]) => { const x = lum(a), y = lum(b
 /** color-mix(fg a, bg) in sRGB, rounded like a browser paints it. */
 const over = (fg: number[], bg: number[], a: number) => fg.map((v, i) => Math.round(v * a + bg[i] * (1 - a)))
 
+describe("A7: dark --input on the HR mockup panel tints", () => {
+  it("≥ 3:1 on #252744 / #1a1c43 / #1b1c44 / #221d3e / #26263f", () => {
+    const d = block(".dark")
+    for (const s of ["#252744", "#1a1c43", "#1b1c44", "#221d3e", "#26263f"]) expect(ratio(rgb(d.input), rgb(s)), "--input on " + s).toBeGreaterThanOrEqual(3)
+  })
+})
+
 describe.each([[":root", "light"], [".dark", "dark"]])("theme %s (%s)", (sel) => {
   const t = block(sel)
   const surfaces = ["background", "card"]
   it("ratio helper matches the WCAG reference (black on white = 21)", () => { expect(ratio([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5) })
   it("--input (control edge) ≥ 3:1 on --background and --card", () => {
     for (const s of surfaces) expect(ratio(rgb(t.input), rgb(t[s])), "--input on --" + s).toBeGreaterThanOrEqual(3)
+  })
+  it("A7: --input ≥ 3:1 on --muted too (controls inside a muted panel)", () => {
+    expect(ratio(rgb(t.input), rgb(t.muted)), "--input on --muted").toBeGreaterThanOrEqual(3)
+  })
+  it("A7: focus edge (--ring: focused field border, button focus outline) ≥ 3:1 on --background and --card", () => {
+    for (const s of surfaces) expect(ratio(rgb(t.ring), rgb(t[s])), "--ring on --" + s).toBeGreaterThanOrEqual(3)
   })
   it("Badge status text ≥ 4.5:1 on its own 15 % tint (over --background, --card, --muted)", () => {
     for (const k of ["success", "warning", "destructive"]) for (const s of [...surfaces, "muted"]) {
