@@ -198,9 +198,41 @@ export function FoldSection({ title, hint, done, open, onOpenChange, children, c
   )
 }
 
-/** Use for a muted section title between groups of fields in a form body; for a page title use PageHeader instead. */
-export function FormSection({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("text-xs font-semibold uppercase leading-normal tracking-wide text-muted-foreground", className)}>{children}</div>
+const SEC_TILE = { primary: "bg-primary/8 text-primary", danger: "bg-destructive/10 text-destructive", warning: "bg-warning/12 text-warning-text", success: "bg-success/12 text-success-text" } as const
+export type FormSectionTone = keyof typeof SEC_TILE
+
+/**
+ * Use for a muted section title between groups of fields in a form body; with variant="card" (0.9) it is the whole
+ * section card: icon tile + title + sub line, the fields as its body (grid = 2 columns from md). For a page title use PageHeader instead.
+ */
+export function FormSection({ children, className, variant = "title", icon, title, sub, tone = "primary", right, grid, id }: {
+  /** title variant: the title text. card variant: the section body (the fields). */
+  children: React.ReactNode; className?: string
+  /** 0.9: "card" = bordered card with an icon tile, title and sub line (HR uiSection). Default "title" = the muted label. */
+  variant?: "title" | "card"
+  /** card: icon in the 36 px tile. */ icon?: React.ReactNode
+  /** card: heading (16 px bold). */ title?: React.ReactNode
+  /** card: one muted line under the title. */ sub?: React.ReactNode
+  /** card: tints the tile only. */ tone?: FormSectionTone
+  /** card: something on the right of the header (a chip, a small button). */ right?: React.ReactNode
+  /** card: body as a 2-column field grid from md (1 column on a phone). Default: one column. */ grid?: boolean
+  id?: string
+}) {
+  if (variant !== "card") return <div id={id} className={cn("text-xs font-semibold uppercase leading-normal tracking-wide text-muted-foreground", className)}>{children}</div>
+  const hid = id ? id + "-title" : undefined
+  return (
+    <section id={id} aria-labelledby={hid} data-slot="form-section" className={cn("flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-5", className)}>
+      <div className="flex min-w-0 items-start gap-3">
+        {icon && <span aria-hidden className={cn("grid size-9 shrink-0 place-items-center rounded-[10px] [&_svg]:size-[18px]", SEC_TILE[tone])}>{icon}</span>}
+        <div className="min-w-0 flex-1 leading-snug">
+          <h3 id={hid} className="text-base font-bold leading-snug text-primary">{title}</h3>
+          {sub && <p className="text-xs leading-normal text-muted-foreground">{sub}</p>}
+        </div>
+        {right && <div className="shrink-0">{right}</div>}
+      </div>
+      <div className={grid ? "grid grid-cols-[minmax(0,1fr)] gap-x-3 gap-y-4 md:grid-cols-2 [&>*]:min-w-0" : "flex min-w-0 flex-col gap-4"}>{children}</div>
+    </section>
+  )
 }
 
 /** Use for a non-selectable group header inside SelectContent (e.g. 12 ຊົ່ວໂມງ · 4); for a searchable grouped list use Combobox instead. */
