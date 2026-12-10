@@ -9,6 +9,7 @@
     "./map": "./src/heavy/map.tsx",
     "./kanban": "./src/heavy/kanban.tsx",
     "./scan": "./src/heavy/scan.tsx",
+    "./hr": "./src/heavy/hr.tsx",
     "./icons": "./src/icons.ts",
     "./guard": "./bin/guard-lib.mjs",
     "./package.json": "./package.json"
