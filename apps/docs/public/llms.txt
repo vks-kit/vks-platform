@@ -17,7 +17,7 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 
 - [Button](ai/button.md): The one button. Layered fill, inner highlight, tinted lift shadow and a sheen on hover. Presses land on an iOS spring. h-11 (44 px) on every size. Exports: Button, IconButton
 - [Badge](ai/badge.md): Small status pill. Tinted background + full-strength text so it passes contrast in both themes. Exports: Badge
-- [Toggle](ai/toggle.md): A button that stays pressed. ToggleGroup picks one (or many) of a few options; the segmented variant is the iOS control with a pill that springs under your choice. Exports: Toggle, ToggleGroup, ToggleGroupItem
+- [Toggle](ai/toggle.md): A button that stays pressed. ToggleGroup picks one (or many) of a few options; the segmented variant is the iOS control with a pill that springs under your choice. Exports: Toggle, ToggleGroup, ToggleGroupItem, otherAnswer, ToggleGroupOther
 - [Kbd, copy & separator](ai/kbd-copy.md): Small helpers: keyboard hint, copy-to-clipboard with a tick, divider. Exports: Kbd, CopyButton, Separator
 - [Button group](ai/button-group.md): Joined buttons for a small set of related actions or views. Exports: ButtonGroup
 - [Contact actions](ai/contact-actions.md): Round WhatsApp (real logo, green) and call buttons next to a phone number. WhatsApp only for a Lao mobile (020 / 030), never a landline; nothing for a do-not-call person. A click never opens the row. Exports: ContactActions, WhatsAppIcon, whatsappUrl, telUrl, laMobileDigits
@@ -25,17 +25,17 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 
 ## Form
 
-- [Form dialog](ai/form-dialog.md): The frame for every form in a popup: sticky title and footer, only the body scrolls and never sideways. sm / md / lg widths on desktop, a sheet on a phone. Field = label + control + error or hint; FormSection = a muted group title. Exports: FormDialogContent, Field, FormSection, FormActions, FoldSection, FormDialogSize
+- [Form dialog](ai/form-dialog.md): The frame for every form in a popup: sticky title and footer, only the body scrolls and never sideways. sm / md / lg widths on desktop, a sheet on a phone. Field = label + control + error or hint; FormSection = a muted group title. Exports: FormDialogContent, Field, FormSection, FormActions, FoldSection, scrollToFirstError, FormDialogSize
 - [Weekday picker](ai/weekday-picker.md): Seven 44 px day toggles (ຈ ອ ພ ພຫ ສ ສ ອາ), Monday first. Value is a 7-char mask like "1111100". workDaysText turns a mask into short Lao text. Exports: WeekdayPicker, workDaysText, workDaysCount, WEEKDAYS_LO, WEEKDAY_NAMES_LO
 - [Settings page](ai/settings-page.md): The one settings screen every app shares: 10 standard pages (ໂປຣໄຟລ໌, ຄວາມປອດໄພ, ແຈ້ງເຕືອນ, ການສະແດງຜົນ, ທົ່ວໄປ, ສະມາຊິກ & ສິດ, ການເຊື່ອມຕໍ່, ປະຫວັດ, ຂໍ້ມູນ, ເຂດອັນຕະລາຍ) plus one app page built only from 9 standard row types. View first: Profile and General show plain values with an ແກ້ໄຂ button per section (Edit → ບັນທຶກ / ຍົກເລີກ); preferences (toggles, matrices, display, app rows) save on their own with an Undo toast. Left nav + Ctrl K search; on a phone a grouped list that opens each page full screen. save() gets only the diff, which also feeds the audit log. Exports: SettingsPage, SettingsSection, SettingsRow, SettingsValue, SettingsEditBar, SettingsControl, SettingsSaveBar, SettingsHoldButton, SettingsTimeRange, defineSettings, settingsDiff
 - [Facts](ai/facts.md): The read-only half of view-first. Facts = label/value rows for a narrow side panel; FactGrid = label-over-value cells in 2 columns for a record popup. Empty values show —. Exports: Facts, FactGrid
 - [Slider](ai/slider.md): iOS-size 28 px thumb. While dragging the track thickens, a halo grows round the thumb, a value bubble springs up and Android phones tick on every step. Tick marks light up as the fill passes. Exports: Slider
 - [Input & Textarea](ai/input.md): 44 px tall, 16 px text (iOS never zooms), red border + shake when invalid. Exports: Input, Textarea, Label
-- [Input types](ai/input-types.md): The standard fields: text, phone (020 XXXX XXXX), money, time, number. Same 44 px / 16 px shell as Input, right keyboard on phones. Exports: TextInput, PhoneInput, MoneyInput, TimeInput, NumberInput, isPhoneLa, phoneLaE164
+- [Input types](ai/input-types.md): The standard fields: text, phone (020 XXXX XXXX), money, time, number. Same 44 px / 16 px shell as Input, right keyboard on phones. Exports: TextInput, PhoneInput, MoneyInput, TimeInput, NumberInput, isPhoneLa, isPhoneLa2, fmtPhoneLa2, phoneLaE164
 - [Select](ai/select.md): Radix Select with a 44 px trigger. For long lists or search, use Combobox. Exports: Select, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectHeader
 - [Checkbox & Switch](ai/checkbox-switch.md): Press in and hold: the box sinks with a soft halo, the switch knob stretches into a pill. Let go: green grows out from the centre, the tick draws, the knob springs across and one ring pulses. Unticking is quicker and quiet. Both have a 44 px hit area and a tiny haptic on Android. Exports: Checkbox, Switch, Label
 - [Tabs](ai/tabs.md): Segmented tabs. Keep to 2-4 on a phone. Exports: Tabs, TabsList, TabsTrigger, TabsContent
-- [Combobox](ai/combobox.md): Searchable picker. Bottom sheet on a phone, popover on desktop; inside a Dialog on a phone it pushes a view in the same sheet. Single or multi. Exports: Combobox, Option
+- [Combobox](ai/combobox.md): Searchable picker. Bottom sheet on a phone, popover on desktop; inside a Dialog on a phone it pushes a view in the same sheet. Single or multi. Exports: Combobox, Option, ComboboxFooterAction
 - [Filter chips](ai/filter-chips.md): Scrollable one-row chips for filtering lists. Better than a dropdown on a phone. Exports: FilterChips
 - [Search box](ai/search-box.md): Input with a search icon and a clear button. Exports: SearchBox
 - [Radio group](ai/radio-group.md): Pick exactly one of a few options, all visible at once. 44 px rows, the dot springs in. Exports: RadioGroup, RadioGroupItem
@@ -49,7 +49,7 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 
 ## Dates
 
-- [Date picker](ai/date-picker.md): Lao month names, Monday first. Bottom sheet with a wheel on a phone, calendar popover on desktop. Exports: DatePicker, Calendar, DateWheel
+- [Date picker](ai/date-picker.md): Lao month names, Monday first. Bottom sheet with a wheel on a phone, calendar popover on desktop. Exports: DatePicker, Calendar, DateWheel, todayYesterday, midOrEndChips, nextMidOrEnd, isMidOrEnd, quickLabel, DayRule, QuickDate
 - [Date range picker](ai/date-range-picker.md): Report ranges with presets (today, last 7 days, this month…). One month on a phone sheet, two side by side on desktop. Exports: DateRangePicker, RangeCalendar, formatRange, Range
 - [Time picker](ai/time-picker.md): 24 h, Google Calendar style: type a time (6, 1830, 18:30) or pick from a list every 30 minutes that opens on the current value. TimeRangePicker's end list starts after the start and shows each length (12 ຊມ · +1 ມື້); length chips 12 / 8 ຊມ under the fields. Dropdown on desktop, bottom-sheet list on phone. Exports: TimePicker, TimeRangePicker, timeToMin, minToTime, spanMin, isHHMM, parseTimeText, timeSteps
 - [Slot picker](ai/slot-picker.md): Book a day and a time in one place, shown in the form (never a popup on a popup): calendar with a dot on booked days, time slots with a count. Wide forms show the times in 2 rows of 8. Exports: SlotPicker, halfHours

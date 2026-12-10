@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Calendar, DateWheel, DatePicker, DateRangePicker, RangeCalendar, TimePicker, TimeRangePicker, Card, CardContent, type Range, formatRange } from "@vks-kit/ui"
 import type { Doc } from "./types"
+import { DateRulesDemo } from "./kit090"
 
 function DP() { const [d, setD] = React.useState("2026-09-30"); return <div className="w-full max-w-xs"><DatePicker value={d} onChange={setD} /></div> }
 function Cal() { const [d, setD] = React.useState("2026-09-30"); return <Card className="w-fit"><CardContent className="pt-5"><Calendar value={d} onChange={setD} marked={["2026-09-12", "2026-09-20"]} /></CardContent></Card> }
@@ -14,18 +15,24 @@ export const dateDocs: Doc[] = [
   {
     slug: "date-picker", name: "Date picker", group: "Dates", badge: "Stable",
     desc: "Lao month names, Monday first. Bottom sheet with a wheel on a phone, calendar popover on desktop.",
-    file: "packages/ui/src/components/date-picker.tsx", importLine: 'import { DatePicker, Calendar, DateWheel } from "@vks-kit/ui"',
+    file: "packages/ui/src/components/date-picker.tsx", importLine: 'import { DatePicker, Calendar, DateWheel, todayYesterday, midOrEndChips, nextMidOrEnd, isMidOrEnd, quickLabel, type DayRule, type QuickDate } from "@vks-kit/ui"',
     demo: () => <DP />,
     code: `const [d, setD] = useState("2026-09-30")   // ISO yyyy-mm-dd, always
 <DatePicker value={d} onChange={setD} min="2026-01-01" />`,
     examples: [
       { id: "calendar", title: "Calendar only", note: "marked puts a gold dot under a day (events, rest days).", demo: () => <Cal />, code: `<Calendar value={d} onChange={setD} marked={["2026-09-12", "2026-09-20"]} />` },
       { id: "wheel", title: "Wheel only", note: "Thumb-friendly. The phone variant of the picker uses this.", demo: () => <Wheel />, code: `<DateWheel value={d} onChange={setD} />` },
+      { id: "rules-quick", title: "0.9: days blocked with a reason + quick-date chips", note: "isDisabled returns the reason: the day is struck through, its tooltip and spoken label say why, and pressing it writes the reason under the calendar (on a phone under the wheel). quickDates = one-tap chips under the field: todayYesterday(), midOrEndChips(from, 3, 15) for the next 15th / 30th after a 15-day notice, or your own.", demo: () => <DateRulesDemo />,
+        code: `const rule: DayRule = (d) => d < today ? "ກາຍແລ້ວ" : isSunday(d) && "ວັນອາທິດບໍ່ມີການສຳພາດ"
+<DatePicker value={d} onChange={setD} isDisabled={rule} quickDates={todayYesterday()} />
+<DatePicker value={last} onChange={setLast} quickDates={midOrEndChips(noticeDate, 3, 15)} quickDatesLabel="ວັນທີ 15 / 30 ຖັດໄປ" />` },
     ],
     props: [
       { name: "value", type: "string", desc: "ISO date yyyy-mm-dd." }, { name: "onChange", type: "(iso: string) => void", desc: "" },
       { name: "min / max", type: "string", desc: "ISO bounds; days outside are disabled." },
       { name: "placeholder", type: "string", def: '"ເລືອກວັນທີ"', desc: "" }, { name: "id", type: "string", desc: "Pair with a Label." },
+      { name: "isDisabled", type: "(iso) => string | boolean | null", desc: "0.9: per-day rule (also on Calendar and DateWheel). A string is the reason shown; true blocks with \"ເລືອກມື້ນີ້ບໍ່ໄດ້\". The ມື້ນີ້ button explains itself when today is blocked." },
+      { name: "quickDates / quickDatesLabel", type: "{ label; date }[] / string", desc: "0.9: chips under the field (44 px on a phone); a chip whose day is blocked is disabled with its reason." },
     ],
   },
   {

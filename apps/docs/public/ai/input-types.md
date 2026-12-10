@@ -7,7 +7,7 @@
 - Live docs: #/docs/input-types
 
 ```ts
-import { TextInput, PhoneInput, MoneyInput, TimeInput, NumberInput, isPhoneLa, phoneLaE164 } from "@vks-kit/ui"
+import { TextInput, PhoneInput, MoneyInput, TimeInput, NumberInput, isPhoneLa, isPhoneLa2, fmtPhoneLa2, phoneLaE164 } from "@vks-kit/ui"
 ```
 
 ## When to use
@@ -32,11 +32,20 @@ phoneLaE164(phone)                                                              
 <TextInput value={s} onChange={setS} maxLength={30} />              // clear button + counter
 ```
 
+### 0.9: PhoneInput allow030 (020 or 030)
+
+Nothing is locked in front: type 3 first and it becomes 030 XXX XXXX (10 digits); 020 XXXX XXXX stays 11. Pastes like +856 30… / 85630… / 30… become 030. Deleting back to 03 clears the box so 020 can be typed.
+
+```tsx
+<PhoneInput allow030 value={tel} onChange={setTel} invalid={!!tel && !isPhoneLa2(tel)} />   // "030 551 2345" | "020 5512 3456"
+```
+
 ## Props
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | PhoneInput value / onChange | (v: string, info: { digits; complete }) => void |  | Value is "020 XXXX XXXX" or "". 020 is locked; max 8 more digits. Pastes like +856 20…, 020…, 20… are cleaned. |
+| PhoneInput allow030 | boolean | false | 0.9: also 030 XXX XXXX. Value "020 XXXX XXXX" or "030 XXX XXXX"; validate with isPhoneLa2(). Placeholder names both formats. |
 | MoneyInput value / onChange | number \| null |  | Commas while typing. currency: LAK (no decimals) \| THB \| USD (2). max clamps. |
 | TimeInput value / step | "HH:mm" \| "" |  | 24 h. Type 0905 → 09:05. Value is "" until valid. step defaults to 5 min. |
 | NumberInput min / max / step / decimals / unit | number \| null |  | Clamps on blur, ↑ ↓ and − + buttons step. |

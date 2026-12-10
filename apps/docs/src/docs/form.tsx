@@ -5,6 +5,7 @@ import { Input, Textarea, Label, Select, SelectTrigger, SelectValue, SelectConte
 import { Pencil, Lock } from "@vks-kit/ui/icons"
 import { fmtKip } from "@vks-kit/core"
 import type { Doc } from "./types"
+import { FieldErrorDemo, HeadSlotDemo, Phone030Demo, ComboFooterDemo } from "./kit090"
 
 const Row = ({ label, out, children }: { label: string; out: string; children: React.ReactNode }) => (
   <div className="grid min-w-0 gap-1.5"><Label>{label}</Label>{children}<code className="truncate text-xs text-muted-foreground">value = {out}</code></div>
@@ -164,7 +165,7 @@ export const formDocs: Doc[] = [
   {
     slug: "form-dialog", name: "Form dialog", group: "Form", badge: "New",
     desc: "The frame for every form in a popup: sticky title and footer, only the body scrolls and never sideways. sm / md / lg widths on desktop, a sheet on a phone. Field = label + control + error or hint; FormSection = a muted group title.",
-    file: "packages/ui/src/components/form-dialog.tsx", importLine: 'import { FormDialogContent, Field, FormSection, FormActions, FoldSection, type FormDialogSize } from "@vks-kit/ui"',
+    file: "packages/ui/src/components/form-dialog.tsx", importLine: 'import { FormDialogContent, Field, FormSection, FormActions, FoldSection, scrollToFirstError, type FormDialogSize } from "@vks-kit/ui"',
     demo: () => <FormDialogDemo />,
     code: `<Dialog open={open} onOpenChange={setOpen}>
   <FormDialogContent size="md" title="ເພີ່ມສະຖານທີ່"
@@ -176,7 +177,16 @@ export const formDocs: Doc[] = [
     </div>
   </FormDialogContent>
 </Dialog>`,
-    examples: [{ id: "large", title: "Large (long forms)", note: "lg is 64rem wide on desktop; use a 2-column grid in the body.", demo: () => <FormDialogDemo size="lg" />, code: `<FormDialogContent size="lg" title="…" footer={…}>…</FormDialogContent>` }],
+    examples: [{ id: "large", title: "Large (long forms)", note: "lg is 64rem wide on desktop; use a 2-column grid in the body.", demo: () => <FormDialogDemo size="lg" />, code: `<FormDialogContent size="lg" title="…" footer={…}>…</FormDialogContent>` },
+      { id: "field-error", title: "0.9: optional tag, errors that screen readers hear, jump to the first error", note: "Press ບັນທຶກ with an empty name: the error line has role=\"alert\" and an id the input points at (aria-describedby), the field shakes once and scrollToFirstError() puts the cursor in it. ອີເມວ is marked ບໍ່ບັງຄັບ; required fields get no mark.", demo: () => <FieldErrorDemo />,
+        code: `<Field label="ຊື່" htmlFor="name" error={err.name}><Input id="name" invalid={!!err.name} … /></Field>
+<Field label="ອີເມວ" htmlFor="mail" optional hint="ສຳລັບສົ່ງໃບສັນຍາ"><Input id="mail" … /></Field>
+
+const save = () => { const e = validate(); setErr(e); if (Object.keys(e).length) requestAnimationFrame(() => scrollToFirstError(formRef.current!)) }` },
+      { id: "below-title", title: "0.9: a choice under the title (belowTitle)", note: "The dialog's own start choice sits in the sticky header, not in the form column (HR ຮັບເຂົ້າວຽກ: ຄົນໃໝ່ · ຮັບກັບຄືນ).", demo: () => <HeadSlotDemo />,
+        code: `<FormDialogContent title="ຮັບເຂົ້າວຽກ"
+  belowTitle={<ToggleGroup type="single" variant="segmented" value={kind} onValueChange={(x) => x && setKind(x)} className="w-full sm:w-auto">…</ToggleGroup>}
+  footer={…}>…</FormDialogContent>` }],
     props: [
       { name: "title / description", type: "ReactNode", desc: "Sticky header. Keep the description to one line." },
       { name: "footer", type: "ReactNode", desc: "Sticky footer, buttons right-aligned; respects the phone safe area." },
@@ -185,6 +195,10 @@ export const formDocs: Doc[] = [
       { name: "bodyClassName", type: "string", desc: "Extra classes on the scrolling body." },
       { name: "icon", type: "ReactNode", desc: "Optional icon tile left of the title; desktop only (hidden on phone)." },
       { name: "Field: label / htmlFor / error / hint", type: "ReactNode / string", desc: "error (red) replaces hint (muted) when set." },
+      { name: "belowTitle", type: "ReactNode", desc: "0.9: slot in the sticky header under the title (a segmented start choice). Scrolls sideways when too wide." },
+      { name: "Field: optional", type: "boolean | string", desc: "0.9: grey tag after the label: true = \"ບໍ່ບັງຄັບ\", or your own words. Required fields get no mark." },
+      { name: "Field: errorId", type: "string", def: 'htmlFor + "-error"', desc: "0.9: id of the error line (role=\"alert\"). The single child control gets aria-describedby = this id (or the hint id). Pass invalid to the control too for the red border + one shake." },
+      { name: "scrollToFirstError(root?)", type: "(root?: ParentNode) => HTMLElement | null", desc: "0.9: scrolls the first Field error / aria-invalid control into view and focuses it." },
     ],
     notes: ["Put it inside a Dialog, in place of DialogContent.", "Records open read-only first (Facts / FactGrid) with a ແກ້ໄຂ button; the form is the edit step.", "Run cleanText() on free text before saving.",
       "0.6: every form popup is centred top to bottom on desktop (it used to sit at a fixed top).",
@@ -318,8 +332,10 @@ workDaysText("1010100") // "ຈ ພ ສ"`,
   {
     slug: "input-types", name: "Input types", group: "Form", badge: "New",
     desc: "The standard fields: text, phone (020 XXXX XXXX), money, time, number. Same 44 px / 16 px shell as Input, right keyboard on phones.",
-    file: "packages/ui/src/components/fields.tsx", importLine: 'import { TextInput, PhoneInput, MoneyInput, TimeInput, NumberInput, isPhoneLa, phoneLaE164 } from "@vks-kit/ui"',
+    file: "packages/ui/src/components/fields.tsx", importLine: 'import { TextInput, PhoneInput, MoneyInput, TimeInput, NumberInput, isPhoneLa, isPhoneLa2, fmtPhoneLa2, phoneLaE164 } from "@vks-kit/ui"',
     demo: () => <FieldsDemo />,
+    examples: [{ id: "phone-030", title: "0.9: PhoneInput allow030 (020 or 030)", note: "Nothing is locked in front: type 3 first and it becomes 030 XXX XXXX (10 digits); 020 XXXX XXXX stays 11. Pastes like +856 30… / 85630… / 30… become 030. Deleting back to 03 clears the box so 020 can be typed.", demo: () => <Phone030Demo />,
+      code: `<PhoneInput allow030 value={tel} onChange={setTel} invalid={!!tel && !isPhoneLa2(tel)} />   // "030 551 2345" | "020 5512 3456"` }],
     code: `const [phone, setPhone] = useState("")
 <PhoneInput value={phone} onChange={setPhone} invalid={!!phone && !isPhoneLa(phone)} />   // "020 5512 3456"
 phoneLaE164(phone)                                                                     // "+8562055123456"
@@ -331,6 +347,7 @@ phoneLaE164(phone)                                                              
 <TextInput value={s} onChange={setS} maxLength={30} />              // clear button + counter`,
     props: [
       { name: "PhoneInput value / onChange", type: "(v: string, info: { digits; complete }) => void", desc: "Value is \"020 XXXX XXXX\" or \"\". 020 is locked; max 8 more digits. Pastes like +856 20…, 020…, 20… are cleaned." },
+      { name: "PhoneInput allow030", type: "boolean", def: "false", desc: "0.9: also 030 XXX XXXX. Value \"020 XXXX XXXX\" or \"030 XXX XXXX\"; validate with isPhoneLa2(). Placeholder names both formats." },
       { name: "MoneyInput value / onChange", type: "number | null", desc: "Commas while typing. currency: LAK (no decimals) | THB | USD (2). max clamps." },
       { name: "TimeInput value / step", type: "\"HH:mm\" | \"\"", desc: "24 h. Type 0905 → 09:05. Value is \"\" until valid. step defaults to 5 min." },
       { name: "NumberInput min / max / step / decimals / unit", type: "number | null", desc: "Clamps on blur, ↑ ↓ and − + buttons step." },
@@ -391,11 +408,14 @@ phoneLaE164(phone)                                                              
   {
     slug: "combobox", name: "Combobox", group: "Form", badge: "New",
     desc: "Searchable picker. Bottom sheet on a phone, popover on desktop; inside a Dialog on a phone it pushes a view in the same sheet. Single or multi.",
-    file: "packages/ui/src/components/combobox.tsx", importLine: 'import { Combobox, type Option } from "@vks-kit/ui"',
+    file: "packages/ui/src/components/combobox.tsx", importLine: 'import { Combobox, type Option, type ComboboxFooterAction } from "@vks-kit/ui"',
     demo: () => <ComboDemo />,
     code: `const [v, setV] = useState<string[]>([])
 <Combobox options={sites} value={v} onChange={setV} />`,
-    examples: [{ id: "multi", title: "Multiple", demo: () => <ComboDemo multiple />, code: `<Combobox multiple options={sites} value={v} onChange={setV} />` }],
+    examples: [{ id: "multi", title: "Multiple", demo: () => <ComboDemo multiple />, code: `<Combobox multiple options={sites} value={v} onChange={setV} />` },
+      { id: "footer-action", title: "0.9: footer action (+ ເພີ່ມບ້ານໃໝ່)", note: "One row pinned under the list for when the item is missing. It gets the search text, so the new item can start pre-filled; the list closes.", demo: () => <ComboFooterDemo />,
+        code: `<Combobox options={villages} value={v} onChange={setV}
+  footerAction={{ icon: <Plus />, label: (q) => q ? "ເພີ່ມບ້ານ “" + q + "”" : "ເພີ່ມບ້ານໃໝ່", onSelect: (q) => openNewVillage(q) }} />` }],
     props: [
       { name: "options", type: "{ value: string; label: string; hint?: string }[]", desc: "hint shows on the right (a code, a count)." },
       { name: "value", type: "string[]", desc: "Always an array, even in single mode." },
@@ -403,6 +423,7 @@ phoneLaE164(phone)                                                              
       { name: "multiple", type: "boolean", def: "false", desc: "" },
       { name: "placeholder", type: "string", def: '"ເລືອກ..."', desc: "" },
       { name: "searchable", type: "boolean", def: "true", desc: "Search matches Lao after normalizeLao()." },
+      { name: "footerAction", type: "{ label: ReactNode | (q) => ReactNode; onSelect: (q: string) => void; icon? }", desc: "0.9: one action row under the list; onSelect gets the search text." },
     ],
   },
   {

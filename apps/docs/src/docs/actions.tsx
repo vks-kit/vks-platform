@@ -2,6 +2,7 @@ import * as React from "react"
 import { ScanLine, Trash2, Plus, ArrowRight, Bold, Italic, Underline, Flashlight, List, LayoutGrid, Map as MapIcon, Sun, Moon, Clock, Copy, Share2 } from "@vks-kit/ui/icons"
 import { Button, IconButton, Badge, Logo, LogoTile, BRAND, Toggle, ToggleGroup, ToggleGroupItem, toast } from "@vks-kit/ui"
 import type { Doc } from "./types"
+import { OtherPillsDemo } from "./kit090"
 
 export const actionDocs: Doc[] = [
   {
@@ -72,7 +73,7 @@ export function Save() {
   {
     slug: "toggle", name: "Toggle", group: "Actions", badge: "New",
     desc: "A button that stays pressed. ToggleGroup picks one (or many) of a few options; the segmented variant is the iOS control with a pill that springs under your choice.",
-    file: "packages/ui/src/components/toggle.tsx", importLine: 'import { Toggle, ToggleGroup, ToggleGroupItem } from "@vks-kit/ui"',
+    file: "packages/ui/src/components/toggle.tsx", importLine: 'import { Toggle, ToggleGroup, ToggleGroupItem, otherAnswer, type ToggleGroupOther } from "@vks-kit/ui"',
     demo: () => {
       const [v, setV] = React.useState("list")
       return <div className="flex flex-col items-center gap-5">
@@ -104,6 +105,11 @@ export function Save() {
   <ToggleGroupItem value="italic" aria-label="italic"><Italic /></ToggleGroupItem>
   <ToggleGroupItem value="underline" aria-label="underline"><Underline /></ToggleGroupItem>
 </ToggleGroup>` },
+      { id: "other", title: "0.9: pills with a free-text “ອື່ນໆ”", note: "other (type=\"single\") adds a last dashed + ອື່ນໆ chip; pressing it turns it into a text field and the typed text becomes the value. Picking a listed pill again clears it. otherAnswer(value, listed) tells the two apart. Run cleanText() before saving.", demo: () => <OtherPillsDemo />,
+        code: `<ToggleGroup type="single" variant="outline" value={why} onValueChange={setWhy} other={{ placeholder: "ພິມເຫດຜົນ…" }}>
+  <ToggleGroupItem value="move">ຍ້າຍບ່ອນຢູ່</ToggleGroupItem>
+  <ToggleGroupItem value="study">ໄປຮຽນ</ToggleGroupItem>
+</ToggleGroup>` },
     ],
     notes: ["On/off setting that saves right away → Switch.", "Pressed state of one tool (flashlight, bold) → Toggle.", "One of 2–4 options, all visible → ToggleGroup variant=\"segmented\". More than 4 → Select."],
     props: [
@@ -112,6 +118,7 @@ export function Save() {
       { name: "type", type: '"single" | "multiple"', desc: "Radix ToggleGroup type." },
       { name: "pressed / onPressedChange", type: "boolean / (b) => void", desc: "Controlled Toggle." },
       { name: "value / onValueChange", type: "string | string[]", desc: "Controlled group. For segmented, ignore empty values so one stays picked." },
+      { name: "other", type: "{ label?; placeholder?; inputLabel?; maxLength? }", desc: "0.9, type=\"single\": a + ອື່ນໆ chip that opens a free-text field; the text is the value." },
     ],
   },
   {

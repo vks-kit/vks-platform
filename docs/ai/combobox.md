@@ -7,7 +7,7 @@
 - Live docs: #/docs/combobox
 
 ```ts
-import { Combobox, type Option } from "@vks-kit/ui"
+import { Combobox, type Option, type ComboboxFooterAction } from "@vks-kit/ui"
 ```
 
 ## When to use
@@ -27,6 +27,15 @@ const [v, setV] = useState<string[]>([])
 <Combobox multiple options={sites} value={v} onChange={setV} />
 ```
 
+### 0.9: footer action (+ ເພີ່ມບ້ານໃໝ່)
+
+One row pinned under the list for when the item is missing. It gets the search text, so the new item can start pre-filled; the list closes.
+
+```tsx
+<Combobox options={villages} value={v} onChange={setV}
+  footerAction={{ icon: <Plus />, label: (q) => q ? "ເພີ່ມບ້ານ “" + q + "”" : "ເພີ່ມບ້ານໃໝ່", onSelect: (q) => openNewVillage(q) }} />
+```
+
 ## Props
 
 | Prop | Type | Default | Notes |
@@ -37,3 +46,4 @@ const [v, setV] = useState<string[]>([])
 | multiple | boolean | false |  |
 | placeholder | string | "ເລືອກ..." |  |
 | searchable | boolean | true | Search matches Lao after normalizeLao(). |
+| footerAction | { label: ReactNode \| (q) => ReactNode; onSelect: (q: string) => void; icon? } |  | 0.9: one action row under the list; onSelect gets the search text. |

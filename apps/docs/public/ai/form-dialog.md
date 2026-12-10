@@ -7,7 +7,7 @@
 - Live docs: #/docs/form-dialog
 
 ```ts
-import { FormDialogContent, Field, FormSection, FormActions, FoldSection, type FormDialogSize } from "@vks-kit/ui"
+import { FormDialogContent, Field, FormSection, FormActions, FoldSection, scrollToFirstError, type FormDialogSize } from "@vks-kit/ui"
 ```
 
 ## When to use
@@ -41,6 +41,27 @@ lg is 64rem wide on desktop; use a 2-column grid in the body.
 <FormDialogContent size="lg" title="…" footer={…}>…</FormDialogContent>
 ```
 
+### 0.9: optional tag, errors that screen readers hear, jump to the first error
+
+Press ບັນທຶກ with an empty name: the error line has role="alert" and an id the input points at (aria-describedby), the field shakes once and scrollToFirstError() puts the cursor in it. ອີເມວ is marked ບໍ່ບັງຄັບ; required fields get no mark.
+
+```tsx
+<Field label="ຊື່" htmlFor="name" error={err.name}><Input id="name" invalid={!!err.name} … /></Field>
+<Field label="ອີເມວ" htmlFor="mail" optional hint="ສຳລັບສົ່ງໃບສັນຍາ"><Input id="mail" … /></Field>
+
+const save = () => { const e = validate(); setErr(e); if (Object.keys(e).length) requestAnimationFrame(() => scrollToFirstError(formRef.current!)) }
+```
+
+### 0.9: a choice under the title (belowTitle)
+
+The dialog's own start choice sits in the sticky header, not in the form column (HR ຮັບເຂົ້າວຽກ: ຄົນໃໝ່ · ຮັບກັບຄືນ).
+
+```tsx
+<FormDialogContent title="ຮັບເຂົ້າວຽກ"
+  belowTitle={<ToggleGroup type="single" variant="segmented" value={kind} onValueChange={(x) => x && setKind(x)} className="w-full sm:w-auto">…</ToggleGroup>}
+  footer={…}>…</FormDialogContent>
+```
+
 ## Props
 
 | Prop | Type | Default | Notes |
@@ -52,6 +73,10 @@ lg is 64rem wide on desktop; use a 2-column grid in the body.
 | bodyClassName | string |  | Extra classes on the scrolling body. |
 | icon | ReactNode |  | Optional icon tile left of the title; desktop only (hidden on phone). |
 | Field: label / htmlFor / error / hint | ReactNode / string |  | error (red) replaces hint (muted) when set. |
+| belowTitle | ReactNode |  | 0.9: slot in the sticky header under the title (a segmented start choice). Scrolls sideways when too wide. |
+| Field: optional | boolean \| string |  | 0.9: grey tag after the label: true = "ບໍ່ບັງຄັບ", or your own words. Required fields get no mark. |
+| Field: errorId | string | htmlFor + "-error" | 0.9: id of the error line (role="alert"). The single child control gets aria-describedby = this id (or the hint id). Pass invalid to the control too for the red border + one shake. |
+| scrollToFirstError(root?) | (root?: ParentNode) => HTMLElement \| null |  | 0.9: scrolls the first Field error / aria-invalid control into view and focuses it. |
 
 ## Notes
 

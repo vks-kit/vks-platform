@@ -7,13 +7,13 @@
 - Live docs: #/docs/toggle
 
 ```ts
-import { Toggle, ToggleGroup, ToggleGroupItem } from "@vks-kit/ui"
+import { Toggle, ToggleGroup, ToggleGroupItem, otherAnswer, type ToggleGroupOther } from "@vks-kit/ui"
 ```
 
 ## When to use
 
 - **Toggle**: Use for a single button that stays pressed (Bold, "only mine", flashlight). For an on/off setting use Switch instead; for one choice of several use ToggleGroup instead.
-- **ToggleGroup**: ToggleGroup. type="single" for one choice, type="multiple" for filters. variant="segmented" = iOS segmented control: a white pill springs under the chosen item.
+- **ToggleGroup**: ToggleGroup. type="single" for one choice, type="multiple" for filters. variant="segmented" = iOS segmented control: a white pill springs under the chosen item. 0.9: other (type="single", controlled value) adds a last "+ ອື່ນໆ" chip that turns into a free-text field; the typed text becomes the value (run cleanText() before saving).
 - **ToggleGroupItem**: Use for one option inside a ToggleGroup (value required). For a standalone pressed button use Toggle instead.
 
 ## Example
@@ -52,6 +52,17 @@ Two or three choices, all visible. Guards never open a dropdown for this.
 </ToggleGroup>
 ```
 
+### 0.9: pills with a free-text “ອື່ນໆ”
+
+other (type="single") adds a last dashed + ອື່ນໆ chip; pressing it turns it into a text field and the typed text becomes the value. Picking a listed pill again clears it. otherAnswer(value, listed) tells the two apart. Run cleanText() before saving.
+
+```tsx
+<ToggleGroup type="single" variant="outline" value={why} onValueChange={setWhy} other={{ placeholder: "ພິມເຫດຜົນ…" }}>
+  <ToggleGroupItem value="move">ຍ້າຍບ່ອນຢູ່</ToggleGroupItem>
+  <ToggleGroupItem value="study">ໄປຮຽນ</ToggleGroupItem>
+</ToggleGroup>
+```
+
 ## Props
 
 | Prop | Type | Default | Notes |
@@ -61,6 +72,7 @@ Two or three choices, all visible. Guards never open a dropdown for this.
 | type | "single" \| "multiple" |  | Radix ToggleGroup type. |
 | pressed / onPressedChange | boolean / (b) => void |  | Controlled Toggle. |
 | value / onValueChange | string \| string[] |  | Controlled group. For segmented, ignore empty values so one stays picked. |
+| other | { label?; placeholder?; inputLabel?; maxLength? } |  | 0.9, type="single": a + ອື່ນໆ chip that opens a free-text field; the text is the value. |
 
 ## Notes
 

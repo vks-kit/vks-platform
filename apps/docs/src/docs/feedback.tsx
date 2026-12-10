@@ -5,6 +5,7 @@ import { SyncStatus, PageBoundary } from "@vks-kit/ui"
 function Boom(): React.ReactNode { throw new Error("Failed to fetch dynamically imported module: /src/pages/Scan.tsx") }
 import { CloseButton, Alert, Button, ConfirmDialog, Skeleton, Spinner, SuccessCheck, OfflineBanner, Empty, LiveDot, toast, Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, InSheetView, useInSheet, Combobox, FilterChips, Label, Sheet, SheetTrigger, SheetContent, SheetTitle, SheetDescription, Tooltip, TooltipTrigger, TooltipContent, Tip, Drawer, Lightbox, PhotoGrid } from "@vks-kit/ui"
 import type { Doc } from "./types"
+import { AlertBoxDemo, ConfirmSummaryDemo } from "./kit090"
 
 function AlertDemo() {
   const [open, setOpen] = React.useState(true)
@@ -79,7 +80,7 @@ export const feedbackDocs: Doc[] = [
       { name: "tone", type: '"info" | "success" | "warning" | "danger"', def: '"info"', desc: "" },
       { name: "title", type: "string", desc: "" }, { name: "action", type: "ReactNode", desc: "A button on the right." },
       { name: "onClose", type: "() => void", desc: "Shows the shared CloseButton (44 px, label ປິດ)." },
-      { name: "variant", type: '"bar" | "card"', def: '"bar"', desc: "card = glass card, gold top hairline, round tone badge (matches toast / IOSAlert)." },
+      { name: "variant", type: '"bar" | "card" | "box"', def: '"bar"', desc: "card = glass card, gold top hairline, round tone badge (matches toast / IOSAlert). box (0.9) = whole note tinted + thin border on all sides, for notes inside a form." },
       { name: "icon", type: "ReactNode", desc: "Replace the tone icon." },
     ],
     examples: [{
@@ -92,6 +93,11 @@ export const feedbackDocs: Doc[] = [
       </div>,
       code: `<Alert variant="card" tone="success" title="ສົ່ງແລ້ວ">…</Alert>
 <Alert variant="card" tone="danger" title="ພາດຈຸດກວດ" onClose={dismiss}>…</Alert>`,
+    }, {
+      id: "box", title: "0.9: box variant (notes inside a form)", note: "The whole note is tinted and has a thin border on all four sides; text stays in the foreground colour so it reads at 4.5:1+. Title is optional.",
+      demo: () => <AlertBoxDemo />,
+      code: `<Alert variant="box" tone="warning" title="ມື້ສຸດທ້າຍບໍ່ແມ່ນວັນທີ 15 / 30">ອາດເປັນອອກຜິດລະບຽບ.</Alert>
+<Alert variant="box" tone="success">ເອກະສານຄົບ 3 / 3.</Alert>`,
     }],
   },
   {
@@ -124,7 +130,13 @@ export const feedbackDocs: Doc[] = [
       { name: "holdToConfirm", type: "boolean", def: "false", desc: "User must press and hold ~1 s; a ring fills up." },
       { name: "onConfirm", type: "() => void | Promise<void>", desc: "Button shows a spinner while the promise runs." },
       { name: "confirmLabel / cancelLabel", type: "string", def: '"ຢືນຢັນ" / "ຍົກເລີກ"', desc: "" }, { name: "busy", type: "boolean", desc: "" },
+      { name: "children", type: "ReactNode", desc: "0.9: summary body under the title (Facts rows, chips of what will be saved). The popup widens to 32.5 rem on desktop and scrolls inside on a phone." },
+      { name: "initialFocus", type: '"cancel" | "confirm"', def: '"cancel"', desc: "0.9: the button focused when it opens. The safe one by default, so Enter never confirms by accident." },
     ],
+    examples: [{ id: "summary", title: "0.9: with a summary of what will be saved", note: "Focus starts on ກັບໄປແກ້ (the safe button).", demo: () => <ConfirmSummaryDemo />,
+      code: `<ConfirmDialog open={o} onOpenChange={setO} title="ບັນທຶກລາອອກ?" cancelLabel="ກັບໄປແກ້" confirmLabel="ບັນທຶກ" onConfirm={save}>
+  <Facts rows={[["ພະນັກງານ", name], ["ມື້ສຸດທ້າຍ", last], ["ບ່ອນວ່າງແຕ່", free]]} />
+</ConfirmDialog>` }],
   },
   {
     slug: "toast", name: "Toast", group: "Feedback", badge: "Stable",

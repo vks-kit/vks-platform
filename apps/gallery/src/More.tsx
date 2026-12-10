@@ -25,6 +25,7 @@ import { Kanban, SortableList, type KanbanCard } from "@vks-kit/ui/kanban"
 import { QrScanner, PhotoCapture, CaptureStamp, stampPhoto, stampTime } from "@vks-kit/ui/scan"
 import { fmtKip, fmtKipShort, t, setLang, getLang } from "@vks-kit/core"
 import { DataDemo } from "../../docs/src/docs/more"
+import { FieldErrorDemo, AlertBoxDemo, OtherPillsDemo, DateRulesDemo, ConfirmSummaryDemo, Phone030Demo, ComboFooterDemo, HeadSlotDemo } from "../../docs/src/docs/kit090"
 
 function FieldsGallery() {
   const [txt, setTxt] = React.useState(""); const [phone, setPhone] = React.useState(""); const [money, setMoney] = React.useState<number | null>(1500000)
@@ -257,6 +258,7 @@ export function More() {
         </Sec>
         <BusinessKit />
         <Kit080 />
+        <Kit090 />
         <DomainKit />
         <Sec id="roadmap" title="Roadmap & dependency map">
           <Card><CardContent className="space-y-6 pt-5">
@@ -629,6 +631,25 @@ function DomainKit() {
         <Field label="ຄ່າບໍລິການລາຍເດືອນ (ກີບ)"><MoneyInput value={fee} onChange={setFee} /></Field>
         <Field label="ເບີໂທຜູ້ປະສານງານ"><PhoneInput value={tel} onChange={setTel} /></Field>
       </div>
+    </div>
+  </Sec>
+}
+
+/** 0.9 (K1): the HR mockup's form options on existing parts, one tile per item (data-k1 = item id, used by the screenshot script). */
+function Kit090() {
+  const T = ({ id, title, children }: { id: string; title: string; children: React.ReactNode }) => (
+    <Card data-k1={id} className="min-w-0"><CardHeader><CardTitle className="text-base">{title}</CardTitle></CardHeader><CardContent className="grid min-w-0 gap-3">{children}</CardContent></Card>
+  )
+  return <Sec id="kit-0-9" title="0.9 · HR options: Field optional + errors, Alert box, ອື່ນໆ pills, day rules + quick dates, confirm summary, 030 phone, combobox footer, dialog head slot">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+      <T id="b1b2" title="B1 · B2 Field optional + error (role=alert, scroll to first error)"><FieldErrorDemo /></T>
+      <T id="b3" title="B3 Alert variant box"><AlertBoxDemo /></T>
+      <T id="b4" title="B4 ToggleGroup other (ອື່ນໆ)"><OtherPillsDemo /></T>
+      <T id="b5b6" title="B5 · B6 DatePicker isDisabled + quickDates"><DateRulesDemo /></T>
+      <T id="b7" title="B7 ConfirmDialog summary + safe focus"><div className="flex"><ConfirmSummaryDemo /></div></T>
+      <T id="b8" title="B8 PhoneInput allow030"><Phone030Demo /></T>
+      <T id="b9" title="B9 Combobox footerAction"><ComboFooterDemo /></T>
+      <T id="b10" title="B10 FormDialogContent belowTitle"><div className="flex"><HeadSlotDemo /></div></T>
     </div>
   </Sec>
 }
