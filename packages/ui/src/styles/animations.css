@@ -1,4 +1,8 @@
 /* VKS motion kit. Only transform/opacity move. Guard phones: nothing over 400 ms. */
+/* 0.9 C6: GapJump / FormProgressFooter flash the field they jump to (an amber ring that fades: opacity only) */
+@keyframes vks-gap-flash { 0%,100% { opacity: 0 } 20%,60% { opacity: 1 } }
+.vks-gap-flash { position: relative; }
+.vks-gap-flash::after { content: ""; position: absolute; inset: -4px; border-radius: 14px; border: 2px solid var(--warning); pointer-events: none; animation: vks-gap-flash 1.2s ease-out both; }
 @keyframes vks-check-pop { 0%{transform:scale(.6);opacity:0} 60%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
 @keyframes vks-check-draw { to { stroke-dashoffset: 0 } }
 @keyframes vks-ripple { from{transform:scale(1);opacity:.8} to{transform:scale(1.8);opacity:0} }
