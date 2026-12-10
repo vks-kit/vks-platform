@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Avatar as AV, Progress as PG, Accordion as AC } from "radix-ui"
-import { ArrowDownRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Star } from "lucide-react"
+import { ArrowDownRight, ArrowLeftRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Star } from "lucide-react"
 import { cn } from "../lib/cn"
 import { useIndicator, Indicator } from "../lib/use-indicator"
 import { useFlip } from "../lib/use-flip"
@@ -50,8 +50,34 @@ export function AvatarGroup({ people, max = 4, size = 36, className }: { people:
   )
 }
 
-/** Profile row: avatar + name + sub line. Common in lists, headers, sidebars. */
-export function UserChip({ name, sub, src, status, ring, className }: { name: string; sub?: string; src?: string; status?: AvatarStatus; ring?: boolean; className?: string }) {
+/**
+ * Profile row: avatar + name + sub line. Common in lists, headers, sidebars.
+ * 0.9: variant="card" = the chosen-person card at the top of a person form: bordered card, name 16 px bold, meta line
+ * (code · site), a status chip and a ປ່ຽນ button (onChange) that goes back to the picker.
+ */
+export function UserChip({ name, sub, src, status, ring, className, variant = "row", meta, chip, onChange, changeLabel = "ປ່ຽນ", danger }: {
+  name: string; sub?: string; src?: string; status?: AvatarStatus; ring?: boolean; className?: string
+  /** 0.9: "card" = chosen-person card. Default "row". */ variant?: "row" | "card"
+  /** card: the line under the name (wins over sub); may hold a bold code. */ meta?: React.ReactNode
+  /** card: status chip on the right (a Badge). */ chip?: React.ReactNode
+  /** card: shows a ປ່ຽນ button that reopens the person picker. */ onChange?: () => void
+  /** card: label of that button. Default "ປ່ຽນ". */ changeLabel?: React.ReactNode
+  /** card: red edge (the person cannot be used for this form). */ danger?: boolean
+}) {
+  if (variant === "card") return (
+    <div data-slot="person-card" className={cn("flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border-[1.5px] bg-card px-3.5 py-3 shadow-[0_2px_8px_color-mix(in_oklab,var(--primary)_6%,transparent)] sm:flex-nowrap",
+      danger ? "border-destructive/35" : "border-border", className)}>
+      <Avatar name={name} src={src} status={status} ring={ring} />
+      <div className="min-w-0 flex-1 basis-[calc(100%-3.75rem)] leading-normal sm:basis-auto">
+        <div className="truncate text-base font-bold">{name}</div>
+        {(meta ?? sub) && <div className="truncate text-xs text-muted-foreground">{meta ?? sub}</div>}
+      </div>
+      {chip && <div className="shrink-0">{chip}</div>}
+      {onChange && <button type="button" onClick={onChange}
+        className="vks-press ml-auto inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-input bg-card px-3.5 text-sm font-semibold hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4">
+        <ArrowLeftRight aria-hidden />{changeLabel}</button>}
+    </div>
+  )
   return (
     <div className={cn("flex min-w-0 items-center gap-3", className)}>
       <Avatar name={name} src={src} status={status} ring={ring} />
@@ -129,7 +155,11 @@ export function StarRating({ value, onChange, max = 5, size = "md", className }:
 }
 
 export type TimelineItem = {
-  id: string; time: string; title: string; detail?: string; tone?: "success" | "warning" | "danger" | "neutral"
+  id: string; time: string; title: React.ReactNode; detail?: React.ReactNode; tone?: "success" | "warning" | "danger" | "neutral" | "primary"
+  /** 0.9: icon in a 28 px tinted circle instead of the dot (tint = tone). */
+  icon?: React.ReactNode
+  /** 0.9: group head (e.g. "ທັນວາ 2026"); a head row is shown where the value changes. Keep items sorted. */
+  group?: string
   /** Audit trail: who did it (shown next to the time). */
   actor?: string
   /** Audit trail: changed fields, usually from diffFields(before, after). */
@@ -137,12 +167,20 @@ export type TimelineItem = {
 }
 /** Use for a vertical history of events (patrol log, status changes) and for an audit trail: add actor and changes (from diffFields) to show who changed which field from what to what. For a table of records use DataTable instead; for a live feed with read/unread use NotificationList instead. */
 export function Timeline({ items, className }: { items: TimelineItem[]; className?: string }) {
-  const dot = { success: "bg-success", warning: "bg-warning", danger: "bg-destructive", neutral: "bg-muted-foreground" }
+  const dot = { success: "bg-success", warning: "bg-warning", danger: "bg-destructive", neutral: "bg-muted-foreground", primary: "bg-primary" }
+  const tint = { success: "bg-success/16 text-success-text", warning: "bg-warning/16 text-warning-text", danger: "bg-destructive/14 text-destructive-text", neutral: "bg-muted text-muted-foreground", primary: "bg-primary/14 text-primary" }
+  const icons = items.some((x) => x.icon)
   return (
-    <ol className={cn("relative space-y-4 border-l-2 border-border pl-5", className)}>
+    <ol className={cn("relative space-y-4 border-l-2 border-border", icons ? "ml-3.5 pl-6" : "pl-5", className)}>
       {items.map((it, i) => (
-        <li key={it.id} className="vks-fade-up relative" style={{ animationDelay: Math.min(i, 7) * 40 + "ms" }}>
-          <span className={cn("absolute -left-[27px] top-1.5 size-3 rounded-full ring-4 ring-background", dot[it.tone ?? "neutral"])} />
+        <React.Fragment key={it.id}>
+        {it.group && it.group !== items[i - 1]?.group && (
+          <li role="presentation" data-slot="timeline-head" className={cn("relative -mb-1 bg-card text-xs font-semibold leading-normal text-muted-foreground", icons ? "-ml-[2.375rem] pl-[2.375rem]" : "-ml-[1.375rem] pl-[1.375rem]", i > 0 && "pt-1")}>{it.group}</li>
+        )}
+        <li className="vks-fade-up relative" style={{ animationDelay: Math.min(i, 7) * 40 + "ms" }}>
+          {it.icon
+            ? <span aria-hidden className={cn("absolute -left-[39px] top-0 grid size-7 place-items-center rounded-full ring-4 ring-background [&_svg]:size-[15px]", tint[it.tone ?? "neutral"])}>{it.icon}</span>
+            : <span className={cn("absolute top-1.5 size-3 rounded-full ring-4 ring-background", icons ? "-left-[31px]" : "-left-[27px]", dot[it.tone ?? "neutral"])} />}
           <div className="text-xs text-muted-foreground">{it.time}{it.actor && <> · <span className="font-semibold text-foreground">{it.actor}</span></>}</div>
           <div className="font-semibold leading-snug">{it.title}</div>
           {it.detail && <div className="text-sm text-muted-foreground">{it.detail}</div>}
@@ -157,6 +195,7 @@ export function Timeline({ items, className }: { items: TimelineItem[]; classNam
             </dl>
           )}
         </li>
+        </React.Fragment>
       ))}
     </ol>
   )
@@ -167,10 +206,36 @@ export function Timeline({ items, className }: { items: TimelineItem[]; classNam
  * trend pill (auto up/down from a leading "+" / "-" in hint, or set trend) and a faint sparkline (spark).
  * All new fields are optional, so the old { label, value, hint, tone } shape still works.
  */
-export type KpiItem = { label: string; value: React.ReactNode; hint?: string; tone?: "success" | "warning" | "danger"; icon?: React.ReactNode; trend?: "up" | "down" | "flat"; spark?: number[] }
-/** Use for a row of 2-6 headline numbers at the top of a dashboard. For one big metric with a trend line use StatCard instead; for a chart use @vks-kit/ui/charts instead. */
-export function KpiStrip({ items, className }: { items: KpiItem[]; className?: string }) {
+export type KpiItem = { label: string; value: React.ReactNode; hint?: string; tone?: "success" | "warning" | "danger"; icon?: React.ReactNode; trend?: "up" | "down" | "flat"; spark?: number[]
+  /** 0.9 slim: this number is a filter; the cell becomes a 44 px toggle button (aria-pressed = active). */
+  filter?: string
+  /** 0.9 slim: text after the number ("ຄົນ", "ກີບ"). label goes before it. */
+  suffix?: string }
+/**
+ * Use for a row of 2-6 headline numbers at the top of a dashboard. For one big metric with a trend line use StatCard instead; for a chart use @vks-kit/ui/charts instead.
+ * 0.9: variant="slim" = ONE line ≤ 48 px, no card (report pages): "label <b>n</b> suffix" cells; an item with filter is a
+ * 44 px button that filters the list below (active / onFilter, press again to clear); a sum without filter stays plain text. Phone: scrolls sideways.
+ */
+export function KpiStrip({ items, className, variant = "tiles", active, onFilter, label }: {
+  items: KpiItem[]; className?: string
+  /** 0.9: "slim" = one inline line whose numbers act as filters. Default "tiles". */ variant?: "tiles" | "slim"
+  /** slim: the filter that is on (null = none). */ active?: string | null
+  /** slim: a filter cell was pressed; gets null when the active one is pressed again. */ onFilter?: (filter: string | null) => void
+  /** slim: accessible name of the strip. */ label?: string
+}) {
   const text = { success: "text-success", warning: "text-warning", danger: "text-destructive" }
+  if (variant === "slim") return (
+    <div role="group" aria-label={label} data-slot="kpi-slim" className={cn("-mx-2 flex max-h-12 min-w-0 items-center gap-x-1 overflow-x-auto [scrollbar-width:none] md:flex-wrap md:overflow-hidden", className)}>
+      {items.map((k) => {
+        const red = k.tone === "danger", inner = <>{k.label && <span>{k.label}</span>}<b className={cn("text-base font-bold tabular-nums", red ? "text-destructive-text" : k.tone === "warning" ? "text-warning-text" : k.tone === "success" ? "text-success-text" : "text-foreground")}>{k.value}</b>{k.suffix && <span>{k.suffix}</span>}</>
+        const base = cn("inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-sm leading-normal", red ? "text-destructive-text" : "text-muted-foreground")
+        if (!k.filter) return <span key={k.label + k.suffix} className={base}>{inner}</span>
+        const on = active === k.filter
+        return <button key={k.filter} type="button" aria-pressed={on} onClick={() => onFilter?.(on ? null : k.filter!)}
+          className={cn(base, "vks-press cursor-pointer underline decoration-current/40 underline-offset-4 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", on && "bg-primary/10 text-foreground")}>{inner}</button>
+      })}
+    </div>
+  )
   const chip = { success: "bg-success/12 text-success", warning: "bg-warning/14 text-warning", danger: "bg-destructive/12 text-destructive" }
   const bar = { success: "bg-success", warning: "bg-warning", danger: "bg-destructive" }
   return (
