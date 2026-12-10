@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Toggle as TG, ToggleGroup as TGG } from "radix-ui"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Plus } from "lucide-react"
 import { cn } from "../lib/cn"
 
 /**
@@ -29,11 +30,63 @@ export function Toggle({ className, variant, size, ...p }: React.ComponentProps<
 type GroupVariant = "default" | "outline" | "segmented"
 const Ctx = React.createContext<{ variant: GroupVariant; size: VariantProps<typeof toggleVariants>["size"] }>({ variant: "default", size: "default" })
 
+/** Values of the ToggleGroupItem children (so a free-text "other" answer can be told apart from a listed one). */
+function itemValues(children: React.ReactNode, out: string[] = []): string[] {
+  React.Children.forEach(children, (c) => {
+    if (!React.isValidElement(c)) return
+    const pr = c.props as { value?: unknown; children?: React.ReactNode }
+    if (typeof pr.value === "string") out.push(pr.value)
+    else if (c.type === React.Fragment) itemValues(pr.children, out)
+  })
+  return out
+}
+/** 0.9: "other" answer of a single ToggleGroup: the value when it is not one of the listed items, else "". */
+export const otherAnswer = (value: string | undefined, listed: string[]) => (value && !listed.includes(value) ? value : "")
+
+export type ToggleGroupOther = {
+  /** Text of the chip that opens the field. Default "ອື່ນໆ". */
+  label?: React.ReactNode
+  /** Placeholder of the free-text field. Default "ພິມ…". */
+  placeholder?: string
+  /** Accessible name of the free-text field. Default "ອື່ນໆ". */
+  inputLabel?: string
+  maxLength?: number
+}
+
 /**
  * ToggleGroup. type="single" for one choice, type="multiple" for filters.
  * variant="segmented" = iOS segmented control: a white pill springs under the chosen item.
+ * 0.9: other (type="single", controlled value) adds a last "+ ອື່ນໆ" chip that turns into a free-text field; the typed
+ * text becomes the value (run cleanText() before saving).
  */
-export function ToggleGroup({ className, variant = "default", size = "default", children, ...p }: React.ComponentProps<typeof TGG.Root> & { variant?: GroupVariant; size?: VariantProps<typeof toggleVariants>["size"] }) {
+export function ToggleGroup({ className, variant = "default", size = "default", children, other, ...p }: React.ComponentProps<typeof TGG.Root> & { variant?: GroupVariant; size?: VariantProps<typeof toggleVariants>["size"]; other?: ToggleGroupOther }) {
+  if (other && p.type === "single") return <ToggleGroupWithOther className={className} variant={variant} size={size} other={other} {...(p as SingleProps)}>{children}</ToggleGroupWithOther>
+  return <ToggleGroupBase className={className} variant={variant} size={size} {...p}>{children}</ToggleGroupBase>
+}
+
+type SingleProps = { type: "single"; value?: string; defaultValue?: string; onValueChange?: (v: string) => void; disabled?: boolean; "aria-label"?: string; id?: string }
+function ToggleGroupWithOther({ className, variant, size, children, other, value: v0, defaultValue, onValueChange, type: _single, ...rest }: SingleProps & { className?: string; variant: GroupVariant; size: VariantProps<typeof toggleVariants>["size"]; other: ToggleGroupOther; children: React.ReactNode }) {
+  const [own, setOwn] = React.useState(defaultValue ?? ""), value = v0 ?? own
+  const set = (v: string) => { if (v0 === undefined) setOwn(v); onValueChange?.(v) }
+  const listed = itemValues(children), text = otherAnswer(value, listed)
+  const [open, setOpen] = React.useState(!!text), inp = React.useRef<HTMLInputElement>(null)
+  React.useEffect(() => { if (text) setOpen(true) }, [text])
+  const showField = open || !!text
+  return (
+    <ToggleGroupBase type="single" className={cn("flex-wrap", className)} variant={variant} size={size} {...rest}
+      value={listed.includes(value) ? value : ""} onValueChange={(v: string) => { setOpen(false); set(v) }}>
+      {children}
+      {showField
+        ? <input ref={inp} value={text} maxLength={other.maxLength} aria-label={other.inputLabel ?? "ອື່ນໆ"} placeholder={other.placeholder ?? "ພິມ…"} disabled={rest.disabled}
+            onChange={(e) => set(e.target.value)} onBlur={() => { if (!text) setOpen(false) }}
+            className="vks-field h-11 w-44 min-w-0 rounded-xl border border-gold bg-card px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-ring" />
+        : <button type="button" disabled={rest.disabled} onClick={() => { setOpen(true); if (listed.includes(value)) set(""); requestAnimationFrame(() => inp.current?.focus()) }}
+            className={cn(toggleVariants({ variant: "outline", size }), "border-dashed")}><Plus aria-hidden />{other.label ?? "ອື່ນໆ"}</button>}
+    </ToggleGroupBase>
+  )
+}
+
+function ToggleGroupBase({ className, variant = "default", size = "default", children, ...p }: React.ComponentProps<typeof TGG.Root> & { variant?: GroupVariant; size?: VariantProps<typeof toggleVariants>["size"] }) {
   const ref = React.useRef<HTMLDivElement>(null)
   const [pill, setPill] = React.useState<{ x: number; w: number } | null>(null)
   const seg = variant === "segmented"
