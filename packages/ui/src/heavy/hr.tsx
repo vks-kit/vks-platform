@@ -173,7 +173,7 @@ export function SeatPicker({ sites, shifts, posts, value, onChange, who, rule, t
             <div id={idPrefix + "-posts"} className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,12.8rem),1fr))] gap-2.5">
               {shown.map((p) => <PostCard key={p.id} post={p} picked={p.seats.some((s) => s.id === value.seat)} who={who} today={today} onPick={() => pickPost(p)} />)}
             </div>
-            {many && flt === "need" && !showFull && full.length > 0 && <p className="text-sm leading-normal text-muted-foreground">ເຕັມ {full.length} ບ່ອນ: {full.map((p) => p.label).join(" · ")} · <button type="button" className="min-h-11 font-semibold text-primary dark:text-gold" onClick={() => setShowFull(true)}>ສະແດງ</button></p>}
+            {many && flt === "need" && !showFull && full.length > 0 && <p className="text-sm leading-normal text-muted-foreground">ເຕັມ {full.length} ບ່ອນ: {full.map((p) => p.label).join(" · ")} · <button type="button" className="min-h-11 min-w-11 px-1 font-semibold text-primary dark:text-gold" onClick={() => setShowFull(true)}>ສະແດງ</button></p>}
           </>}
         </>}
       </div>
@@ -347,7 +347,7 @@ export function SamePersonMatchCard({ level, title, name, code, photo, lines, wh
             </tr>) })}</tbody>
         </table>) : null}
       {!done && (onSame || onDifferent) && <div className="col-span-full mt-1 flex flex-wrap gap-2">
-        {onSame && <Button variant={red ? "outline" : "default"} onClick={onSame}><RotateCcw aria-hidden />{sameLabel}</Button>}
+        {onSame && <Button variant={red ? "outline" : "gold"} onClick={onSame}><RotateCcw aria-hidden />{sameLabel}</Button>}
         {onDifferent && <Button variant="outline" onClick={onDifferent}>{differentLabel}</Button>}
       </div>}
     </div>
@@ -531,7 +531,7 @@ export type ProfileContact = { kind: "phone" | "emergency" | "home"; label: Reac
 const CK = { phone: { I: Phone, c: "bg-success/14 text-success-text" }, emergency: { I: Siren, c: "bg-destructive/12 text-destructive-text" }, home: { I: House, c: "bg-muted text-muted-foreground" } }
 const copy = (t: string, what: string) => { try { void navigator.clipboard?.writeText(t) } catch { /* no clipboard */ } toast("ສຳເນົາ" + what + "ແລ້ວ · " + t) }
 const CopyText = ({ text, what }: { text: string; what: string }) => (
-  <button type="button" onClick={() => copy(text, what)} title="ກົດເພື່ອສຳເນົາ" aria-label={"ສຳເນົາ" + what + " " + text} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md font-bold tabular-nums hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-8 dark:hover:text-gold">{text}</button>)
+  <button type="button" onClick={() => copy(text, what)} title="ກົດເພື່ອສຳເນົາ" aria-label={"ສຳເນົາ" + what + " " + text} className="inline-flex min-h-11 min-w-11 items-center whitespace-nowrap rounded-md font-bold tabular-nums hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:text-gold">{text}</button>)
 
 /**
  * Use for the top of an employee profile: a photo card (main photo + thumbnails, Lightbox) with name, copyable code, one
@@ -575,7 +575,7 @@ export function ProfileTop({ name, nickname, code, photos = [], chips, meta, mor
             <li key={i} data-kind={c.kind} className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-3">
               <span className={cn("mt-0.5 grid size-9 place-items-center rounded-xl [&_svg]:size-5", K.c)}><K.I aria-hidden /></span>
               <div className="min-w-0 leading-normal"><small className="block break-words text-xs font-semibold text-muted-foreground">{c.label}</small>
-                {ph.length ? <span className="flex flex-wrap items-center gap-x-3 gap-y-1">{ph.map((p) => <CopyText key={p} text={p} what="ເບີ" />)}{c.kind === "phone" && <ContactActions phone={ph[0]} size="sm" />}</span>
+                {ph.length ? <span className="flex flex-wrap items-center gap-x-3 gap-y-1">{ph.map((p) => <CopyText key={p} text={p} what="ເບີ" />)}{c.kind === "phone" && <ContactActions phone={ph[0]} />}</span>
                   : <b className="block break-words text-sm">{c.value ?? "—"}</b>}</div>
             </li>) })}</ul>}
         </div>
