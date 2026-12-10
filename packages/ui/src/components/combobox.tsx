@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Popover } from "radix-ui"
-import { Check, ChevronDown, Search, X } from "lucide-react"
+import { Check, ChevronDown, Plus, Search, X } from "lucide-react"
 import { cn } from "../lib/cn"
 import { normalizeLao } from "@vks-kit/types"
 import { useIsMobile } from "../lib/use-media"
@@ -13,7 +13,10 @@ export const filterOptions = (opts: Option[], q: string) => {
   return n ? opts.filter((o) => normalizeLao(o.label + " " + (o.hint ?? "")).toLowerCase().includes(n)) : opts
 }
 
-function List({ options, selected, onPick, multi, searchable, fill }: { options: Option[]; selected: string[]; onPick: (v: string) => void; multi: boolean; searchable: boolean; fill?: boolean }) {
+/** 0.9: the action row under a Combobox list ("+ ເພີ່ມບ້ານໃໝ່"). onSelect gets what is typed in the search box. */
+export type ComboboxFooterAction = { label: React.ReactNode | ((query: string) => React.ReactNode); onSelect: (query: string) => void; icon?: React.ReactNode }
+
+function List({ options, selected, onPick, multi, searchable, fill, footer, onFooter }: { options: Option[]; selected: string[]; onPick: (v: string) => void; multi: boolean; searchable: boolean; fill?: boolean; footer?: ComboboxFooterAction; onFooter?: () => void }) {
   const [q, setQ] = React.useState(""), shown = filterOptions(options, q)
   return (
     <div className={cn("flex flex-col", fill ? "min-h-0 flex-1" : "max-h-[60dvh] min-h-0")}>
@@ -29,15 +32,26 @@ function List({ options, selected, onPick, multi, searchable, fill }: { options:
               <span className="flex-1">{o.label}{o.hint && <span className="ml-2 text-xs text-muted-foreground">{o.hint}</span>}</span></button></li>
         })}
       </ul>
+      {footer && <div className="mt-1 shrink-0 border-t pt-1">
+        <button type="button" data-slot="combobox-footer" onClick={() => { footer.onSelect(q.trim()); onFooter?.() }}
+          className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-primary hover:bg-muted focus-visible:bg-muted focus-visible:outline-none [&_svg]:size-4">
+          {footer.icon ?? <Plus aria-hidden />}<span className="min-w-0 flex-1 truncate">{typeof footer.label === "function" ? footer.label(q.trim()) : footer.label}</span></button>
+      </div>}
     </div>
   )
 }
 
 /** Use for picking from a long list (8+ options, searchable). Popover on desktop; bottom sheet on phone; inside a Dialog/Sheet on phone it pushes a view in the same sheet (never a sheet on a sheet). For up to ~7 options use RadioGroup or FilterChips instead. Replaces the old jt-select. */
-export function Combobox({ options, value, onChange, multiple = false, placeholder = "ເລືອກ...", searchable = true, className }: {
+export function Combobox({ options, value, onChange, multiple = false, placeholder = "ເລືອກ...", searchable = true, className, footerAction }: {
   options: Option[]; value: string[]; onChange: (v: string[]) => void; multiple?: boolean; placeholder?: string; searchable?: boolean; className?: string
+  /**
+   * 0.9: one action row pinned under the list ("+ ເພີ່ມບ້ານໃໝ່"), for when the right item is missing. onSelect gets the
+   * search text (so "ເພີ່ມ …" can start pre-filled) and the list closes. label may be a function of the search text.
+   */
+  footerAction?: ComboboxFooterAction
 }) {
   const mobile = useIsMobile(), nested = useInSheet(), [open, setOpen] = React.useState(false)
+  const close = () => setOpen(false)
   const pick = (v: string) => { if (multiple) onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]); else { onChange([v]); setOpen(false) } }
   const labels = value.map((v) => options.find((o) => o.value === v)?.label ?? v)
   const trigger = (
@@ -46,9 +60,9 @@ export function Combobox({ options, value, onChange, multiple = false, placehold
         {labels.length === 0 ? placeholder : multiple ? labels.map((l, i) => <span key={i} className="inline-flex items-center gap-1 rounded-md bg-accent px-2 py-0.5 text-xs font-semibold">{l}</span>) : labels[0]}</span>
       <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-300 ease-[var(--ease-spring)]", open && "rotate-180")} /></button>
   )
-  const list = <List options={options} selected={value} onPick={pick} multi={multiple} searchable={searchable} />
+  const list = <List options={options} selected={value} onPick={pick} multi={multiple} searchable={searchable} footer={footerAction} onFooter={close} />
   if (mobile && nested) return <>{trigger}<InSheetView open={open} onBack={() => setOpen(false)} title={placeholder}>
-    <List fill options={options} selected={value} onPick={pick} multi={multiple} searchable={searchable} />
+    <List fill options={options} selected={value} onPick={pick} multi={multiple} searchable={searchable} footer={footerAction} onFooter={close} />
     {multiple && <button type="button" onClick={() => setOpen(false)} className="vks-press mt-3 h-12 w-full shrink-0 rounded-xl bg-primary text-base font-semibold text-primary-foreground">ຕົກລົງ{value.length ? " (" + value.length + ")" : ""}</button>}
   </InSheetView></>
   if (mobile) return <>{trigger}<Sheet open={open} onOpenChange={setOpen}><SheetContent side="bottom"><SheetTitle>{placeholder}</SheetTitle><div className="mt-3">{list}</div></SheetContent></Sheet></>
