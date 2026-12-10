@@ -40,10 +40,11 @@
   --warning-foreground: #ffffff;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
-  /* 0.9 (A6): status TEXT on its own 15 % tint (Badge, chips). ≥ 4.6:1 on the tint over --background, --card and --muted. */
-  --success-text: #046a4d;
-  --warning-text: #984207;
-  --destructive-text: #b01b1b;
+  /* 0.9 (A6): status TEXT on its own 15 % tint (Badge, chips). (A8): darker again for striped / hovered table rows:
+     ≥ 4.95:1 on the tint over --background, --card, --muted, the zebra stripe (muted/30) and --accent (row hover). */
+  --success-text: #03644a;
+  --warning-text: #904006;
+  --destructive-text: #a81a1a;
   /* Laurel gold UI tokens: --gold for 1px borders/rings/icons; --gold-tint + --foreground (15.58:1 AAA) for badges */
   --gold: #b6924b;
   --gold-tint: #f8f3e8;
@@ -57,8 +58,9 @@
   --gold-edge: #a5843f;
   --border: #dcdde6;
   /* 0.9 (A6): control edge (fields, outline buttons, checkbox, switch track). Was #c9cad4 = 1.51:1 on --background;
-     now 3.40:1 on --background, 3.67:1 on --card, 3.17:1 on --muted (WCAG 1.4.11 ≥ 3:1). Same steel hue, toward navy. */
-  --input: #838498;
+     now 3.40:1 on --background, 3.67:1 on --card, 3.17:1 on --muted (WCAG 1.4.11 ≥ 3:1). Same steel hue, toward navy.
+     (A8) #838498 → #7f8094: 3.59 --background, 3.88 --card, 3.34 --muted / --accent, 3.71 zebra stripe over the card. */
+  --input: #7f8094;
   /* 0.9 (A7): focus colour. Fields draw their focused EDGE with it (border-ring) and buttons / links their 2 px focus
      outline (ring-ring), so it must be ≥ 3:1 like any control edge. Was #b6924b (= --gold) = 2.92:1 on --card, 2.70:1 on
      --background; now 3.51:1 on --card, 3.25:1 on --background, 3.03:1 on --muted. Same gold hue, a touch deeper (≈ --gold-edge);
@@ -105,8 +107,8 @@
   --destructive-foreground: #0c0d24;
   --success-text: #34d399;
   --warning-text: #fbbf24;
-  /* 0.9 (A6): #f87171 on its tint over --muted was 4.43:1; now ≥ 4.91:1 */
-  --destructive-text: #f98080;
+  /* 0.9 (A6): #f87171 on its tint over --muted was 4.43:1. (A8) #f98080 → #fa8787: was 4.38:1 on --accent (row hover); now ≥ 4.61:1 */
+  --destructive-text: #fa8787;
   --gold: #d8bf8c;
   --gold-tint: #26233d;
   /* text ON solid gold (Button gold, nav counts): stays navy, 9.65:1 on #d8bf8c. Text on --gold-tint uses --foreground. */
@@ -119,8 +121,9 @@
   --gold-edge: #8e6d2f;
   --border: #2b2e63;
   /* 0.9 (A6): was #383c7a = 1.72:1 on --card. (A7): #616596 failed on lighter nested surfaces (--muted 2.76:1);
-     now #6c70a0 = 4.06:1 on --background, 3.66:1 on --card, 3.23:1 on --muted, ≥ 3.07:1 on the HR panel tints (#252744, #26263f). */
-  --input: #6c70a0;
+     (A8) #6c70a0 → #7276a6: was 2.83:1 on --accent (row hover); now 4.42 --background, 3.99 --card, 3.51 --muted,
+     3.86 zebra stripe, 3.08 --accent, ≥ 3.07:1 on the HR panel tints (#252744, #26263f). */
+  --input: #7276a6;
   --ring: #d8bf8c;
   --logo-ring: #d8bf8c;
   --bar: #0c0d24;

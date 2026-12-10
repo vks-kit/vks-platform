@@ -47,4 +47,20 @@ describe.each([[":root", "light"], [".dark", "dark"]])("theme %s (%s)", (sel) =>
       expect(ratio(rgb(t[k + "-text"]), fill), "--" + k + "-text on " + k + "/15 over --" + s).toBeGreaterThanOrEqual(4.5)
     }
   })
+  /* A8: table rows. DataTable zebra = odd:bg-muted/30 over the card (or the page), hover = bg-accent. Tailwind v4 /30 is
+     color-mix(in oklab, x 30%, transparent) = x at 30 % alpha, painted over the surface in sRGB (checked against Chromium pixels). */
+  const rows = (): [string, number[]][] => [
+    ["white", [255, 255, 255]],
+    ["stripe over --card", over(rgb(t.muted), rgb(t.card), 0.3)],
+    ["stripe over --background", over(rgb(t.muted), rgb(t.background), 0.3)],
+    ["stripe over --muted", over(rgb(t.muted), rgb(t.muted), 0.3)],
+    ["--accent (row hover)", rgb(t.accent)],
+  ]
+  it("A8: --input ≥ 3:1 on striped / hovered table rows", () => {
+    for (const [n, c] of rows()) if (n !== "white" || sel === ":root") expect(ratio(rgb(t.input), c), "--input on " + n).toBeGreaterThanOrEqual(3)
+  })
+  it("A8: Badge status text ≥ 4.5:1 on its tint over striped / hovered table rows", () => {
+    for (const k of ["success", "warning", "destructive"]) for (const [n, c] of rows()) if (n !== "white" || sel === ":root")
+      expect(ratio(rgb(t[k + "-text"]), over(rgb(t[k]), c, 0.15)), "--" + k + "-text on " + k + "/15 over " + n).toBeGreaterThanOrEqual(4.5)
+  })
 })
