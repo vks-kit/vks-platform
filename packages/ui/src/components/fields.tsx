@@ -60,7 +60,10 @@ function PhoneInput2({ value, onChange, invalid, className, placeholder, ...p }:
         onChange={(e) => {
           const deleting = /^delete/.test((e.nativeEvent as InputEvent).inputType ?? "")
           const s = fmtPhoneLa2(e.target.value, deleting)
-          keep(e.target.value, e.target.selectionStart, s, /\d/)
+          const caret = e.target.selectionStart
+          // typing at the end stays at the end (also when "3" grows into "030"); an edit in the middle keeps its digit
+          if (caret == null || caret >= e.target.value.length) keep(s, null, s, /\d/)   // → end of the new text
+          else keep(e.target.value, caret, s, /\d/)
           onChange(s, { digits: digitsOnly(s), complete: isPhoneLa2(s) })
         }}
       />

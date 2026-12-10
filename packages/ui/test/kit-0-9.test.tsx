@@ -107,6 +107,15 @@ describe("0.9 options", () => {
     fireEvent.change(i, { target: { value: "3" } }); expect(i.value).toBe("030")
     fireEvent.change(i, { target: { value: "0305512345" } }); expect(i.value).toBe("030 551 2345")
   })
+  it("B8 PhoneInput allow030: real typing 3 then 5512345 ends as 030 551 2345", async () => {
+    function T() { const [v, setV] = React.useState(""); return <PhoneInput allow030 value={v} onChange={setV} aria-label="tel" /> }
+    const { getByLabelText } = render(<T />)
+    const i = getByLabelText("tel") as HTMLInputElement
+    i.focus()
+    for (const ch of "35512345") { const v = i.value + ch; i.setSelectionRange?.(i.value.length, i.value.length); fireEvent.change(i, { target: { value: v, selectionStart: v.length } }) }
+    expect(i.value).toBe("030 551 2345")
+    expect(i.selectionStart).toBe(i.value.length)
+  })
   it("B9 Combobox footer action gets the search text", () => {
     let got: string | null = null
     const { getByRole, getByText, getByPlaceholderText } = render(<Combobox options={[{ value: "a", label: "ບ້ານ ໂພນໄຊ" }]} value={[]} onChange={() => {}} footerAction={{ label: (q) => "ເພີ່ມບ້ານໃໝ່" + (q ? " " + q : ""), onSelect: (q) => (got = q) }} />)

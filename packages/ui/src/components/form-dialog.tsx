@@ -17,6 +17,8 @@ const FORM_SIZE = {
   custom: "md:max-w-[var(--fd-w)] md:left-[calc(50%-min(var(--fd-w)/2,50%-1rem))] md:max-h-[90dvh]",
 } as const
 const CENTRE_Y = "md:inset-y-0 md:my-auto md:h-fit"
+/* belowTitle slot: one line, scrolls sideways instead of wrapping a label like ຮັບກັບຄືນ onto two lines */
+const BELOW_TITLE = "mt-2.5 min-w-0 max-w-full overflow-x-auto [scrollbar-width:none] [&_button]:whitespace-nowrap"
 export type FormDialogSize = Exclude<keyof typeof FORM_SIZE, "custom">
 
 /** Use for any form inside a Dialog: sticky header + footer, only the body scrolls (never sideways), sm/md/lg widths on desktop, sheet on phone; for a yes/no question use ConfirmDialog instead. */
@@ -46,13 +48,13 @@ export function FormDialogContent({ title, description, footer, children, size =
           <div className="min-w-0 flex-1">
             <DialogTitle className="leading-normal">{title}</DialogTitle>
             {description && <DialogDescription className="leading-relaxed">{description}</DialogDescription>}
-            {belowTitle && <div data-slot="below-title" className="mt-2.5 min-w-0 max-w-full overflow-x-auto [scrollbar-width:none]">{belowTitle}</div>}
+            {belowTitle && <div data-slot="below-title" className={BELOW_TITLE}>{belowTitle}</div>}
           </div>
         ) : (
           <>
             <DialogTitle className="leading-normal">{title}</DialogTitle>
             {description && <DialogDescription className="leading-relaxed">{description}</DialogDescription>}
-            {belowTitle && <div data-slot="below-title" className="mt-2.5 min-w-0 max-w-full overflow-x-auto [scrollbar-width:none]">{belowTitle}</div>}
+            {belowTitle && <div data-slot="below-title" className={BELOW_TITLE}>{belowTitle}</div>}
           </>
         )}
       </DialogHeader>
