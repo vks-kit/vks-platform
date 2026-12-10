@@ -20,8 +20,13 @@ const CENTRE_Y = "md:inset-y-0 md:my-auto md:h-fit"
 export type FormDialogSize = Exclude<keyof typeof FORM_SIZE, "custom">
 
 /** Use for any form inside a Dialog: sticky header + footer, only the body scrolls (never sideways), sm/md/lg widths on desktop, sheet on phone; for a yes/no question use ConfirmDialog instead. */
-export function FormDialogContent({ title, description, footer, children, size = "md", width, className, bodyClassName, icon }: {
+export function FormDialogContent({ title, description, footer, children, size = "md", width, className, bodyClassName, icon, belowTitle }: {
   title: React.ReactNode; description?: React.ReactNode; footer?: React.ReactNode; children: React.ReactNode
+  /**
+   * 0.9: a slot in the sticky header, under the title (and description): the dialog's own start choice, e.g. a segmented
+   * ToggleGroup (ຮັບຄືນ · ຮັບເຂົ້າວຽກ). Scrolls sideways if it is too wide; give a segmented control className="w-full sm:w-auto".
+   */
+  belowTitle?: React.ReactNode
   /** Optional icon tile left of the title (desktop only; hidden on phone to save height). */
   icon?: React.ReactNode
   /** sm 1–3 fields, md default, lg long forms (use a 2-column grid in the body). */
@@ -38,14 +43,16 @@ export function FormDialogContent({ title, description, footer, children, size =
       <DialogHeader className={cn("shrink-0 border-b px-5 pt-4 pb-3 pr-14 md:px-6 md:pt-5 md:pb-4", icon && "flex-row items-center gap-3")}>
         {icon && <span className="hidden size-10 shrink-0 place-items-center rounded-xl bg-muted text-foreground md:grid [&>svg]:size-5">{icon}</span>}
         {icon ? (
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <DialogTitle className="leading-normal">{title}</DialogTitle>
             {description && <DialogDescription className="leading-relaxed">{description}</DialogDescription>}
+            {belowTitle && <div data-slot="below-title" className="mt-2.5 min-w-0 max-w-full overflow-x-auto [scrollbar-width:none]">{belowTitle}</div>}
           </div>
         ) : (
           <>
             <DialogTitle className="leading-normal">{title}</DialogTitle>
             {description && <DialogDescription className="leading-relaxed">{description}</DialogDescription>}
+            {belowTitle && <div data-slot="below-title" className="mt-2.5 min-w-0 max-w-full overflow-x-auto [scrollbar-width:none]">{belowTitle}</div>}
           </>
         )}
       </DialogHeader>
@@ -55,17 +62,57 @@ export function FormDialogContent({ title, description, footer, children, size =
   )
 }
 
+/**
+ * The control inside a Field gets aria-describedby (error / hint id); only one plain element child can take it. The red
+ * border + one shake stay on the control's own invalid prop (unchanged since 0.5, so existing screens look the same).
+ */
+function linkControl(children: React.ReactNode, describedBy: string | undefined): React.ReactNode {
+  if (!describedBy || !React.isValidElement(children) || children.type === React.Fragment) return children
+  const el = children as React.ReactElement<Record<string, unknown>>
+  const own = typeof el.props["aria-describedby"] === "string" ? (el.props["aria-describedby"] as string) : ""
+  return React.cloneElement(el, { "aria-describedby": [own, describedBy].filter(Boolean).join(" ") })
+}
+
 /** Use for one labelled control in a form (label, the control, then an error or a muted hint); for a read-only value use Facts instead. */
-export function Field({ label, htmlFor, error, hint, className, children }: {
+export function Field({ label, htmlFor, error, hint, optional, errorId, className, children }: {
   label: React.ReactNode; htmlFor?: string; error?: React.ReactNode; hint?: React.ReactNode; className?: string; children: React.ReactNode
+  /**
+   * 0.9: a grey tag after the label on fields that may stay empty: true = "ບໍ່ບັງຄັບ", or your own words. Required fields get
+   * no mark at all (never a red *): in a form most fields are required, so only the exceptions are marked.
+   */
+  optional?: boolean | string
+  /**
+   * 0.9: id of the error line (default: htmlFor + "-error", else a generated one). The error has role="alert", the control
+   * gets aria-describedby. Pass invalid to the control too for the red border + one shake. See scrollToFirstError().
+   */
+  errorId?: string
 }) {
+  const auto = React.useId()
+  const base = htmlFor ?? "f" + auto.replace(/[^\w-]/g, "")
+  const eid = errorId ?? base + "-error", hid = base + "-hint"
+  const describedBy = error ? eid : hint ? hid : undefined
   return (
-    <div className={cn("grid min-w-0 content-start gap-1.5", className)}>
-      <Label htmlFor={htmlFor} className="leading-normal">{label}</Label>
-      {children}
-      {error ? <p className="text-sm leading-normal text-destructive">{error}</p> : hint ? <p className="text-xs leading-normal text-muted-foreground">{hint}</p> : null}
+    <div className={cn("grid min-w-0 content-start gap-1.5", className)} data-field-error={error ? "" : undefined}>
+      <Label htmlFor={htmlFor} className="leading-normal">{label}{optional ? <span className="ml-1.5 text-xs font-normal text-muted-foreground">{optional === true ? "ບໍ່ບັງຄັບ" : optional}</span> : null}</Label>
+      {linkControl(children, describedBy)}
+      {error ? <p id={eid} role="alert" className="text-sm leading-normal text-destructive">{error}</p> : hint ? <p id={hid} className="text-xs leading-normal text-muted-foreground">{hint}</p> : null}
     </div>
   )
+}
+
+/**
+ * 0.9: after a save that failed validation, bring the first field with an error into view and put the cursor in it
+ * (a folded FoldSection must be open first). Looks for Field errors ([data-field-error]) and then any aria-invalid control
+ * inside root (default: the whole page). Returns the element it focused, or null when there is no error.
+ */
+export function scrollToFirstError(root: ParentNode = document): HTMLElement | null {
+  const box = root.querySelector<HTMLElement>("[data-field-error], [aria-invalid=true]")
+  if (!box) return null
+  try { box.scrollIntoView({ block: "nearest", behavior: "smooth" }) } catch { box.scrollIntoView?.() }
+  const target = box.matches("input, textarea, select, button, [tabindex]") ? box
+    : box.querySelector<HTMLElement>("[aria-invalid=true], input:not([type=hidden]), textarea, select, button, [tabindex]:not([tabindex='-1'])")
+  try { target?.focus({ preventScroll: true }) } catch { /* not focusable */ }
+  return target ?? box
 }
 
 /**
