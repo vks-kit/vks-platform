@@ -2,7 +2,7 @@ import * as React from "react"
 import { Clock, Minus, Plus, X } from "lucide-react"
 import { cn } from "../lib/cn"
 import {
-  CURRENCY_DECIMALS, CURRENCY_LABEL, caretAfter, clampNum, digitsOnly, fmtMoneyText, fmtPhoneLa, fmtPhoneLaFull, moneyNum, nowTime, normTime,
+  CURRENCY_DECIMALS, CURRENCY_LABEL, PHONE_LA_BOTH, caretAfter, fmtPhoneLa2, isPhoneLa2, clampNum, digitsOnly, fmtMoneyText, fmtPhoneLa, fmtPhoneLaFull, moneyNum, nowTime, normTime,
   numFromText, pad2, parseMoney, parseNumberText, parsePhoneLa, roundTo, stepTime, type Currency,
 } from "../lib/field-format"
 
@@ -36,7 +36,39 @@ export function TextInput({ value, onChange, maxLength, clearable = true, placeh
 }
 
 /** Use for any Lao mobile number: "020" is fixed in front, the person types only 8 digits and they group as 020 XXXX XXXX (hard limit, pastes like +856 20… or 020… are cleaned). The value is "020 XXXX XXXX" (or "" when empty); check completeness with isPhoneLa(). For other text use TextInput or Input; for a code use OtpInput instead. */
-export function PhoneInput({ value, onChange, invalid, className, placeholder = "5512 3456", ...p }: FieldBase & { value: string; onChange: (v: string, info: { digits: string; complete: boolean }) => void; placeholder?: string }) {
+export function PhoneInput({ value, onChange, invalid, className, placeholder, allow030, ...p }: FieldBase & { value: string; onChange: (v: string, info: { digits: string; complete: boolean }) => void; placeholder?: string
+  /**
+   * 0.9: accept 030 XXX XXXX as well as 020 XXXX XXXX. Nothing is locked in front: the person types the whole number
+   * ("3" first jumps to 030), the value is "020 XXXX XXXX" or "030 XXX XXXX"; check with isPhoneLa2().
+   */
+  allow030?: boolean }) {
+  if (allow030) return <PhoneInput2 value={value} onChange={onChange} invalid={invalid} className={className} placeholder={placeholder} {...p} />
+  return <PhoneInput020 value={value} onChange={onChange} invalid={invalid} className={className} placeholder={placeholder ?? "5512 3456"} {...p} />
+}
+
+function PhoneInput2({ value, onChange, invalid, className, placeholder, ...p }: FieldBase & { value: string; onChange: (v: string, info: { digits: string; complete: boolean }) => void; placeholder?: string }) {
+  const ref = React.useRef<HTMLInputElement>(null)
+  const keep = useCaret(ref)
+  const shown = fmtPhoneLa2(value)
+  const is030 = shown.startsWith("030")
+  return (
+    <div className={cn(shell, className)} aria-invalid={invalid || undefined}>
+      <input
+        ref={ref} {...p} type="tel" inputMode="numeric" autoComplete="tel-national" value={shown}
+        placeholder={placeholder ?? (is030 ? "030 XXX XXXX" : PHONE_LA_BOTH)}
+        aria-label={p["aria-label"] ?? "020 XXXX XXXX ຫຼື 030 XXX XXXX"} className={cn(bare, "tabular-nums tracking-wide")}
+        onChange={(e) => {
+          const deleting = /^delete/.test((e.nativeEvent as InputEvent).inputType ?? "")
+          const s = fmtPhoneLa2(e.target.value, deleting)
+          keep(e.target.value, e.target.selectionStart, s, /\d/)
+          onChange(s, { digits: digitsOnly(s), complete: isPhoneLa2(s) })
+        }}
+      />
+    </div>
+  )
+}
+
+function PhoneInput020({ value, onChange, invalid, className, placeholder, ...p }: FieldBase & { value: string; onChange: (v: string, info: { digits: string; complete: boolean }) => void; placeholder: string }) {
   const ref = React.useRef<HTMLInputElement>(null)
   const keep = useCaret(ref)
   const digits = parsePhoneLa(value)

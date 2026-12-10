@@ -30,6 +30,29 @@ export const isPhoneLa = (v: string) => parsePhoneLa(v).length === PHONE_LA_LEN
 /** International form for an SMS / WhatsApp API: "+85620XXXXXXXX". Empty until the number is complete. */
 export const phoneLaE164 = (v: string) => (isPhoneLa(v) ? "+85620" + parsePhoneLa(v) : "")
 
+/* ---------------- Lao mobile 020 or 030 (0.9) ---------------- */
+/** Placeholder that names both formats. */
+export const PHONE_LA_BOTH = "020 XXXX XXXX · 030 XXX XXXX"
+/**
+ * 0.9: the typing rule of PhoneInput allow030 (HR mockup phFmt): 020 XXXX XXXX (11 digits) or 030 XXX XXXX (10 digits).
+ * "3" typed first → 030; a paste of 030… / 30… / +856 30… / 85630… → 030; +856 20… / 20… → 020. While deleting
+ * (`deleting`), a 030 that is down to "03" empties the box so the person can start over with 020.
+ */
+export function fmtPhoneLa2(raw: string, deleting = false): string {
+  let d = digitsOnly(raw)
+  if (d.length > 3 && d.startsWith("856")) { d = d.slice(3); if (d[0] !== "0") d = "0" + d }
+  else if (/^[23]0/.test(d)) d = "0" + d
+  else if (d === "3" && !deleting) d = "030"
+  if (deleting && d === "03") d = ""
+  const m = d.startsWith("030") ? "030" : d.startsWith("020") ? "020" : ""
+  d = d.slice(0, m === "030" ? 10 : 11)
+  if (m === "030") return [d.slice(0, 3), d.slice(3, 6), d.slice(6, 10)].filter(Boolean).join(" ")
+  if (m === "020") return [d.slice(0, 3), d.slice(3, 7), d.slice(7, 11)].filter(Boolean).join(" ")
+  return d
+}
+/** True for a complete "020 XXXX XXXX" or "030 XXX XXXX" (any spacing). */
+export const isPhoneLa2 = (v: string) => /^(020\d{8}|030\d{7})$/.test(digitsOnly(v))
+
 /* ---------------- Contact links (0.6.1) ---------------- */
 /**
  * Lao mobile digits for chat apps, from a stored or typed number: 020 + 8 digits or 030 + 7 digits, any format
