@@ -28,6 +28,7 @@ import { DataDemo } from "../../docs/src/docs/more"
 import { FieldErrorDemo, AlertBoxDemo, OtherPillsDemo, DateRulesDemo, ConfirmSummaryDemo, Phone030Demo, ComboFooterDemo, HeadSlotDemo } from "../../docs/src/docs/kit090"
 import { SectionCardDemo, RadioCardsDemo, TimelineIconDemo, StickyColDemo, PhoneRowsDemo, SlimStripDemo, GapRailDemo, ReceiptDemo, PersonCardDemo } from "../../docs/src/docs/kit092"
 import { HrBoard } from "../../docs/src/docs/kit092-board"
+import { PersonPickerDemo, ProgressFooterDemo, SidePaneDialogDemo, ControlRowDemo, EmptyGapDemo, ListManagerDemo, AmountChecklistDemo, TenureTrackDemo } from "../../docs/src/docs/kit093"
 
 function FieldsGallery() {
   const [txt, setTxt] = React.useState(""); const [phone, setPhone] = React.useState(""); const [money, setMoney] = React.useState<number | null>(1500000)
@@ -642,7 +643,7 @@ function Kit090() {
   const T = ({ id, title, children }: { id: string; title: string; children: React.ReactNode }) => (
     <Card data-k1={id} className="min-w-0"><CardHeader><CardTitle className="text-base">{title}</CardTitle></CardHeader><CardContent className="grid min-w-0 gap-3">{children}</CardContent></Card>
   )
-  return <Sec id="kit-0-9" title="0.9 · HR options: Field optional + errors, Alert box, ອື່ນໆ pills, day rules + quick dates, confirm summary, 030 phone, combobox footer, dialog head slot · K2: section card, radio cards, timeline icons, pinned column, phone rows, slim totals, section rail, rich kanban, receipt, person card">
+  return <Sec id="kit-0-9" title="0.9 · HR options: Field optional + errors, Alert box, ອື່ນໆ pills, day rules + quick dates, confirm summary, 030 phone, combobox footer, dialog head slot · K2: section card, radio cards, timeline icons, pinned column, phone rows, slim totals, section rail, rich kanban, receipt, person card · K3: person picker, form progress, side pane, control row, filter popover, empty gaps, list manager, amount checklist, tenure track">
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
       <T id="b1b2" title="B1 · B2 Field optional + error (role=alert, scroll to first error)"><FieldErrorDemo /></T>
       <T id="b3" title="B3 Alert variant box"><AlertBoxDemo /></T>
@@ -667,6 +668,19 @@ function Kit090() {
     <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4">
       <T id="b17" title="B17 Wizard layout=rail + gaps (✓ ຄົບ / ຍັງວ່າງ N / ຂາດ N)"><GapRailDemo /></T>
       <T id="b18" title="B18 Kanban chips +N · actions · onMove confirm · day groups"><HrBoard /></T>
+    </div>
+    <h3 className="mb-3 mt-8 text-base font-bold">K3 · C1–C9 new parts</h3>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <T id="c4" title="C4 ControlRow + C5 FilterPopover (≤ 6 chips · 7+ list · phone sheet)"><ControlRowDemo /></T>
+    </div>
+    <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+      <T id="c1" title="C1 PersonPicker (search first → chosen card)"><PersonPickerDemo /></T>
+      <T id="c2" title="C2 FormProgressFooter (ຄົບ n / m + missing chips)"><ProgressFooterDemo /></T>
+      <T id="c3" title="C3 DialogSidePane (form ‖ preview ≥ 980 · ຟອມ · ຕົວຢ່າງ below)"><div className="flex"><SidePaneDialogDemo /></div></T>
+      <T id="c6" title="C6 EmptyGap + GapJump"><EmptyGapDemo /></T>
+      <T id="c7" title="C7 ListManager"><ListManagerDemo /></T>
+      <T id="c9" title="C9 TenureTrack"><TenureTrackDemo /></T>
+      <T id="c8" title="C8 AmountChecklist (leave penalty)"><AmountChecklistDemo /></T>
     </div>
   </Sec>
 }
