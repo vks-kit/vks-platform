@@ -19,14 +19,15 @@ export type Column<T> = { key: string; header: string; cell: (row: T) => React.R
   row?: "title" | "sub" | "action" | "lead" | "chip"
   /** value used for sorting; give it to make the header clickable */ sortValue?: (row: T) => string | number | Date | null | undefined }
 
+/** 0.9: the second action behind a left swipe in mode="rows". */
+export type DataTableSwipe<T> = { label: string; icon?: React.ReactNode; onAction: (row: T) => void }
+
 /**
  * Rule from the old kit: a table with more than 4 columns becomes a card list on phones.
  * Primary columns show at the top of the card, the rest as label / value rows. For a long list a person works through on a
  * phone (calls, tasks), prefer mode="rows": 2-line rows, ~8 per screen, instead of ~2 tall cards.
  * States: loading = skeleton rows, empty = Empty, error = inline retry. Always ship all three.
  */
-export type DataTableSwipe<T> = { label: string; icon?: React.ReactNode; onAction: (row: T) => void }
-
 export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error, onRetry, emptyTitle = "ຍັງບໍ່ມີຂໍ້ມູນ", forceCards, mode = "auto", sort: sortProp, onSortChange, defaultSort = null, reveal = "stagger", skeletonRows = 4, stickyFirst, rowsLook = "cards", rowsAt = "phone", swipe, rowLabel }: {
   columns: Column<T>[]; rows: T[]; rowKey: (r: T) => string; onRowClick?: (r: T) => void; loading?: boolean
   error?: string | null; onRetry?: () => void; emptyTitle?: string; /** @deprecated use mode="cards" */ forceCards?: boolean
