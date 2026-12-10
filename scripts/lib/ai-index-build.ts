@@ -40,7 +40,7 @@ function llms(linkBase: string): string {
   const out = [
     "# VKS UI (@vks-kit/ui)", "",
     "> Shared React 19 + Tailwind v4 design system for VKS Security apps (Guard Navy + Gold, Lao-first, mobile-first). Search this list before building any UI: reuse a part if it fits, extend it with a prop/variant if it almost fits, and only then add a new part to packages/ui + apps/gallery + apps/docs.", "",
-    "Rules: import only from \"@vks-kit/ui\" (icons from \"@vks-kit/ui/icons\", heavy parts from \"@vks-kit/ui/charts\" | \"/map\" | \"/kanban\" | \"/scan\"); colours only via theme tokens; see AGENTS.md.", "",
+    "Rules: import only from \"@vks-kit/ui\" (icons from \"@vks-kit/ui/icons\", heavy parts from \"@vks-kit/ui/charts\" | \"/map\" | \"/kanban\" | \"/scan\" | \"/hr\"); colours only via theme tokens; see AGENTS.md.", "",
     "Before designing a page, read docs/ai/design-thinking.md: one job per page, content first, one control row, rare filters behind a popover, ≤ 5 numbers, say it once.", "",
   ]
   for (const g of GROUP_ORDER) {

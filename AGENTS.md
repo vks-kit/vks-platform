@@ -60,7 +60,7 @@ Full text: `docs/ai/design-thinking.md` (rules "Phone lists" … "Check it like 
 | Status pill | `Badge` | docs/ai/badge.md |
 | Nothing here / loading | `Empty`, `Skeleton` | docs/ai/offline-empty.md, docs/ai/loading.md |
 
-Heavy parts are lazy subpaths: `@vks-kit/ui/charts`, `@vks-kit/ui/map`, `@vks-kit/ui/kanban`, `@vks-kit/ui/scan`.
+Heavy parts are lazy subpaths: `@vks-kit/ui/charts`, `@vks-kit/ui/map`, `@vks-kit/ui/kanban`, `@vks-kit/ui/scan`, `@vks-kit/ui/hr` (HR app composites).
 
 ## Adding a new UI feature (future sessions — follow every step)
 1. **Search first** (section above). Write down which part you checked and why it doesn't fit.

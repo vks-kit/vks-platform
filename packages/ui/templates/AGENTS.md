@@ -5,7 +5,7 @@ Copy this file to the root of your app as AGENTS.md.
 ## House rules
 - No raw colours (hex, rgb) or one-off shadows. Use tokens: `bg-primary`, `text-muted-foreground`, `var(--success)`.
 - Never import Radix, cva, lucide or sonner directly. Import from `@vks-kit/ui` (icons: `@vks-kit/ui/icons`).
-- Heavy parts are lazy subpaths: `@vks-kit/ui/charts`, `/map`, `/kanban`, `/scan`.
+- Heavy parts are lazy subpaths: `@vks-kit/ui/charts`, `/map`, `/kanban`, `/scan`, `/hr`.
 - Lao text: line-height >= 1.5, `normalizeLao()` before comparing names. Free text: `cleanText()` before saving.
 - Motion: transform/opacity only, <= 400 ms on phones. Touch targets >= 44 px. Inputs 16 px.
 - Currency: write "ກີບ", never the symbol.

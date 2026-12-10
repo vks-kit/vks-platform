@@ -28,6 +28,7 @@ import { DataDemo } from "../../docs/src/docs/more"
 import { FieldErrorDemo, AlertBoxDemo, OtherPillsDemo, DateRulesDemo, ConfirmSummaryDemo, Phone030Demo, ComboFooterDemo, HeadSlotDemo } from "../../docs/src/docs/kit090"
 import { SectionCardDemo, RadioCardsDemo, TimelineIconDemo, StickyColDemo, PhoneRowsDemo, SlimStripDemo, GapRailDemo, ReceiptDemo, PersonCardDemo } from "../../docs/src/docs/kit092"
 import { HrBoard } from "../../docs/src/docs/kit092-board"
+import { SeatPickerDemo, CoverageCalendarDemo, MatchCardDemo, IdDocsDemo, SeatTicketDemo, ProfileTopDemo, ReportHubDemo } from "../../docs/src/docs/kit094-hr"
 import { PersonPickerDemo, ProgressFooterDemo, SidePaneDialogDemo, ControlRowDemo, EmptyGapDemo, ListManagerDemo, AmountChecklistDemo, TenureTrackDemo } from "../../docs/src/docs/kit093"
 
 function FieldsGallery() {
@@ -262,6 +263,7 @@ export function More() {
         <BusinessKit />
         <Kit080 />
         <Kit090 />
+        <KitHr />
         <DomainKit />
         <Sec id="roadmap" title="Roadmap & dependency map">
           <Card><CardContent className="space-y-6 pt-5">
@@ -681,6 +683,28 @@ function Kit090() {
       <T id="c7" title="C7 ListManager"><ListManagerDemo /></T>
       <T id="c9" title="C9 TenureTrack"><TenureTrackDemo /></T>
       <T id="c8" title="C8 AmountChecklist (leave penalty)"><AmountChecklistDemo /></T>
+    </div>
+  </Sec>
+}
+
+/** 0.9 (K4): the lazy HR entry @vks-kit/ui/hr, one tile per part (data-k1 = d1 … d7, used by the screenshot script). */
+function KitHr() {
+  const T = ({ id, title, children }: { id: string; title: string; children: React.ReactNode }) => (
+    <Card data-k1={id} className="min-w-0"><CardHeader><CardTitle className="text-base">{title}</CardTitle></CardHeader><CardContent className="grid min-w-0 gap-3">{children}</CardContent></Card>
+  )
+  return <Sec id="kit-hr" title="HR (@vks-kit/ui/hr): SeatPicker, CoverageCalendar, SamePersonMatchCard, IdDocSlots, SeatTicket, ProfileTop, ReportHubRow">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <T id="d1" title="D1 SeatPicker (site → shift → post · free / taken / planned · 2-shift rule hook)"><SeatPickerDemo /></T>
+      <T id="d2" title="D2 CoverageCalendar (counts · ± · change dots · day popup)"><CoverageCalendarDemo /></T>
+      <T id="d6" title="D6 ProfileTop (photo card · contacts · current seat)"><ProfileTopDemo /></T>
+      <T id="d5" title="D5 SeatTicket (move ticket next to the map · where now)"><SeatTicketDemo /></T>
+    </div>
+    <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+      <T id="d3" title="D3 SamePersonMatchCard"><MatchCardDemo /></T>
+      <T id="d4" title="D4 IdDocSlots (3 slots)"><IdDocsDemo /></T>
+    </div>
+    <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4">
+      <T id="d7" title="D7 ReportHubRow (76 px)"><ReportHubDemo /></T>
     </div>
   </Sec>
 }

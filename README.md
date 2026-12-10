@@ -24,7 +24,7 @@ Coming apps (one folder each under apps/): stationary-guard (pilot), call-center
 - `npm run typecheck` / `npm run build:docs`
 
 ## The rule that keeps everything consistent
-1. Apps use **only** components from `@vks-kit/ui` (`@vks-kit/ui/icons`, `/charts`, `/map`, `/kanban`, `/scan`), `@vks-kit/core`, `@vks-kit/types`, and colour tokens (`bg-primary`, `text-muted-foreground`, `var(--success)`). No raw hex in apps.
+1. Apps use **only** components from `@vks-kit/ui` (`@vks-kit/ui/icons`, `/charts`, `/map`, `/kanban`, `/scan`, `/hr`), `@vks-kit/core`, `@vks-kit/types`, and colour tokens (`bg-primary`, `text-muted-foreground`, `var(--success)`). No raw hex in apps.
 2. Need a new component or colour? Add it to `packages/ui`, show it in `apps/gallery` and `apps/docs`, then run `npm run ai:index`.
 3. Changing a token in `packages/ui/src/styles/theme.css` updates every app.
 4. Light theme (A · Status White) is the default; Dark (E · Night Watch) uses exact VKS logo navy (`#16173a`) and laurel gold (`#d8bf8c`).
