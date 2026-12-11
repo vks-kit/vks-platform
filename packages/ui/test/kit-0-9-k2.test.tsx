@@ -57,6 +57,16 @@ describe("0.9 K2 options", () => {
     expect(tds[0].className).toContain("sticky"); expect(tds[1].className).not.toContain("sticky")
     expect(container.querySelector("thead th")!.className).toContain("sticky")
   })
+  it("B14 DataTable stickyFirst={2} pins two columns, edge only on the last", () => {
+    const cols: Column<R>[] = [{ key: "c", header: "ລະຫັດ", cell: (r) => r.c }, { key: "n", header: "ຊື່", cell: (r) => r.n }, { key: "x", header: "ສະຖານະ", cell: () => "ເຮັດວຽກ" }]
+    const { container } = render(<DataTable mode="table" stickyFirst={2} columns={cols} rows={rows} rowKey={(r) => r.id} />)
+    const ths = container.querySelectorAll("thead th")
+    expect(ths[0].className).toContain("sticky"); expect(ths[1].className).toContain("sticky"); expect(ths[2]?.className ?? "").not.toContain("sticky")
+    expect(ths[0].className).not.toContain("shadow-"); expect(ths[1].className).toContain("shadow-")
+    const pinned = container.querySelectorAll("tbody tr:first-child td[data-pin]")
+    expect(pinned.length).toBe(2)
+    expect((ths[0] as HTMLElement).style.left).toBe("0px")
+  })
   it("B15 DataTable rows: lead + chip + sub line, swipe action, row label", () => {
     let removed = "", opened = ""
     const cols: Column<R>[] = [{ key: "av", header: "", cell: () => <i data-av />, row: "lead" }, { key: "n", header: "ຊື່", cell: (r) => r.n, row: "title" },

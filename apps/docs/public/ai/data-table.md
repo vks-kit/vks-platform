@@ -67,12 +67,12 @@ When loading ends the rows fade in top to bottom, 40 ms apart, only the first 8 
 <DataTable rows={[]} emptyTitle="ຍັງບໍ່ມີຂໍ້ມູນ" … />
 ```
 
-### 0.9: stickyFirst (pinned name column)
+### 0.9: stickyFirst (pinned columns)
 
-A wide table scrolls sideways and the first column stays put, with an opaque fill that follows the row (card / zebra / hover) and a 1 px edge.
+A wide table scrolls sideways and the pinned column(s) stay put (true = 1, a number = that many, e.g. 2 = ID + name), with an opaque fill that follows the row (card / zebra / hover) and a 1 px edge.
 
 ```tsx
-<DataTable mode="table" stickyFirst columns={cols} rows={people} rowKey={(p) => p.id} onRowClick={open} />
+<DataTable mode="table" stickyFirst={2} columns={cols} rows={people} rowKey={(p) => p.id} onRowClick={open} />
 ```
 
 ### 0.9: phone rows with avatar, chip and swipe (rowsLook="list")
@@ -108,7 +108,7 @@ const cols: Column<Emp>[] = [
 | sortValue (column) | (row: T) => string \| number \| Date |  | Give it to a column to make its header sortable. |
 | forceCards | boolean |  | Deprecated: use mode="cards". Still works. |
 | row (column) | "title" \| "sub" \| "action" \| "lead" \| "chip" |  | With mode="rows": title = line 1, sub = line 2 (joined with ·), action = the button on the right. 0.9: lead = left of both lines (Avatar), chip = after the title. Other columns are not shown on a phone. |
-| stickyFirst | boolean |  | 0.9: table view: the first column is pinned while the table scrolls sideways. |
+| stickyFirst | boolean \| number |  | 0.9: table view: pinned while the table scrolls sideways. true = the first column; a number = that many columns (e.g. 2 = ID + name). Only the last pinned column draws the edge. |
 | rowsLook / rowsAt | "cards" \| "list" / "phone" \| "always" | "cards" / "phone" | 0.9 mode="rows": list = one card with 56 px rows split by lines; always = 2-line rows at every width. |
 | swipe / rowLabel | { label; icon?; onAction(row) } / (row) => string |  | 0.9 mode="rows": swipe-left second action (SwipeRow); accessible name of a tappable row. |
 

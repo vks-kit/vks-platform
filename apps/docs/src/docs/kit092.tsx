@@ -76,7 +76,7 @@ export function StickyColDemo() {
     { key: "d", header: "ເລີ່ມວຽກ", cell: () => "15/08/2026", className: "whitespace-nowrap" },
     { key: "n2", header: "ໝາຍເຫດ", cell: () => "ບໍ່ມີ", className: "whitespace-nowrap" },
   ]
-  return <div className="w-full max-w-xl"><DataTable mode="table" stickyFirst columns={cols} rows={EMPS} rowKey={(e) => e.id} onRowClick={(e) => toast("ເປີດ " + e.name)} /></div>
+  return <div className="w-full max-w-xl"><DataTable mode="table" stickyFirst={2} columns={cols} rows={EMPS} rowKey={(e) => e.id} onRowClick={(e) => toast("ເປີດ " + e.name)} /></div>
 }
 
 /** B15: phone list, 2 lines, avatar + chip, swipe for the second action. */

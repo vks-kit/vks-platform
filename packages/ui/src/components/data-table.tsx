@@ -6,9 +6,11 @@ import { ArrowUp } from "lucide-react"
 import { TH, sortRows, nextSort, type SortState } from "./table"
 import { SwipeRow } from "./touch"
 
-/* 0.9 pinned first column: an opaque fill that matches the row (card / zebra) and a soft edge while scrolled under */
-const PIN_TH = "sticky left-0 z-[2] bg-bar shadow-[1px_0_0_var(--border)]"
-const PIN_TD = "sticky left-0 z-[1] bg-card shadow-[1px_0_0_var(--border)] group-odd/tr:bg-[color-mix(in_oklab,var(--muted)_30%,var(--card))]"
+/* 0.9 pinned columns: an opaque fill that matches the row (card / zebra); only the LAST pinned column draws the soft edge.
+   left = sum of the measured widths of the pinned columns before it (pinLefts, ResizeObserver). */
+const PIN_TH = "sticky z-[2] bg-bar"
+const PIN_TD = "sticky z-[1] bg-card group-odd/tr:bg-[color-mix(in_oklab,var(--muted)_30%,var(--card))]"
+const PIN_EDGE = "shadow-[1px_0_0_var(--border)]"
 
 /** Delay of row i when rows fill in after a load: 40 ms apart, only the first 8 rows wait, so the whole list is in under 400 ms. */
 export function revealDelay(i: number): number { return Math.min(Math.max(0, i), 7) * 40 }
@@ -39,8 +41,8 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error
   reveal?: "stagger" | "none"
   /** How many skeleton rows to show while loading (match the page size so nothing jumps). Default 4. */
   skeletonRows?: number
-  /** 0.9: table view: the first column stays put while the table scrolls sideways (name column of a wide table). */
-  stickyFirst?: boolean
+  /** 0.9: table view: the first column(s) stay put while the table scrolls sideways. true = 1 column; a number = that many (e.g. 2 = ID + name). */
+  stickyFirst?: boolean | number
   /** 0.9: mode="rows": "cards" (default) = each row its own card; "list" = one card, rows split by lines, 56 px each (HR phone list). */
   rowsLook?: "cards" | "list"
   /** 0.9: mode="rows": "phone" (default) = 2-line rows only on a phone; "always" = at every width (a narrow side panel). */
@@ -62,6 +64,23 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error
   // after a load finishes, the first rows fade in one after another; re-sorting keeps the existing quick fade
   const wasLoading = React.useRef(!!loading), [arrived, setArrived] = React.useState(0)
   React.useEffect(() => { if (wasLoading.current && !loading) setArrived((n) => n + 1); wasLoading.current = !!loading }, [loading])
+  /* 0.9 pinned columns: measure the header cells so pinned column N sits after the widths of columns 0..N-1 (hooks stay above the early returns) */
+  const pinN = stickyFirst === true ? 1 : typeof stickyFirst === "number" ? Math.max(0, Math.floor(stickyFirst)) : 0
+  const tableRef = React.useRef<HTMLTableElement>(null)
+  const [pinLefts, setPinLefts] = React.useState<number[]>([])
+  React.useLayoutEffect(() => {
+    const tb = tableRef.current
+    if (!tb || pinN < 2) { setPinLefts((p) => (p.length ? [] : p)); return }
+    const measure = () => {
+      const ths = Array.from(tb.querySelectorAll<HTMLTableCellElement>("thead th")).slice(0, pinN)
+      let x = 0; const next = ths.map((th) => { const l = x; x += th.getBoundingClientRect().width; return Math.round(l * 100) / 100 })
+      setPinLefts((p) => (p.length === next.length && p.every((v, i) => v === next[i]) ? p : next))
+    }
+    measure()
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null
+    tb.querySelectorAll("thead th").forEach((th, i) => { if (i < pinN) ro?.observe(th) })
+    return () => ro?.disconnect()
+  }, [pinN, rows, columns])
   const stagger = reveal === "stagger" && arrived > 0
   const delay = (i: number): React.CSSProperties | undefined => (stagger ? { animationDelay: revealDelay(i) + "ms" } : undefined)
   if (error) return <div role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm"><b className="text-destructive">{error}</b>{onRetry && <button onClick={onRetry} className="-my-3 ml-3 inline-flex min-h-11 items-center px-1 font-semibold underline">ລອງໃໝ່</button>}</div>
@@ -143,12 +162,14 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error
       </div>
     )
   }
+  const pinCls = (ci: number, base: string) => ci < pinN ? cn(base, ci === pinN - 1 && PIN_EDGE) : undefined
+  const pinStyle = (ci: number): React.CSSProperties | undefined => ci < pinN ? { left: pinLefts[ci] ?? 0 } : undefined
   return (
     <div className="overflow-x-auto rounded-xl border bg-card">
-      <table className="w-full text-sm">
-        <thead className="bg-bar text-bar-foreground"><tr>{columns.map((c, ci) => <TH key={c.key} className={cn(stickyFirst && ci === 0 && PIN_TH, c.className)} sortKey={c.sortValue ? c.key : undefined} sort={sort} onSort={setSort}>{c.header}</TH>)}</tr></thead>
+      <table ref={tableRef} className="w-full text-sm">
+        <thead className="bg-bar text-bar-foreground"><tr>{columns.map((c, ci) => <TH key={c.key} style={pinStyle(ci)} className={cn(pinCls(ci, PIN_TH), c.className)} sortKey={c.sortValue ? c.key : undefined} sort={sort} onSort={setSort}>{c.header}</TH>)}</tr></thead>
         <tbody key={(sort ? sort.key + sort.dir : "none") + arrived} className="vks-rows">{sorted.map((r, i) => (
-          <tr key={rowKey(r)} onClick={() => onRowClick?.(r)} style={delay(i)} className={cn("group/tr border-t odd:bg-muted/30", onRowClick && "cursor-pointer hover:bg-accent")}>{columns.map((c, ci) => <td key={c.key} data-pin={stickyFirst && ci === 0 ? "" : undefined} className={cn("px-3 py-2.5", stickyFirst && ci === 0 && PIN_TD, stickyFirst && ci === 0 && onRowClick && "group-hover/tr:bg-accent", c.className)}>{c.cell(r)}</td>)}</tr>))}
+          <tr key={rowKey(r)} onClick={() => onRowClick?.(r)} style={delay(i)} className={cn("group/tr border-t odd:bg-muted/30", onRowClick && "cursor-pointer hover:bg-accent")}>{columns.map((c, ci) => <td key={c.key} data-pin={ci < pinN ? "" : undefined} style={pinStyle(ci)} className={cn("px-3 py-2.5", pinCls(ci, PIN_TD), ci < pinN && onRowClick && "group-hover/tr:bg-accent", c.className)}>{c.cell(r)}</td>)}</tr>))}
         </tbody>
       </table>
     </div>
