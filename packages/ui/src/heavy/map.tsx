@@ -79,7 +79,9 @@ export function MapView({ pins, height = 320, onPin, center = [17.9757, 102.6331
   React.useEffect(() => {
     if (!el.current || map.current) return
     map.current = L.map(el.current, { zoomControl: false, attributionControl: false, zoomSnap: 0.5 }).setView(center, zoom)
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map.current)
+    /* OSM tile policy: tile requests must carry a Referer. Send the origin even when the page itself uses Referrer-Policy: no-referrer
+     (otherwise tile.openstreetmap.org answers every tile with its "Access blocked" image). */
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin" }).addTo(map.current)
     layer.current = L.layerGroup().addTo(map.current)
     map.current.on("click", () => setSel(null))
     return () => { map.current?.remove(); map.current = null }
