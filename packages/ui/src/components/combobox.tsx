@@ -21,7 +21,7 @@ function List({ options, selected, onPick, multi, searchable, fill, footer, onFo
   return (
     <div className={cn("flex flex-col", fill ? "min-h-0 flex-1" : "max-h-[60dvh] min-h-0")}>
       {searchable && <div className="relative mb-2"><Search className="absolute left-3 top-3.5 size-4 text-muted-foreground" />
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="ຄົ້ນຫາ..." className="h-11 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" /></div>}
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="ຄົ້ນຫາ..." aria-label="ຄົ້ນຫາໃນລາຍການ" className="h-11 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" /></div>}
       <ul role="listbox" aria-multiselectable={multi} className="vks-rows-in overflow-y-auto overscroll-contain">
         {shown.length === 0 && <li><Empty size="sm" icon={<Search />} title="ບໍ່ພົບຂໍ້ມູນ" hint={q ? "ລອງຄຳຄົ້ນອື່ນ" : undefined} /></li>}
         {shown.map((o, i) => {
@@ -87,13 +87,18 @@ export function FilterChips({ options, value, onChange, multiple = false, classN
   )
 }
 
-/** Use for a plain inline search field that filters a list on the page. For picking one value from a long list use Combobox instead; for an iOS search bar with Cancel use SearchBar instead; for app-wide jump-to use CommandPalette instead. */
-export function SearchBox({ value, onChange, placeholder = "ຄົ້ນຫາ...", className }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {
+/** Use for a plain inline search field that filters a list on the page. For picking one value from a long list use Combobox instead; for an iOS search bar with Cancel use SearchBar instead; for app-wide jump-to use CommandPalette instead. 0.9.2: the × clears at once and the old words dissolve upward. */
+export function SearchBox({ value, onChange, placeholder = "ຄົ້ນຫາ...", label, className }: { value: string; onChange: (v: string) => void; placeholder?: string
+  /** 0.9.2: accessible name; the placeholder vanishes once typed in, so it is not a label. Default "ຄົ້ນຫາ". */
+  label?: string; className?: string }) {
+  const [ghost, setGhost] = React.useState<{ text: string; n: number } | null>(null)
+  const clear = () => { setGhost((g) => ({ text: value, n: (g?.n ?? 0) + 1 })); onChange("") }
   return (
     <div className={cn("relative", className)}>
       <Search className="absolute left-3 top-3.5 size-4 text-muted-foreground" />
-      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-11 w-full rounded-lg border border-input bg-card pl-9 pr-10 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden" />
-      {value && <button type="button" aria-label="clear" onClick={() => onChange("")} className="absolute right-0 top-0 flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"><X className="size-4" /></button>}
+      <input type="search" aria-label={label ?? "ຄົ້ນຫາ"} value={value} onChange={(e) => { setGhost(null); onChange(e.target.value) }} placeholder={ghost && !value ? "" : placeholder} className="h-11 w-full rounded-lg border border-input bg-card pl-9 pr-10 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:hidden" />
+      {ghost && !value && <span key={ghost.n} aria-hidden onAnimationEnd={() => setGhost(null)} className="vks-dissolve absolute inset-y-0 left-9 right-10 flex items-center overflow-hidden whitespace-nowrap text-base">{ghost.text}</span>}
+      {value && <button type="button" aria-label="clear" onClick={clear} className="absolute right-0 top-0 flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"><X className="size-4" /></button>}
     </div>
   )
 }

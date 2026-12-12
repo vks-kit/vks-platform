@@ -99,17 +99,17 @@ const scrolls = new Map<string, number>()
  * Use on a list page so Back lands where the user was: remembers window scroll per key and restores it once `ready` (data on screen); for scroll inside a panel, keep your own ref instead.
  */
 export function useScrollRestore(key: string, ready: boolean): void {
-  const done = React.useRef(false)
-  React.useEffect(() => { done.current = false }, [key])
+  // the key whose scroll was restored; a new key restores again (0.9.2: a flag reset after the restore never fired)
+  const doneFor = React.useRef<string | null>(null)
   React.useLayoutEffect(() => {
-    if (!ready || done.current) return
-    done.current = true
+    if (!ready || doneFor.current === key) return
+    doneFor.current = key
     const y = scrolls.get(key)
     if (y) window.scrollTo({ top: y })
   }, [key, ready])
   React.useEffect(() => {
     let raf = 0
-    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (done.current) scrolls.set(key, window.scrollY) }) }
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (doneFor.current === key) scrolls.set(key, window.scrollY) }) }
     window.addEventListener("scroll", on, { passive: true })
     return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", on) }
   }, [key])

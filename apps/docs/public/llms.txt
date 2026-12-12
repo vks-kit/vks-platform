@@ -37,7 +37,7 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [Tabs](ai/tabs.md): Segmented tabs. Keep to 2-4 on a phone. Exports: Tabs, TabsList, TabsTrigger, TabsContent
 - [Combobox](ai/combobox.md): Searchable picker. Bottom sheet on a phone, popover on desktop; inside a Dialog on a phone it pushes a view in the same sheet. Single or multi. Exports: Combobox, Option, ComboboxFooterAction
 - [Filter chips](ai/filter-chips.md): Scrollable one-row chips for filtering lists. Better than a dropdown on a phone. Exports: FilterChips
-- [Search box](ai/search-box.md): Input with a search icon and a clear button. Exports: SearchBox
+- [Search box](ai/search-box.md): Input with a search icon and a clear button. 0.9.2: × clears at once and the old words dissolve upward. Exports: SearchBox
 - [Radio group](ai/radio-group.md): Pick exactly one of a few options, all visible at once. 44 px rows, the dot springs in. Exports: RadioGroup, RadioGroupItem
 - [Stepper](ai/stepper.md): − / + number control for small counts (qty, guards per shift). The digit rolls up or down. Exports: Stepper
 - [OTP input](ai/otp-input.md): One box per digit, numeric keyboard, pastes a whole code, shakes on error. Exports: OtpInput
@@ -75,6 +75,9 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [Notification centre](ai/notification-list.md): Grouped notifications with unread dots, mark-all and dismiss. Exports: NotificationList
 - [Incident escalation card](ai/incident-card.md): One open incident in the call center or duty room: P1 / P2 / P3, place, reporter with call + WhatsApp, a live SLA countdown that turns amber then red, and one dispatch button. Exports: IncidentEscalationCard, slaLeft, IncidentPriority
 - [Optimistic list](ai/optimistic-list.md): React 19 useOptimistic for lists: a scan shows ✓ at once, the save runs behind it, and a failure puts the row back by itself with a toast. For guards on a slow network. Exports: useOptimisticList, applyPatches, ListPatch
+- [SwapText & IconSwap](ai/swap-text.md): A label or icon that changes state in place: the new one slides (text) or pops (icon) out of a soft blur. SubmitButton uses it for ບັນທຶກ → ກຳລັງບັນທຶກ… → ບັນທຶກແລ້ວ. Exports: SwapText, IconSwap, SubmitButton
+- [Reveal (skeleton → content)](ai/reveal.md): When data replaces a skeleton, the rows come into focus one after another, 40 ms apart, first 8 only, instead of one hard cut. Exports: Reveal
+- [ShimmerText](ai/shimmer-text.md): A light band sweeps across words that mean 'working now' (ກຳລັງ sync…). SyncStatus uses it while syncing. Exports: ShimmerText
 
 ## Overlays
 
@@ -116,6 +119,8 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [Shift roster grid](ai/shift-roster-grid.md): Guard x day shift plan: tap a cell to cycle D (day) → N (night) → OFF, the bottom row counts heads per day and turns red when a shift is short. For duty-control, HRM and stationary-guard. Exports: ShiftRosterGrid, nextShift, rosterCover, Roster, RosterNeed, ShiftCode, RosterStaff, RosterDay
 - [Guard ID badge](ai/guard-id-badge.md): A guard's ID card on screen and in print (85.6 mm wide): VKS logo, photo, name, staff ID, role, posted site, status and a QR slot. Exports: GuardIdBadge, GuardIdStatus
 - [TenureTrack](ai/tenure-track.md): Start → ◆ milestone → last day bar with gap / early / extra spans, ≤ 4 labels packed by measuring so they never overlap, long tenure compressed behind a break mark. Exports: TenureTrack, tenureScale, packLabels, TenurePoint, TenureSpan
+- [CardStack](ai/card-stack.md): A few alerts sit as one compact pile and fan out into a list on hover or keyboard focus; on touch a tap toggles it. Exports: CardStack
+- [Squircle & concentric corners](ai/corners.md): Buttons, cards, fields and menus get squircle corners where the browser supports corner-shape (Chrome/Android); others keep the plain radius. Inside a padded box use inner radius = outer − padding. Exports: Card, Button
 
 ## Layout & navigation
 

@@ -20,6 +20,7 @@ import { ConfirmDialog } from "@vks-kit/ui"
 <ConfirmDialog open={open} onOpenChange={setOpen}
   tone="danger" holdToConfirm
   title="ລຶບພະນັກງານນີ້?" description="ຄຳສັ່ງນີ້ຍົກເລີກບໍ່ໄດ້."
+  confirmLabel="ລຶບພະນັກງານ"   // say what it does, not "ຢືນຢັນ"
   onConfirm={async () => { await remove(id) }} />
 ```
 

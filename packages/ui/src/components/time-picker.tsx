@@ -19,7 +19,7 @@ const hoursText = (min: number, short = false) => {
   return h + (short || m ? " ຊມ" : " ຊົ່ວໂມງ") + (m ? " " + m + (short ? "" : " ນາທີ") : "")
 }
 const FIELD = "vks-field flex h-11 w-full min-w-0 items-center gap-2 rounded-lg border border-input bg-card px-3 text-base text-foreground transition-[border-color,box-shadow] duration-200 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25 aria-[invalid=true]:border-destructive"
-const PANEL = "vks-float z-50 w-[var(--radix-popover-trigger-width)] min-w-48 origin-[var(--radix-popover-content-transform-origin)] rounded-xl border bg-popover p-1 text-popover-foreground shadow-[0_18px_40px_-16px_rgb(20_23_61/.35),0_2px_6px_-2px_rgb(20_23_61/.12)]"
+const PANEL = "vks-float z-50 w-max min-w-[max(12rem,var(--radix-popover-trigger-width))] max-w-[min(22rem,calc(100vw-1rem))] origin-[var(--radix-popover-content-transform-origin)] rounded-xl border bg-popover p-1 text-popover-foreground shadow-[0_18px_40px_-16px_rgb(20_23_61/.35),0_2px_6px_-2px_rgb(20_23_61/.12)]"
 
 type Opt = { min: number; hint?: string; next?: boolean }
 /** Index of the list item at or just after m, following the list's own order (an end list starts after the start and wraps past midnight). */
@@ -56,8 +56,10 @@ function TimeList({ id, opts, value, active, setActive, onPick, fill }: {
             className={cn("flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-lg px-3 text-base tabular-nums md:min-h-10",
               i === active && "bg-muted", on && "bg-gold-tint font-semibold")}>
             <span className="w-12 shrink-0">{toTime(o.min)}</span>
-            {o.hint && <span className="min-w-0 flex-1 truncate text-sm font-normal text-muted-foreground">{o.hint}{o.next && <span className="ml-1.5 rounded-full bg-warning/15 px-1.5 text-xs font-semibold text-warning">+1 ມື້</span>}</span>}
-            {on && <Check className="ml-auto size-4 shrink-0 text-gold" aria-hidden />}
+            {/* 0.9.2: the panel grows to fit (no "12 ຊມ…" / "+…"); length and +1 ມື້ never wrap or cut, the tick has a fixed slot */}
+            {o.hint && <span className="whitespace-nowrap text-sm font-normal leading-normal text-muted-foreground">{o.hint}</span>}
+            {o.next && <span className="shrink-0 whitespace-nowrap rounded-full bg-warning/15 px-1.5 text-xs font-semibold leading-normal text-warning">+1 ມື້</span>}
+            <Check className={cn("ml-auto size-4 shrink-0 text-gold", !on && "invisible")} aria-hidden />
           </li>
         )
       })}

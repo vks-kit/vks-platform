@@ -166,8 +166,9 @@
 .vks-pin-wrap { background: none; border: 0; }
 .vks-pin { position: relative; display: block; width: 30px; height: 30px; }
 .vks-pin i { position: absolute; inset: 7px; border-radius: 50%; background: var(--pin); border: 3px solid var(--card); box-shadow: 0 3px 8px -2px rgb(0 0 0 / .45); transition: transform .3s var(--ease-spring); }
-.vks-pin::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--pin); opacity: 0; animation: vks-pin-ring 2.4s var(--ease-out-quint) infinite; }
-.vks-pin-live::before { animation-duration: 1.4s; }
+.vks-pin::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--pin); opacity: 0; }
+/* 0.9.2: only live (danger) pins pulse, as the MapView doc says; 100 calm pins = 0 loops */
+.vks-pin-live::before { animation: vks-pin-ring 1.4s var(--ease-out-quint) infinite; }
 .vks-pin:hover i { transform: scale(1.18); }
 @keyframes vks-pin-ring { 0% { opacity: .45; transform: scale(.5) } 100% { opacity: 0; transform: scale(1.6) } }
 /* leaflet.css loads after the theme and sets Helvetica 12px on .leaflet-container, so win on specificity. */
@@ -569,3 +570,92 @@ label:has(> .vks-cb:not(:disabled)):active, label:has(> .vks-switch:not(:disable
 @keyframes vks-detail-in-up   { from { opacity: 0; transform: scale(.9) translate3d(0,8px,0) } }
 @keyframes vks-detail-in-l    { from { opacity: 0; transform: scale(.9) translate3d(8px,0,0) } }
 @keyframes vks-detail-in-r    { from { opacity: 0; transform: scale(.9) translate3d(-8px,0,0) } }
+/* ---- 0.9.2 · high-craft transitions (SwapText, Reveal, ShimmerText, CardStack, SearchBox clear, NumberTicker pop,
+   Select morph, Fab actions, squircle). Rule 05: blur ≤ 4 px, only while something enters or leaves, never on scroll;
+   lite tier swaps every blur for a plain fade; reduced motion snaps. ---- */
+@keyframes vks-swap-in { from { opacity: 0; transform: translate3d(0,.5em,0); filter: blur(4px) } to { opacity: 1; transform: none; filter: blur(0) } }
+@keyframes vks-swap-lite { from { opacity: 0; transform: translate3d(0,.35em,0) } to { opacity: 1; transform: none } }
+@keyframes vks-icon-in { 0% { opacity: 0; transform: scale(.5); filter: blur(3px) } 60% { opacity: 1; transform: scale(1.08); filter: blur(0) } 100% { opacity: 1; transform: scale(1) } }
+@keyframes vks-icon-lite { from { opacity: 0; transform: scale(.85) } to { opacity: 1; transform: scale(1) } }
+@keyframes vks-dissolve { to { opacity: 0; transform: translate3d(0,-4px,0); filter: blur(4px) } }
+@keyframes vks-fade-away { to { opacity: 0 } }
+.vks-swap-in { display: inline-flex; align-items: center; gap: inherit; animation: vks-swap-in .24s var(--ease-out-quint) both; }
+.vks-reveal > * { animation: vks-swap-in .28s var(--ease-out-quint) both; }
+.vks-reveal > :nth-child(1) { animation-delay: 0ms } .vks-reveal > :nth-child(2) { animation-delay: 40ms } .vks-reveal > :nth-child(3) { animation-delay: 80ms }
+.vks-reveal > :nth-child(4) { animation-delay: 120ms } .vks-reveal > :nth-child(5) { animation-delay: 160ms } .vks-reveal > :nth-child(6) { animation-delay: 200ms }
+.vks-reveal > :nth-child(7) { animation-delay: 240ms } .vks-reveal > :nth-child(n+8) { animation-delay: 280ms }
+.vks-icon-swap { display: inline-flex; animation: vks-icon-in .26s var(--ease-out-quint) both; }
+.vks-dissolve { animation: vks-dissolve .22s ease-out both; pointer-events: none; }
+.vks-digit { display: inline-block; animation: vks-swap-in .24s var(--ease-out-quint) both; }
+/* shimmer text: a light band sweeps across the words (background-position on clipped text: cheap, no layout) */
+.vks-shimmer-text { background: linear-gradient(90deg, currentColor 0%, currentColor 40%, color-mix(in oklab, currentColor 35%, transparent) 50%, currentColor 60%, currentColor 100%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: vks-shimmer 1.6s linear infinite; }
+/* Select morph: the panel opens over its trigger and grows from the trigger's height */
+@keyframes vks-morph-in { from { clip-path: inset(0 0 calc(100% - var(--radix-select-trigger-height, 44px)) 0 round 12px); opacity: .7 } to { clip-path: inset(0 0 0 0 round 12px); opacity: 1 } }
+.vks-morph[data-state=open] { animation: vks-morph-in .28s var(--ease-out-quint) both; }
+.vks-morph[data-state=open] [role=option] { animation: vks-swap-lite .24s var(--ease-out-quint) both; }
+.vks-morph[data-state=open] [role=option]:nth-child(2) { animation-delay: 30ms } .vks-morph[data-state=open] [role=option]:nth-child(3) { animation-delay: 60ms }
+.vks-morph[data-state=open] [role=option]:nth-child(4) { animation-delay: 90ms } .vks-morph[data-state=open] [role=option]:nth-child(n+5) { animation-delay: 120ms }
+/* CardStack: compact pile that fans into a list on hover / focus / data-open */
+.vks-stack { position: relative; display: block; }
+.vks-stack > * { position: absolute; inset-inline: 0; top: 0; transition: transform .28s var(--ease-out-quint), opacity .2s ease; }
+.vks-stack > :nth-child(1) { z-index: 3 }
+.vks-stack > :nth-child(2) { z-index: 2; transform: translate3d(0,10px,0) scale(.95) }
+.vks-stack > :nth-child(3) { z-index: 1; transform: translate3d(0,20px,0) scale(.9) }
+.vks-stack > :nth-child(n+4) { opacity: 0; transform: translate3d(0,20px,0) scale(.9); pointer-events: none }
+.vks-stack[data-open] > :nth-child(n+4) { pointer-events: auto }
+.vks-stack[data-open] > :nth-child(n) { transform: translate3d(0,calc(var(--i, 0) * var(--stack-step, 76px)),0); opacity: 1 }
+.vks-stack:hover, .vks-stack:focus-within { z-index: 20; }
+@media (hover: hover) { .vks-stack:hover > :nth-child(n), .vks-stack:focus-within > :nth-child(n) { transform: translate3d(0,calc(var(--i, 0) * var(--stack-step, 76px)),0); opacity: 1; pointer-events: auto } }
+/* Fab actions: drops stretch out of the button (goo filter on the full tier only) */
+.vks-goo { filter: url(#vks-goo); }
+.vks-fab-drop { transition: transform .34s var(--ease-spring); }
+.vks-fab-label { transition: opacity .2s ease, transform .2s var(--ease-out-quint); }
+.vks-fab-plus { transition: transform .24s var(--ease-out-quint); }
+/* squircle corners where the browser supports them; others keep the plain radius */
+@supports (corner-shape: squircle) { .vks-btn, .vks-squircle, .vks-field, .vks-panel, [data-sonner-toast].vks-toast { corner-shape: squircle; } }
+/* concentric radius: parent sets --r (its radius) and --p (its padding); a child with .vks-inner-r gets r − p */
+.vks-inner-r { border-radius: max(4px, calc(var(--r, 16px) - var(--p, 8px))); }
+[data-perf=lite] .vks-swap-in, [data-perf=lite] .vks-reveal > *, [data-perf=lite] .vks-digit, [data-perf=lite] .vks-morph[data-state=open] [role=option] { animation-name: vks-swap-lite; }
+[data-perf=lite] .vks-icon-swap { animation-name: vks-icon-lite; }
+[data-perf=lite] .vks-dissolve { animation-name: vks-fade-away; }
+[data-perf=lite] .vks-shimmer-text { animation: none; background: none; -webkit-text-fill-color: currentColor; }
+[data-perf=lite] .vks-morph[data-state=open] { animation: vks-panel-in .2s ease-out both; }
+[data-perf=lite] .vks-goo { filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .vks-swap-in, .vks-reveal > *, .vks-icon-swap, .vks-digit, .vks-morph[data-state=open], .vks-morph[data-state=open] [role=option] { animation: none; }
+  .vks-dissolve { animation-duration: .01ms; }
+  .vks-shimmer-text { animation: none; background: none; -webkit-text-fill-color: currentColor; }
+  .vks-stack > *, .vks-fab-drop, .vks-fab-label, .vks-fab-plus { transition: none; }
+}
+
+/* ---- 0.9.2 audit · pack 1: classes the components used but nobody had written ---- */
+/* Badge dot: live = a soft ring that grows and fades (transform/opacity) */
+.vks-bdot-live::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; animation: vks-status 1.8s ease-out infinite; }
+/* OfflineBanner island: drops in from the top; the syncing dot breathes */
+@keyframes vks-island-in { from { opacity: 0; transform: translate3d(0,-10px,0) scale(.96) } }
+.vks-island { animation: vks-island-in .32s var(--ease-out-quint) both; }
+.vks-island-dot { animation: vks-pulse 1.4s ease-in-out infinite; }
+/* Empty: the icon sits on a soft gold-tinted orb with a hairline ring; the block fades up once */
+.vks-empty { animation: vks-fade-up .3s var(--ease-out-quint) both; }
+.vks-empty-orb { background: radial-gradient(circle at 50% 35%, color-mix(in oklab, var(--gold) 16%, var(--muted)), var(--muted) 70%); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 22%, transparent); }
+
+/* ---- 0.9.2 audit · pack 2: cheap phones. perf.tsx puts reduced-motion users in lite too, so these cover both. ---- */
+[data-perf=lite] .vks-glass { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-perf=lite] .vks-glass-dark { background: rgb(28 28 30 / .92); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-perf=lite] .vks-aurora::before, [data-perf=lite] .vks-aurora::after { display: none; }
+[data-perf=lite] .vks-float-y, [data-perf=lite] .vks-pulse, [data-perf=lite] .vks-ripple::after, [data-perf=lite] .vks-status-live::after,
+[data-perf=lite] .vks-pin-live::before, [data-perf=lite] .vks-bdot-live::after, [data-perf=lite] .vks-island-dot, [data-perf=lite] .vks-scan-line { animation: none; }
+[data-perf=lite] .vks-shimmer { animation: none; background: var(--border); }
+[data-perf=lite] .vks-heat-cell, [data-perf=lite] .vks-spark, [data-perf=lite] .vks-island, [data-perf=lite] .vks-empty { animation: none; }
+[data-perf=lite] .vks-spark { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .vks-float-y, .vks-pulse, .vks-ripple::after, .vks-status-live::after, .vks-pin-live::before, .vks-bdot-live::after, .vks-island-dot,
+  .vks-aurora::before, .vks-aurora::after, .vks-heat-cell, .vks-spark, .vks-island, .vks-empty { animation: none; }
+  .vks-spark { stroke-dashoffset: 0; }
+}
+
+/* ---- 0.9.2 polish: codes (staff IDs, guard codes, shortcuts) get a slashed zero so VKS0412 and VKSO412 look different.
+   Sets Tailwind's own --tw-slashed-zero so it composes with tabular-nums instead of being overwritten by it. ---- */
+.font-mono, kbd, code, samp, .vks-code { --tw-slashed-zero: slashed-zero; font-variant-numeric: var(--tw-ordinal,) var(--tw-slashed-zero,) var(--tw-numeric-figure,) var(--tw-numeric-spacing,) var(--tw-numeric-fraction,); }
+/* with Tailwind's tabular-nums on the same element the utility's own value wins, so spell out both */
+.font-mono.tabular-nums, kbd.tabular-nums, code.tabular-nums, .vks-code.tabular-nums { font-variant-numeric: slashed-zero tabular-nums; }

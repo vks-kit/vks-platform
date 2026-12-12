@@ -1,7 +1,7 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
 import { useFormStatus } from "react-dom"
-import { X } from "lucide-react"
+import { Check, X } from "lucide-react"
 import { cn } from "../lib/cn"
 import { applyPatches, type ListPatch } from "../lib/actions"
 import { Button, type ButtonProps } from "./button"
@@ -12,15 +12,27 @@ export * from "../lib/actions"
 /**
  * Use for the save button of a form that posts with React 19 actions (<form action={…}>, useActionState): it reads
  * useFormStatus() itself, so while the action runs it shows the spinner, keeps its width and blocks a second tap, with no
- * pending state of your own. pendingLabel swaps the text while saving. For a button outside a <form> use Button with
- * loading instead; for the row of form buttons use FormActions.
+ * pending state of your own. pendingLabel swaps the text while saving and doneLabel shows for 1.6 s after it finished; each
+ * label slides in (SwapText). For a button outside a <form> use Button with loading instead; for the row of form buttons
+ * use FormActions.
  */
-export function SubmitButton({ children, pendingLabel, variant = "action", disabled, ...p }: Omit<ButtonProps, "type" | "loading"> & {
+export function SubmitButton({ children, pendingLabel, doneLabel, variant = "action", disabled, ...p }: Omit<ButtonProps, "type" | "loading"> & {
   /** Text while the form is sending, e.g. "ກຳລັງບັນທຶກ…". Default: the normal label. */
   pendingLabel?: React.ReactNode
+  /** 0.9.2: text for 1.6 s after the send finished, e.g. "ບັນທຶກແລ້ວ". Pass it only when the action succeeded (doneLabel={error ? undefined : "ບັນທຶກແລ້ວ"}). */
+  doneLabel?: React.ReactNode
 }) {
   const { pending } = useFormStatus()
-  return <Button type="submit" variant={variant} loading={pending} disabled={disabled} aria-live="polite" {...p}>{pending && pendingLabel ? pendingLabel : children}</Button>
+  const [done, setDone] = React.useState(false), was = React.useRef(false), timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  React.useEffect(() => () => clearTimeout(timer.current), [])
+  React.useEffect(() => {
+    if (was.current && !pending && doneLabel) { setDone(true); clearTimeout(timer.current); timer.current = setTimeout(() => setDone(false), 1600) }
+    if (pending) setDone(false)
+    was.current = pending
+  }, [pending, doneLabel])
+  const state = pending ? "pending" : done && doneLabel ? "done" : "idle"
+  const label = state === "pending" && pendingLabel ? pendingLabel : state === "done" ? <><Check aria-hidden />{doneLabel}</> : children
+  return <Button type="submit" variant={variant} loading={pending} spinner={pendingLabel ? "inline" : "overlay"} disabled={disabled} aria-live="polite" {...p}><span key={state} className="vks-swap-in">{label}</span></Button>
 }
 
 /**

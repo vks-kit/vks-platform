@@ -6,6 +6,7 @@ import {
   Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator, MenuLabel, PerfToggle, usePerf, StepProgress, toast,
   DetailPopover, Avatar, Progress, type DetailField, Spinner, useData, prefetchData, useStickyState,
 } from "@vks-kit/ui"
+import { PopDemo } from "./kit095"
 import type { Doc } from "./types"
 
 function AlertDemo() {
@@ -226,7 +227,10 @@ export const moreDocs: Doc[] = [
   { slug: "skeletons", name: "Skeletons", group: "Feedback", badge: "New", desc: "Shaped placeholders (text, avatar, list, card, table) so nothing jumps when data lands.", file: "packages/ui/src/components/extras.tsx", importLine: imp("SkeletonText, SkeletonList, SkeletonCard, SkeletonTable, SkeletonAvatar"), demo: SkelDemo,
     code: `{loading ? <SkeletonList rows={5} /> : <StaffList … />}` },
   { slug: "number-ticker", name: "Number ticker", group: "Data display", badge: "New", desc: "Counts smoothly to a new value. Jumps straight there on low-end phones.", file: "packages/ui/src/components/extras.tsx", importLine: imp("NumberTicker"), demo: TickerDemo,
-    code: `<NumberTicker value={income} format={(n) => Math.round(n).toLocaleString() + " ກີບ"} />` },
+    code: `<NumberTicker value={income} format={(n) => Math.round(n).toLocaleString() + " ກີບ"} />
+<NumberTicker mode="pop" value={scans} />   // 0.9.2: changed digits rise into place, no counting`,
+    examples: [{ id: "pop", title: "0.9.2: mode=\"pop\"", note: "Skips the in-between numbers: each changed digit rises from a soft blur, 40 ms apart. Unchanged digits stay still.", demo: PopDemo, code: `<NumberTicker mode="pop" value={scans} />` }],
+    props: [{ name: "mode", type: '"count" | "pop"', def: '"count"', desc: "count = rAF count-up; pop = per-digit rise (readable at once)." }, { name: "format / duration", type: "(n) => string / number", def: "toLocaleString / 900", desc: "duration only for count." }] },
   { slug: "floating-input", name: "Floating & password input", group: "Form", badge: "New", desc: "Label floats up on focus; password has an animated show/hide eye.", file: "packages/ui/src/components/extras.tsx", importLine: imp("FloatingInput, PasswordInput"), demo: FieldsDemo,
     code: `<FloatingInput label="ລະຫັດພະນັກງານ" />
 <PasswordInput placeholder="ລະຫັດຜ່ານ" />` },

@@ -28,7 +28,7 @@ const icons = { info: Info, success: CheckCircle2, warning: AlertTriangle, dange
 const iconTone = { info: "text-primary", success: "text-success", warning: "text-warning", danger: "text-destructive" }
 
 /* variant="card": glass/white card, gold top hairline, round tone badge (same family as IOSAlert / toast) */
-const cardCls = "vks-alert-card vks-glass relative flex items-start gap-3 overflow-hidden rounded-2xl border border-foreground/10 p-3.5 text-sm text-foreground shadow-[0_14px_34px_-18px_rgb(20_23_61/.45)]"
+const cardCls = "vks-alert-card vks-glass vks-squircle relative flex items-start gap-3 overflow-hidden rounded-2xl border border-foreground/10 p-3.5 text-sm text-foreground shadow-[0_14px_34px_-18px_rgb(20_23_61/.45)]"
 
 /** Inline notice inside a page or form; variant="card" gives the glass card with a round tone badge, variant="box" a fully tinted box with a thin border (notes inside forms). Use a toast for things that pass, an Alert for things that stay. */
 export function Alert({ tone = "info", variant = "bar", title, children, onClose, action, icon, className }: { title?: string; children?: React.ReactNode; onClose?: () => void; action?: React.ReactNode; variant?: "bar" | "card" | "box"; icon?: React.ReactNode; className?: string } & VariantProps<typeof alertVariants>) {
@@ -39,7 +39,7 @@ export function Alert({ tone = "info", variant = "bar", title, children, onClose
   const card = variant === "card", box = variant === "box"
   return (
     <div className="vks-collapse" data-open={!leaving}><div style={{ opacity: leaving ? 0 : 1, transform: leaving ? "scale(.97) translate3d(0,-6px,0)" : undefined, transition: "opacity .22s ease, transform .26s ease" }}>
-    <div role={t === "danger" || t === "warning" ? "alert" : "status"} data-tone={card ? t : undefined} className={cn(card ? cardCls : box ? cn("flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-sm leading-relaxed text-foreground", boxTone[t]) : alertVariants({ tone }), "vks-pop", className)}>
+    <div role={t === "danger" || t === "warning" ? "alert" : "status"} data-tone={card ? t : undefined} className={cn(card ? cardCls : box ? cn("vks-squircle flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-sm leading-relaxed text-foreground", boxTone[t]) : alertVariants({ tone }), "vks-pop", className)}>
       {card ? <ToneBadge tone={t} icon={icon} size="xs" className="mt-0.5" /> : (icon ? <span aria-hidden className={cn("mt-0.5 shrink-0 [&_svg]:size-5", iconTone[t])}>{icon}</span> : <I className={cn("mt-0.5 size-5 shrink-0", iconTone[t])} />)}
       <div className={cn("min-w-0 flex-1", card && "py-0.5")}>{title && <div className={cn("font-bold leading-snug", card && "text-[15px]")}>{title}</div>}{children && <div className={cn("leading-relaxed", box ? "text-foreground" : "text-muted-foreground")}>{children}</div>}{action && <div className="mt-2">{action}</div>}</div>
       {onClose && <CloseButton onClick={close} className={card ? "-m-2" : "-m-2 hover:bg-foreground/5"} />}
@@ -87,9 +87,9 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
           <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-end">
             <AD.Cancel asChild><Button ref={cancelRef} variant="outline" disabled={busy}>{cancelLabel}</Button></AD.Cancel>
             {holdToConfirm ? (
-              <Button ref={confirmRef} variant={tone === "danger" ? "destructive" : "default"} disabled={busy} className="relative overflow-hidden" onPointerDown={begin} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={(e) => e.key === "Enter" && go()}>
+              <Button ref={confirmRef} variant={tone === "danger" ? "destructive" : "default"} loading={busy} className="relative overflow-hidden" onPointerDown={begin} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={(e) => e.key === "Enter" && go()}>
                 <span className="absolute inset-0 origin-left bg-white/30" style={{ transform: `scaleX(${hold})` }} /><span className="relative">{confirmLabel}</span></Button>
-            ) : <Button ref={confirmRef} variant={tone === "danger" ? "destructive" : "default"} disabled={busy} onClick={go}>{confirmLabel}</Button>}
+            ) : <Button ref={confirmRef} variant={tone === "danger" ? "destructive" : "default"} loading={busy} onClick={go}>{confirmLabel}</Button>}
           </div>
           {holdToConfirm && <p className="-mt-2 text-center text-xs text-muted-foreground">ກົດຄ້າງໄວ້ 1 ວິນາທີ</p>}
         </AD.Content>

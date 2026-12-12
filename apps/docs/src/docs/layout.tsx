@@ -3,6 +3,7 @@ import { Home, ClipboardList, Users, BarChart3, Settings, Bell, Plus } from "@vk
 import { AppShell, Sidebar, SidebarSheet, BottomNav, Fab, PageHeader, LoginCard, Wizard, Input, Button, Card, CardContent, PullToRefresh, SwipeRow, Avatar, Badge, Switch, toast, useTheme, FloatingInput, PasswordInput, LargeTitleBar, LoginScreen, ProfileView, useIsMobile, type NavItem } from "@vks-kit/ui"
 import { MessageCircle, Pencil } from "@vks-kit/ui/icons"
 import { Menu, ShieldCheck, Clock, MapPin, Phone, Mail, Bell as BellIcon, Lock, Globe, Moon } from "@vks-kit/ui/icons"
+import { FabActionsDemo } from "./kit095"
 import type { Doc } from "./types"
 import { GapRailDemo } from "./kit092"
 import { useT } from "./kit"
@@ -207,7 +208,13 @@ export const layoutDocs: Doc[] = [
     demo: () => <PhoneFrame frame="bottom-nav" h={320} />,
     code: `<BottomNav items={nav} active={page} onNavigate={setPage} />
 <Fab label="ສະແກນ" icon={<ScanLine />} onClick={scan} />   {/* aria-label required */}`,
-    props: [{ name: "label", type: "string", desc: "Fab: required, read by screen readers." }, { name: "icon", type: "ReactNode", def: "<Plus />", desc: "Fab." }],
+    props: [{ name: "label", type: "string", desc: "Fab: required, read by screen readers." }, { name: "icon", type: "ReactNode", def: "<Plus />", desc: "Fab." }, { name: "actions", type: "FabAction[]", desc: "0.9.2: 2-3 more actions ({ label, icon, onClick }) that stretch out of the button like drops; + turns into ×; tap outside / Escape closes. onClick is then not used." }],
+    examples: [{ id: "actions", title: "0.9.2: Fab actions (speed dial)", note: "Goo filter on the full tier; the lite tier slides the drops without it. Only when the main action really has siblings.", demo: FabActionsDemo,
+      code: `<Fab label="ເມນູ" actions={[
+  { label: "ສະແກນ", icon: <ScanLine />, onClick: scan },
+  { label: "ລາຍງານເຫດ", icon: <Siren />, onClick: report },
+  { label: "ໂທຫາຫົວໜ້າ", icon: <Phone />, onClick: call },
+]} />` }],
   },
   {
     slug: "page-header", name: "Page header", group: "Layout & navigation", badge: "Stable",

@@ -40,9 +40,9 @@ export function SlotPicker({ date, time, onChange, times, isOpenDay, dayCounts, 
     <div className="@container"><div className="grid gap-3 @xl:grid-cols-[auto_minmax(0,1fr)]">
       <div className="rounded-xl border p-2">
         <div className="flex items-center justify-between">
-          <Button type="button" variant="ghost" size="icon" className="md:size-9" aria-label="ເດືອນກ່ອນ" disabled={monthStart <= first} onClick={() => setView(addMonths(view.y, view.m, -1))}><ChevronLeft /></Button>
+          <Button type="button" variant="ghost" size="icon" className="rounded-[8px] md:size-9" aria-label="ເດືອນກ່ອນ" disabled={monthStart <= first} onClick={() => setView(addMonths(view.y, view.m, -1))}><ChevronLeft /></Button>
           <b className="text-sm leading-normal">{LAO_MONTHS[view.m]} {view.y}</b>
-          <Button type="button" variant="ghost" size="icon" className="md:size-9" aria-label="ເດືອນຕໍ່ໄປ" onClick={() => setView(addMonths(view.y, view.m, 1))}><ChevronRight /></Button>
+          <Button type="button" variant="ghost" size="icon" className="rounded-[8px] md:size-9" aria-label="ເດືອນຕໍ່ໄປ" onClick={() => setView(addMonths(view.y, view.m, 1))}><ChevronRight /></Button>
         </div>
         <div className="grid grid-cols-7 text-center text-xs font-semibold text-muted-foreground">{LAO_WEEKDAYS.map((d) => <div key={d} className="py-0.5">{d}</div>)}</div>
         <div className="grid grid-cols-7">

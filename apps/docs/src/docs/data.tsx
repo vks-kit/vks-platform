@@ -1,6 +1,6 @@
 import * as React from "react"
-import { Avatar, AvatarGroup, UserChip, ProgressRing, Progress, Accordion, AccordionItem, AccordionTrigger, AccordionContent, StarRating, Timeline, KpiStrip, KpiHero, Pagination, Table, THead, TBody, TR, TH, TD, Badge, sortRows, type SortState, DataTable, type Column, Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Button } from "@vks-kit/ui"
-import { ScanLine, Clock, AlertTriangle, Wallet } from "@vks-kit/ui/icons"
+import { Avatar, AvatarGroup, UserChip, ProgressRing, Progress, Accordion, AccordionItem, AccordionTrigger, AccordionContent, StarRating, Timeline, KpiStrip, KpiHero, Pagination, Table, THead, TBody, TR, TH, TD, Badge, sortRows, type SortState, DataTable, type Column, Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Button, toast } from "@vks-kit/ui"
+import { ScanLine, Clock, AlertTriangle, Wallet, Plus } from "@vks-kit/ui/icons"
 import { fmtKip, fmtKipShort } from "@vks-kit/core"
 import { Roadmap, DependencyMap } from "@vks-kit/ui"
 import { ApprovalCard, diffFields } from "@vks-kit/ui"
@@ -27,10 +27,10 @@ const cols: Column<Row>[] = [
   { key: "g", header: "ພະນັກງານ", cell: (r) => <span className="inline-flex items-center gap-2"><Avatar name={r.guard} size={24} />{r.guard}</span>, primary: true },
   { key: "t", header: "ເວລາ", cell: (r) => r.time }, { key: "sh", header: "ກະ", cell: (r) => r.shift },
   { key: "st", header: "ສະຖານະ", cell: (r) => <Badge variant={r.status === "ສຳເລັດ" ? "success" : "warning"}>{r.status}</Badge> },
-  { key: "k", header: "ເງິນ", cell: (r) => fmtKip(r.kip) },
+  { key: "k", header: "ເງິນ", cell: (r) => fmtKip(r.kip), align: "right" },
 ]
 function DT({ mode }: { mode?: "cards" | "table" | "loading" | "error" | "empty" }) {
-  return <div className="w-full"><DataTable columns={cols} rows={mode === "empty" ? [] : rows} rowKey={(r) => r.id} mode={mode === "cards" ? "cards" : mode === "table" ? "table" : "auto"} loading={mode === "loading"} error={mode === "error" ? "ໂຫຼດບໍ່ສຳເລັດ" : undefined} onRetry={() => {}} /></div>
+  return <div className="w-full"><DataTable columns={cols} rows={mode === "empty" ? [] : rows} rowKey={(r) => r.id} emptyHint={mode === "empty" ? "ເພີ່ມຈຸດກວດທຳອິດເພື່ອເລີ່ມ" : undefined} emptyAction={mode === "empty" ? <Button size="sm" onClick={() => toast("ເພີ່ມ")}><Plus />ເພີ່ມຈຸດກວດ</Button> : undefined} mode={mode === "cards" ? "cards" : mode === "table" ? "table" : "auto"} loading={mode === "loading"} error={mode === "error" ? "ໂຫຼດບໍ່ສຳເລັດ" : undefined} onRetry={() => {}} /></div>
 }
 function RevealDemo() {
   const [loading, setLoading] = React.useState(true)
@@ -71,7 +71,7 @@ export const dataDocs: Doc[] = [
     code: `const cols: Column<Row>[] = [
   { key: "s", header: "ຈຸດ", cell: (r) => r.site, primary: true },
   { key: "st", header: "ສະຖານະ", cell: (r) => <Badge variant="success">{r.status}</Badge> },
-  { key: "k", header: "ເງິນ", cell: (r) => fmtKip(r.kip) },
+  { key: "k", header: "ເງິນ", cell: (r) => fmtKip(r.kip), align: "right" },
 ]
 <DataTable columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={open} />`,
     examples: [
@@ -80,7 +80,8 @@ export const dataDocs: Doc[] = [
       { id: "loading", title: "Loading", demo: () => <DT mode="loading" />, code: `<DataTable loading … />` },
       { id: "reveal", title: "Rows fill in after loading", note: "When loading ends the rows fade in top to bottom, 40 ms apart, only the first 8 wait (whole list under 400 ms). skeletonRows = your page size so nothing jumps. reveal=\"none\" turns it off.", demo: () => <RevealDemo />, code: `<DataTable loading={loading} rows={rows} skeletonRows={8} reveal="stagger" … />` },
       { id: "error", title: "Error with retry", demo: () => <DT mode="error" />, code: `<DataTable error="ໂຫຼດບໍ່ສຳເລັດ" onRetry={refetch} … />` },
-      { id: "empty", title: "Empty", demo: () => <DT mode="empty" />, code: `<DataTable rows={[]} emptyTitle="ຍັງບໍ່ມີຂໍ້ມູນ" … />` },
+      { id: "empty", title: "Empty", demo: () => <DT mode="empty" />, code: `<DataTable rows={[]} emptyTitle="ຍັງບໍ່ມີຍາມໃນກະນີ້" emptyHint="ເພີ່ມຄົນທຳອິດເພື່ອເລີ່ມ"
+  emptyAction={<Button onClick={add}><Plus />ເພີ່ມຍາມ</Button>} … />` },
       { id: "sticky-first", title: "0.9: stickyFirst (pinned columns)", note: "A wide table scrolls sideways and the pinned column(s) stay put (true = 1, a number = that many, e.g. 2 = ID + name), with an opaque fill that follows the row (card / zebra / hover) and a 1 px edge.", demo: () => <StickyColDemo />,
         code: `<DataTable mode="table" stickyFirst={2} columns={cols} rows={people} rowKey={(p) => p.id} onRowClick={open} />` },
       { id: "phone-rows", title: "0.9: phone rows with avatar, chip and swipe (rowsLook=\"list\")", note: "HR phone list: avatar (row: \"lead\") · name + status chip (row: \"chip\") on line 1, code · site on line 2, ⋯ on the right; 56 px rows in one card. swipe = the second action behind a left swipe (keep it in ⋯ too). rowsAt=\"always\" shows it at every width (here, so desktop can see it).", demo: () => <PhoneRowsDemo />,
@@ -100,6 +101,8 @@ export const dataDocs: Doc[] = [
       { name: "onRowClick", type: "(row: T) => void", desc: "Pair with Drawer." }, { name: "loading", type: "boolean", desc: "Shimmer rows." },
       { name: "reveal", type: '"stagger" | "none"', def: '"stagger"', desc: "Rows fill in top to bottom when loading ends." }, { name: "skeletonRows", type: "number", def: "4", desc: "Skeleton rows while loading; match the page size." },
       { name: "error / onRetry", type: "string / () => void", desc: "" }, { name: "emptyTitle", type: "string", def: '"ຍັງບໍ່ມີຂໍ້ມູນ"', desc: "" },
+      { name: "emptyHint / emptyAction", type: "ReactNode / ReactNode", desc: "0.9.2: a muted line and the next step (e.g. <Button>+ ເພີ່ມຍາມ</Button>) so an empty table is never a dead end." },
+      { name: "align (column)", type: '"left" | "right" | "center"', desc: "0.9.2: \"right\" for numbers (money, counts, %): header and cells right-aligned with tabular figures." },
       { name: "mode", type: '"auto" | "table" | "cards" | "rows"', def: '"auto"', desc: "auto = table on desktop, cards on a phone when there are more than 4 columns. table / cards force one layout." },
       { name: "sortValue (column)", type: "(row: T) => string | number | Date", desc: "Give it to a column to make its header sortable." },
       { name: "forceCards", type: "boolean", desc: "Deprecated: use mode=\"cards\". Still works." },

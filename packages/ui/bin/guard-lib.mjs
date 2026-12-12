@@ -37,3 +37,23 @@ export function scan(dir, { allow = [] } = {}) {
   }
   return hits
 }
+
+/**
+ * 0.9.2: advice that does not fail the build: [{ rule, where, text, fix }].
+ * confirm-label = a ConfirmDialog without confirmLabel shows the vague default "ຢືນຢັນ"; the button should say what it does.
+ */
+export function advise(dir, { allow = [] } = {}) {
+  const out = []
+  for (const f of walk(dir)) {
+    const where = relative(dir, f).replace(/\\/g, "/")
+    if (allow.includes(where) || !/\.tsx$/.test(f)) continue
+    const src = readFileSync(f, "utf8")
+    // up to the self-closing "/>" or the closing tag (">" alone is too early: onOpenChange={(o) => …})
+    for (const m of src.matchAll(/<ConfirmDialog\b[\s\S]*?(?:\/>|<\/ConfirmDialog>)/g)) {
+      if (/\bconfirmLabel\s*=/.test(m[0])) continue
+      const line = src.slice(0, m.index).split(/\r?\n/).length
+      out.push({ rule: "confirm-label", where: `${where}:${line}`, text: "<ConfirmDialog …> without confirmLabel", fix: 'Name the action: confirmLabel="ເອົາອອກຈາກກະ" (not the default "ຢືນຢັນ")' })
+    }
+  }
+  return out
+}

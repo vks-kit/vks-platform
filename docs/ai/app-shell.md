@@ -13,7 +13,7 @@ import { AppShell, Fab, type NavItem, type ShellProfile } from "@vks-kit/ui"
 ## When to use
 
 - **AppShell**: One breakpoint, whole system pivots on it: 768 px (rule from vks-kit RESPONSIVE.md). Desktop = sidebar rail (collapsible, remembered). Mobile = bottom nav, max 5 items, the rest under "More"; phoneHeader={false} drops the top bar on a phone (when it would only repeat the nav); phoneProfile makes the profile page a bottom tab. Pages slide in the direction you moved in the nav and a thin gold bar sweeps across the top. Every page sits in a PageBoundary: a crash or a page file that will not load shows "reload", never a white screen. 0.6: desktopHeader={false} drops the top bar on desktop too; profile={{ id, name, sub }} builds the sidebar user button.
-- **Fab**: Create button (navy + gold ring, brand-lit). Desktop: sits in the header (use inline). Mobile: floating. Icon must say what it creates. extended = pill with label.
+- **Fab**: Create button (navy + gold ring, brand-lit). Desktop: sits in the header (use inline). Mobile: floating. Icon must say what it creates. extended = pill with label. 0.9.2: actions = 2-3 more actions that stretch out of the button like drops (goo filter on the full tier, plain slide in lite); the + turns into ×, a tap outside or Escape closes. Only when the main action really has siblings (Scan / Report / Call).
 
 ## Example
 

@@ -41,7 +41,7 @@ function ConfirmDemo() {
     <Button variant="destructive" onClick={() => setO("danger")}>Danger</Button>
     <Button variant="destructive" onClick={() => setO("hold")}>Hold to confirm</Button>
     <ConfirmDialog open={!!o} onOpenChange={(v) => !v && setO(null)} tone={o === "warning" ? "warning" : "danger"} holdToConfirm={o === "hold"}
-      title={o === "warning" ? "ອອກໂດຍບໍ່ບັນທຶກ?" : "ລຶບພະນັກງານນີ້?"} description="ຄຳສັ່ງນີ້ຍົກເລີກບໍ່ໄດ້."
+      title={o === "warning" ? "ອອກໂດຍບໍ່ບັນທຶກ?" : "ລຶບພະນັກງານນີ້?"} description="ຄຳສັ່ງນີ້ຍົກເລີກບໍ່ໄດ້." confirmLabel={o === "warning" ? "ອອກໂດຍບໍ່ບັນທຶກ" : "ລຶບພະນັກງານ"}
       onConfirm={() => { toast.success("ສຳເລັດ"); setO(null) }} />
   </>
 }
@@ -123,6 +123,7 @@ export const feedbackDocs: Doc[] = [
     code: `<ConfirmDialog open={open} onOpenChange={setOpen}
   tone="danger" holdToConfirm
   title="ລຶບພະນັກງານນີ້?" description="ຄຳສັ່ງນີ້ຍົກເລີກບໍ່ໄດ້."
+  confirmLabel="ລຶບພະນັກງານ"   // say what it does, not "ຢືນຢັນ"
   onConfirm={async () => { await remove(id) }} />`,
     props: [
       { name: "open / onOpenChange", type: "boolean / (o) => void", desc: "" }, { name: "title", type: "string", desc: "" },

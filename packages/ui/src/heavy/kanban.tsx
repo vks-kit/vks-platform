@@ -111,7 +111,7 @@ function CardBody({ card, lifted, phone }: { card: KanbanCard; lifted?: boolean;
     )
   }
   return (
-    <div className={cn("relative flex items-start gap-2 overflow-hidden rounded-xl border bg-card p-3 pl-3.5 text-card-foreground",
+    <div className={cn("vks-squircle relative flex items-start gap-2 overflow-hidden rounded-[8px] border bg-card p-3 pl-3.5 text-card-foreground",
       "before:absolute before:inset-y-0 before:left-0 before:w-1", EDGE[card.tone ?? "muted"],
       lifted ? "rotate-2 scale-[1.04] shadow-[0_18px_40px_-12px_rgb(0_0_0/.35)] ring-2 ring-primary/30" : "shadow-sm transition-shadow hover:shadow-md")}>
       <div className={cn("min-w-0 flex-1", phone && "py-0.5")}>
@@ -156,14 +156,14 @@ function Column({ col, cards, onAdd, onOpen, emptyLabel, addLabel, groups }: { c
         <div className="flex min-h-24 flex-1 flex-col gap-2">
           {groupCards(cards, groups).map((b, bi) => <React.Fragment key={b.group?.id ?? "_" + bi}>{b.group && <GroupHead g={b.group} n={b.cards.length} />}{b.cards.map((c) => <Card key={c.id} card={c} onOpen={onOpen} />)}</React.Fragment>)}
           {cards.length === 0 && (
-            <div className={cn("grid min-h-24 flex-1 place-items-center rounded-xl border-2 border-dashed px-3 text-center text-xs leading-normal text-muted-foreground transition-colors",
+            <div className={cn("grid min-h-24 flex-1 place-items-center rounded-[8px] border-2 border-dashed px-3 text-center text-xs leading-normal text-muted-foreground transition-colors",
               isOver ? "border-primary/50 bg-primary/5" : "border-border")}>{emptyLabel}</div>
           )}
         </div>
       </SortableContext>
       {onAdd && (
         <button type="button" onClick={() => onAdd(col.id)}
-          className="vks-press mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-xl text-sm font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground">
+          className="vks-press mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] text-sm font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground">
           <Plus className="size-4" />{addLabel}
         </button>
       )}
@@ -221,9 +221,12 @@ function KanbanDesktop(props: KanbanProps) {
   const colIds = React.useMemo(() => columns.map((c) => c.id), [columns])
   const [active, setActive] = React.useState<KanbanCard | null>(null)
   const [items, setItems] = React.useState(cards)
+  // 0.9.2: the dropped order stays on screen while onMove runs (no snap back, then jump)
+  const [held, setHeld] = React.useState<KanbanCard[] | null>(null)
+  React.useEffect(() => { setHeld(null) }, [cards])
   const itemsRef = React.useRef(cards), startCol = React.useRef("")
   const set = (next: KanbanCard[]) => { itemsRef.current = next; setItems(next) }
-  const view = active ? items : cards
+  const view = active ? items : held ?? cards
 
   /* Pointer inside a card beats pointer inside its column; fall back to overlap (keyboard, or pointer in a gap). */
   const collide: CollisionDetection = React.useCallback((args) => {
@@ -252,7 +255,8 @@ function KanbanDesktop(props: KanbanProps) {
     const next = r?.cards ?? cur, to = next.find((c) => c.id === id)?.column ?? startCol.current
     const changed = next.length !== cards.length || next.some((c, i) => c.id !== cards[i].id || c.column !== cards[i].column)
     if (!changed) return
-    void confirmMove(props, next, id, startCol.current, to)
+    setHeld(next)
+    void confirmMove(props, next, id, startCol.current, to).finally(() => setHeld(null))
   }
 
   return (

@@ -24,3 +24,13 @@ describe("vks-guard", () => {
     expect(scan(mk('import { X } from "lucide-react"\n')).length).toBeGreaterThan(0)
   })
 })
+
+describe("vks-guard advice (0.9.2)", () => {
+  it("advises a ConfirmDialog without confirmLabel, even with arrow functions in its props, and never counts as a violation", async () => {
+    const { advise } = await import("../bin/guard-lib.mjs")
+    const d = mk('export const A = () => <ConfirmDialog open onOpenChange={(o) => set(o)} title="ລຶບ?" onConfirm={go} />\nexport const B = () => <ConfirmDialog open onOpenChange={(o) => set(o)} title="ລຶບ?" confirmLabel="ລຶບ" onConfirm={go} />\n')
+    const a = advise(d)
+    expect(a.length).toBe(1); expect(a[0].rule).toBe("confirm-label"); expect(a[0].where).toBe("a.tsx:1")
+    expect(scan(d)).toEqual([])
+  })
+})

@@ -2,6 +2,7 @@ import * as React from "react"
 import { AlertTriangle, Check, CheckCircle2, Clock, CloudUpload, MapPin, Navigation, Nfc, QrCode, RefreshCw, ScanLine, Siren, Timer, X } from "lucide-react"
 import { fmtKip, haptics } from "@vks-kit/core"
 import { cleanText } from "@vks-kit/types"
+import { ShimmerText } from "./motion-kit"
 import { cn } from "../lib/cn"
 import { rejectReasonError, sinceLabel, syncState, type SyncInput } from "../lib/workflow"
 import { Button } from "./button"
@@ -136,7 +137,7 @@ export function SyncStatus({ items, queued, dropped, error, maxTries, lastSyncAt
   const retry = onRetry && s.state !== "synced"
   if (compact) return (
     <span role="status" aria-live="polite" className={cn("inline-flex items-center gap-2", className)}>
-      <Badge variant={T.badge} dot live={syncing}>{title}</Badge>
+      <Badge variant={T.badge} dot live={syncing}><ShimmerText active={syncing}>{title}</ShimmerText></Badge>
       {retry && <Button size="icon" variant="ghost" onClick={onRetry} disabled={syncing} aria-label={L.retry}><RefreshCw className={cn(syncing && "vks-spin")} aria-hidden /></Button>}
     </span>
   )
@@ -144,7 +145,7 @@ export function SyncStatus({ items, queued, dropped, error, maxTries, lastSyncAt
     <div role="status" aria-live="polite" className={cn("flex items-center gap-3 rounded-xl border bg-card p-3", className)}>
       <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-full [&_svg]:size-5", T.box)}><Icon aria-hidden /></span>
       <div className="min-w-0 flex-1">
-        <div className="font-semibold leading-normal">{title}</div>
+        <div className="font-semibold leading-normal"><ShimmerText active={syncing}>{title}</ShimmerText></div>
         <div className="truncate text-xs leading-normal text-muted-foreground">{sub}</div>
       </div>
       {retry && <Button size="sm" variant={s.state === "failing" ? "default" : "outline"} onClick={onRetry} disabled={syncing}><RefreshCw className={cn(syncing && "vks-spin")} aria-hidden />{L.retry}</Button>}

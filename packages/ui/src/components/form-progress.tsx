@@ -104,7 +104,7 @@ export function DialogSidePane({ preview, children, breakpoint = 980, formLabel 
     <div role="group" aria-label={formLabel + " · " + previewLabel} className="mb-3 flex w-full rounded-[0.9rem] bg-muted p-1">
       {([["form", formLabel], ["preview", previewLabel]] as const).map(([k, l]) => (
         <button key={k} type="button" aria-pressed={v === k} onClick={() => set(k)}
-          className={cn("vks-press h-11 flex-1 rounded-[0.7rem] px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          className={cn("vks-press h-11 flex-1 rounded-[0.65rem] px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             v === k ? "bg-card text-foreground shadow-[0_3px_8px_rgb(20_23_61/.12)]" : "text-muted-foreground hover:text-foreground")}>{l}</button>
       ))}
     </div>

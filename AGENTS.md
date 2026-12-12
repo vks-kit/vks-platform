@@ -6,7 +6,7 @@
 - New UI part = add to packages/ui + add to apps/gallery, in the same change.
 - Lao UI text: keep line-height >= 1.5, use normalizeLao() before comparing names.
 - Free text from users: run cleanText() from @vks-kit/types before saving.
-- Keep animations to transform/opacity. Respect prefers-reduced-motion (already global).
+- Keep animations to transform/opacity. Respect prefers-reduced-motion: there is NO global rule; perf.tsx puts reduced-motion users in the lite tier, so give every loop / blur a `[data-perf=lite]` fallback (and a reduced-motion one for safety).
 - Icons: import from "@vks-kit/ui/icons" (never "lucide-react" in an app).
 
 The first three and the icon rule are enforced by `packages/ui/test/guards.test.ts` — `npm test` fails if you break them.

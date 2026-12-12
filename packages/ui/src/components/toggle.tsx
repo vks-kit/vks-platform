@@ -105,7 +105,7 @@ function ToggleGroupBase({ className, variant = "default", size = "default", chi
   return (
     <Ctx.Provider value={{ variant, size }}>
       <TGG.Root ref={ref} className={cn("relative inline-flex items-center", seg ? "gap-0 rounded-[0.9rem] bg-muted p-1 shadow-[inset_0_1px_2px_rgb(20_23_61/.08)]" : "gap-1", className)} {...(p as React.ComponentProps<typeof TGG.Root>)}>
-        {seg && pill && <span aria-hidden className="vks-thumb absolute left-0 top-1 bottom-1 rounded-[0.7rem] bg-card shadow-[0_3px_8px_rgb(20_23_61/.12),0_1px_1px_rgb(20_23_61/.08)]" style={{ width: pill.w, transform: `translate3d(${pill.x}px,0,0)` }} />}
+        {seg && pill && <span aria-hidden className="vks-thumb absolute left-0 top-1 bottom-1 rounded-[0.65rem] bg-card shadow-[0_3px_8px_rgb(20_23_61/.12),0_1px_1px_rgb(20_23_61/.08)]" style={{ width: pill.w, transform: `translate3d(${pill.x}px,0,0)` }} />}
         {children}
       </TGG.Root>
     </Ctx.Provider>
@@ -117,6 +117,6 @@ export function ToggleGroupItem({ className, ...p }: React.ComponentProps<typeof
   const { variant, size } = React.useContext(Ctx)
   if (variant === "segmented")
     // 44 px on a phone (touch rule); 40 px from md
-    return <TGG.Item className={cn("vks-press relative z-10 inline-flex h-11 min-w-11 flex-1 md:h-10 items-center justify-center gap-1.5 rounded-[0.7rem] px-3 text-sm font-semibold text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-[state=on]:text-foreground [&_svg]:size-4", className)} {...p} />
+    return <TGG.Item className={cn("vks-press relative z-10 inline-flex h-11 min-w-11 flex-1 md:h-10 items-center justify-center gap-1.5 rounded-[0.65rem] px-3 text-sm font-semibold text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-[state=on]:text-foreground [&_svg]:size-4", className)} {...p} />
   return <TGG.Item className={cn(toggleVariants({ variant, size }), className)} {...p} />
 }

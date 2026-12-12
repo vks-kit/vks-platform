@@ -17,7 +17,8 @@ export function detectPerfTier(): PerfTier {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "lite"
     const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
     if (n.connection?.saveData) return "lite"
-    if (typeof n.deviceMemory === "number" && n.deviceMemory <= 3) return "lite"
+    // 0.9.2: <= 4 GB (was 3): most budget Androids report 4, so they used to get every blur and loop. iOS reports nothing and stays full.
+    if (typeof n.deviceMemory === "number" && n.deviceMemory <= 4) return "lite"
     if (typeof n.hardwareConcurrency === "number" && n.hardwareConcurrency <= 4 && (n.deviceMemory ?? 8) <= 4) return "lite"
   } catch { /* old browser: assume fine */ }
   return "full"

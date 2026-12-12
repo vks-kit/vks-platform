@@ -238,6 +238,7 @@ toast.success("ສະແກນແລ້ວ")   // buzz included`} />
       <FeatureCard icon={<Timer />} value="≤ 400 ms" title={t("ສັ້ນ, ease-out", "Short, ease-out")} index={1}>{t("ຕອບສະໜອງການແຕະ 100-150 ms, ສະແດງ/ເຊື່ອງ 200-300 ms, ໜ້າ ແລະ sheet ສູງສຸດ 400 ms.", "Tap feedback 100-150 ms, show/hide 200-300 ms, pages and sheets up to 400 ms.")}</FeatureCard>
       <FeatureCard icon={<MousePointerClick />} value="Hover" title={t("hover ຈິງເທົ່ານັ້ນ", "Only real hover")} index={2}>{t("ຍົກຂຶ້ນຕອນ hover ສະເພາະໃນ ", "Lift on hover only inside ")}<Code>@media (hover: hover)</Code>{t(". ມືຖືບໍ່ເຄີຍເຫັນ.", ". Phones never see it.")}</FeatureCard>
       <FeatureCard icon={<ClipboardList />} value={t("8 ແຖວ", "8 rows")} title={t("ຈຳກັດ stagger", "Stagger cap")} index={3}>{t("ສະເພາະ 8 ລາຍການທຳອິດທີ່ stagger. ລາຍການຍາວປາກົດພ້ອມກັນ.", "Only the first 8 items stagger. Long lists appear at once.")}</FeatureCard>
+      <FeatureCard icon={<Move />} value="≤ 4 px" title={t("blur ບໍ່ເຖິງມືຖືລາຄາຖືກ", "Blur stays off cheap phones")} index={4}>{t("0.9.2: blur ໃຊ້ໄດ້ສະເພາະຕອນສິ່ງຂອງເຂົ້າ ຫຼື ອອກ, ບໍ່ເກີນ 4 px ແລະ 280 ms, ບໍ່ເຄີຍຕອນ scroll. ໂໝດ Lite ປ່ຽນເປັນ fade + slide, ຫຼຸດການເຄື່ອນໄຫວ = ບໍ່ມີ.", "0.9.2: blur only while something enters or leaves, ≤ 4 px and ≤ 280 ms, never on scroll. Lite swaps it for fade + slide; reduced motion: none.")} <Code>SwapText</Code> <Code>Reveal</Code> <Code>IconSwap</Code></FeatureCard>
     </FeatureGrid>
   </div>
 }

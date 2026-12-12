@@ -89,7 +89,7 @@ export function QrScanner({ onScan, onError, className, variant = "card", hint, 
     <div className={cn("relative overflow-hidden rounded-2xl bg-black", className)}>
       <video ref={video} playsInline muted className="aspect-square w-full object-cover" />
       <canvas ref={canvas} className="hidden" />
-      <div className="pointer-events-none absolute inset-8 rounded-2xl border-4 border-gold/90 vks-ripple" />
+      <div className="pointer-events-none absolute inset-8 rounded-[4px] border-4 border-gold/90 vks-ripple" />
       <button type="button" aria-label="switch camera" onClick={flip} className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-full bg-black/50 text-white"><SwitchCamera className="size-5" /></button>
       {err && <div role="alert" className="absolute inset-x-0 bottom-0 bg-destructive p-3 text-sm text-destructive-foreground">{err}</div>}
     </div>

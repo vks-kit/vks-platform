@@ -198,7 +198,7 @@ function PostCard({ post, picked, who, today, onPick }: { post: SeatPost; picked
         st === "full" && "cursor-default border-border bg-muted",
         picked && "border-ring bg-gold-tint shadow-[0_0_0_2px_var(--ring)]")}>
       <span className={cn("flex min-w-0 items-center gap-2.5", st === "full" && "opacity-75")}>
-        <span className={cn("grid size-[38px] shrink-0 place-items-center rounded-xl bg-muted [&_svg]:size-5", st === "free" && "bg-success/14 text-success-text", st === "soon" && "bg-warning/16 text-warning-text")}><K aria-hidden /></span>
+        <span className={cn("grid size-[38px] shrink-0 place-items-center rounded-[4px] bg-muted [&_svg]:size-5", st === "free" && "bg-success/14 text-success-text", st === "soon" && "bg-warning/16 text-warning-text")}><K aria-hidden /></span>
         <span className="min-w-0 flex-1 leading-normal"><b className="block truncate text-sm" title={post.label}>{post.label}</b>
           <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">{c.total - c.free} / {c.total} ຄົນ
             {st === "free" ? <Badge variant="success">ວ່າງ {c.free}</Badge> : st === "soon" ? <Badge variant="warning">ຈະວ່າງ {ddmm(leaver!.soon!.from)}</Badge> : <Badge>ເຕັມ</Badge>}</span></span>
@@ -328,7 +328,7 @@ export function SamePersonMatchCard({ level, title, name, code, photo, lines, wh
         {level === "phone" ? <Phone aria-hidden /> : red ? <TriangleAlert aria-hidden /> : <Users aria-hidden />}<span className="min-w-0">{title}</span>
         {done ? <Badge variant="success">ກວດແລ້ວ · {decided === "same" ? "ແມ່ນ" : "ບໍ່ແມ່ນ"}</Badge> : <Badge variant={L.v}>{L.t}</Badge>}
       </div>
-      {photo ? <img src={photo} alt="" className="h-16 w-12 rounded-[10px] border object-cover" /> : <Avatar name={name} size={48} />}
+      {photo ? <img src={photo} alt="" className="h-16 w-12 rounded-[4px] border object-cover" /> : <Avatar name={name} size={48} />}
       <div className="min-w-0">
         <b className="block break-words text-base">{name}</b>
         {code && <small className="block font-mono text-sm">{code}</small>}
@@ -412,7 +412,7 @@ export function IdDocSlots({ value, onChange, types = ID_DOC_TYPES, readOnly, ow
           const pi = pics.findIndex((x) => x.t.type === t.type)
           return (
             <div key={t.type} data-slot="id-doc-slot" className="grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 rounded-[14px] border bg-card p-3 md:grid-cols-[5.5rem_minmax(0,1fr)_auto]">
-              <button type="button" aria-label={"ເບິ່ງ" + t.name} disabled={pi < 0} onClick={() => setView(pi)} className="relative grid h-[58px] w-[88px] cursor-zoom-in place-items-center overflow-hidden rounded-lg border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default">
+              <button type="button" aria-label={"ເບິ່ງ" + t.name} disabled={pi < 0} onClick={() => setView(pi)} className="relative grid h-[58px] w-[88px] cursor-zoom-in place-items-center overflow-hidden rounded-[4px] border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default">
                 {d.src ? <img src={d.src} alt="" className="size-full object-cover" /> : <FileText className="size-6 text-muted-foreground" aria-hidden />}
                 {d.pdf && <i className="absolute bottom-1 right-1 rounded-md bg-card px-1.5 text-xs font-bold not-italic">PDF</i>}
               </button>
@@ -554,7 +554,7 @@ export function ProfileTop({ name, nickname, code, photos = [], chips, meta, mor
       <section aria-label="ພະນັກງານ" className="grid min-w-0 gap-5 rounded-2xl border bg-card p-4 sm:grid-cols-[12rem_minmax(0,1fr)] md:p-5 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-2">
           <button type="button" disabled={!photos.length} onClick={() => setView(main)} aria-label={"ເບິ່ງຮູບ " + name}
-            className="grid aspect-[4/5] w-full max-w-60 cursor-zoom-in place-items-center overflow-hidden rounded-2xl border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default max-sm:max-w-40">
+            className="grid aspect-[4/5] w-full max-w-60 cursor-zoom-in place-items-center overflow-hidden rounded-[4px] border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default max-sm:max-w-40">
             {photos[main] ? <img src={photos[main].src} alt="" className="size-full object-cover" /> : <Avatar name={name} size={96} />}
           </button>
           {photos.length > 1 && <div className="flex gap-1.5">{photos.slice(0, 4).map((p, i) =>

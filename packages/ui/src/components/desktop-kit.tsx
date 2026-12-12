@@ -70,11 +70,11 @@ export function CommandPalette({ open, onOpenChange, commands, placeholder = "�
               {flat.length === 0 && <Empty size="sm" icon={<Search />} title={emptyLabel} className="py-8" />}
               {groups.map(([g, cs]) => (
                 <div key={g} role="group" aria-label={g || undefined}>
-                  {g && <div className="px-3 pb-1 pt-2.5 text-[11px] font-semibold uppercase leading-normal tracking-wide text-muted-foreground">{g}</div>}
+                  {g && <div className="px-3 pb-1 pt-2.5 text-xs font-semibold uppercase leading-normal tracking-wide text-muted-foreground">{g}</div>}
                   {cs.map((c) => { k++; const i = k, on = i === sel
                     return (
                       <div key={c.id} id={"vks-cmd-" + c.id} role="option" aria-selected={on} data-sel={on} onMouseMove={() => sel !== i && setSel(i)} onClick={() => run(c)}
-                        className={cn("relative flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-[15px] leading-normal [&_svg]:size-[18px]", on ? "bg-primary text-primary-foreground" : "text-foreground")}>
+                        className={cn("relative flex min-h-11 cursor-pointer items-center gap-3 rounded-[10px] px-3 text-[15px] leading-normal [&_svg]:size-[18px]", on ? "bg-primary text-primary-foreground" : "text-foreground")}>
                         <span className={cn("grid size-7 place-items-center rounded-lg", on ? "bg-white/15" : "bg-muted text-muted-foreground")}>{c.icon ?? <ChevronRight />}</span>
                         <span className="min-w-0 flex-1 truncate">{c.label}</span>
                         {c.shortcut && <kbd className={cn("rounded-md px-1.5 py-0.5 font-mono text-[11px]", on ? "bg-white/15" : "border bg-muted text-muted-foreground")}>{c.shortcut}</kbd>}
@@ -84,7 +84,7 @@ export function CommandPalette({ open, onOpenChange, commands, placeholder = "�
                 </div>
               ))}
             </div>
-            <div className="hidden items-center gap-4 border-t border-foreground/10 px-4 py-2 text-[11px] text-muted-foreground md:flex">
+            <div className="hidden items-center gap-4 border-t border-foreground/10 px-4 py-2 text-xs text-muted-foreground md:flex">
               <span>↑ ↓ ເລືອກ</span><span>Enter ເປີດ</span><span className="ml-auto">{flat.length} ຜົນ</span>
             </div>
           </div>
@@ -530,7 +530,7 @@ export function NotificationList({ items, onOpen, onMarkAll, onDismiss, title = 
         <div className="vks-stagger">
           {groups.map(([g, ns]) => (
             <section key={g} aria-label={g || title}>
-              {g && <h4 className="px-4 pb-1 pt-2 text-[11px] font-semibold uppercase leading-normal tracking-wide text-muted-foreground">{g}</h4>}
+              {g && <h4 className="px-4 pb-1 pt-2 text-xs font-semibold uppercase leading-normal tracking-wide text-muted-foreground">{g}</h4>}
               {ns.map((n, i) => (
                 <div key={n.id} style={{ ["--i" as string]: i }} className={cn("group relative flex gap-3 px-4 py-3 transition-colors hover:bg-muted/60", !n.read && "bg-primary/[.04]")}>
                   <button type="button" onClick={() => onOpen?.(n)} className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" aria-label={n.title} />
@@ -538,7 +538,7 @@ export function NotificationList({ items, onOpen, onMarkAll, onDismiss, title = 
                     {n.icon}{!n.read && <span className={cn("absolute -right-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-card", noticeDot[n.tone ?? "info"])} />}
                   </span>
                   <div className="pointer-events-none min-w-0 flex-1">
-                    <div className="flex items-baseline gap-2"><p className={cn("min-w-0 flex-1 truncate text-sm leading-normal", !n.read ? "font-semibold" : "font-medium text-foreground/80")}>{n.title}</p><span className="shrink-0 text-[11px] text-muted-foreground">{n.time}</span></div>
+                    <div className="flex items-baseline gap-2"><p className={cn("min-w-0 flex-1 truncate text-sm leading-normal", !n.read ? "font-semibold" : "font-medium text-foreground/80")}>{n.title}</p><span className="shrink-0 text-xs text-muted-foreground">{n.time}</span></div>
                     {n.body && <p className="line-clamp-2 text-[13px] leading-normal text-muted-foreground">{n.body}</p>}
                   </div>
                   {onDismiss && <button type="button" aria-label="ປິດ" onClick={() => onDismiss(n)} className="relative -mr-2 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground opacity-0 transition-opacity hover:bg-foreground/10 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"><X className="size-4" /></button>}

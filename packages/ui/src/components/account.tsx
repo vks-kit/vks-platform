@@ -94,7 +94,7 @@ export function ProfileView({ name, role, code, src, status, stats, sections, on
                 <span className="text-xs leading-snug text-muted-foreground">{a.label}</span>
               </button>))}</div>}
           {stats && stats.length > 0 && <div className={cn("grid auto-cols-fr grid-flow-col divide-x divide-border rounded-2xl py-3", qa ? "bg-muted/60 max-md:border max-md:bg-card" : "bg-muted/60")}>
-            {stats.map((s) => <div key={s.label} className="px-2"><div className="text-lg font-bold tabular-nums">{s.value}</div><div className="text-[11px] leading-snug text-muted-foreground">{s.label}</div></div>)}</div>}
+            {stats.map((s) => <div key={s.label} className="px-2"><div className="text-lg font-bold tabular-nums">{s.value}</div><div className="text-xs leading-normal text-muted-foreground">{s.label}</div></div>)}</div>}
           {actions && <div className="flex flex-col gap-2 pt-1 [&>*]:max-md:min-h-11">{actions}</div>}
         </div>
       </section>

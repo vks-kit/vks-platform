@@ -215,7 +215,7 @@ function RadarBars({ data, axisKey, y, labels, max = 100, hidden, toggle }: { da
           {shown.map((k) => {
             const i = y.indexOf(k), v = Number(row[k]) || 0
             return <div key={k} className="flex items-center gap-2">
-              <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full origin-left rounded-full transition-transform duration-[400ms]" style={{ width: Math.min(100, (v / max) * 100) + "%", background: chartColors[i % 5] }} /></div>
+              <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full w-full origin-left rounded-full transition-transform duration-[400ms] ease-[var(--ease-out-quint)]" style={{ transform: "scaleX(" + Math.min(1, max ? v / max : 0) + ")", background: chartColors[i % 5] }} /></div>
               <span className="w-8 text-right text-xs font-semibold tabular-nums">{v}</span>
             </div>
           })}
@@ -263,7 +263,7 @@ export function RadialBars({ data, height = 240, max = 100, unit = "%", centerLa
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center leading-normal">
         <span className="text-xl font-bold tabular-nums">{avg}{unit}</span>
-        <span className="text-[11px] text-muted-foreground">{centerLabel ?? "ສະເລ່ຍ"}</span>
+        <span className="text-xs text-muted-foreground">{centerLabel ?? "ສະເລ່ຍ"}</span>
       </div>
     </div>
     <ChartLegend items={data.map((d, i) => ({ key: d.name, label: d.name + " · " + d.value + unit, color: chartColors[i % 5] }))} />
@@ -303,11 +303,11 @@ export function Heatmap({ rows, cols, values, max, tone = "var(--chart-1)", unit
           return <span key={c} role="img" aria-label={r + " " + c + ": " + v + (unit ? " " + unit : "")} title={r + " · " + c + ": " + v + (unit ? " " + unit : "")}
             onMouseEnter={() => setHot([ri, ci])} onMouseLeave={() => setHot(null)}
             className="vks-heat-cell rounded-md transition-transform duration-200"
-            style={{ height: cell, background: "color-mix(in oklab, " + tone + " " + pct + "%, var(--muted))", transform: on ? "scale(1.18)" : undefined, animationDelay: dly((ri + ci) * 18) + "ms", boxShadow: on ? "0 0 0 2px var(--card), 0 0 0 3.5px " + tone : undefined }} />
+            style={{ height: cell, background: "color-mix(in oklab, " + tone + " " + pct + "%, var(--muted))", transform: on ? "scale(1.18)" : undefined, animationDelay: dly(Math.min((ri + ci) * 18, 240)) + "ms", boxShadow: on ? "0 0 0 2px var(--card), 0 0 0 3.5px " + tone : undefined }} />
         })}
       </React.Fragment>)}
     </div>
-    <div className="mt-3 flex items-center justify-end gap-2 text-[11px] text-muted-foreground">
+    <div className="mt-3 flex items-center justify-end gap-2 text-xs text-muted-foreground">
       <span>ໜ້ອຍ</span>{[6, 28, 50, 72, 94].map((p) => <span key={p} className="size-3 rounded-sm" style={{ background: "color-mix(in oklab, " + tone + " " + p + "%, var(--muted))" }} />)}<span>ຫຼາຍ</span>
     </div>
   </div>
@@ -328,7 +328,7 @@ export function DateGrid({ rows, dates, status, today, onPick, labels, cell = 26
   const [hot, setHot] = React.useState<string | null>(null), [sel, setSel] = React.useState<number | null>(null)
   const selRow = sel != null ? rows[sel] : undefined, cnt = (ri: number, k: DateGridStatus) => dates.filter((_, ci) => (status[ri]?.[ci] ?? "na") === k).length
   return <div className="@container w-full min-w-0">
-    <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold leading-normal text-muted-foreground">
+    <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold leading-normal text-muted-foreground">
       {(["ok", "late", "miss", "na"] as const).map((k) => <span key={k} className="flex items-center gap-1.5"><span className="size-3 rounded-sm" style={{ background: bg[k], boxShadow: k === "miss" ? "inset 0 0 0 1.5px var(--destructive)" : undefined }} />{L[k]}</span>)}
     </div>
     <div className="hidden overflow-x-auto pb-1 [scrollbar-width:none] @xl:block">
@@ -341,7 +341,7 @@ export function DateGrid({ rows, dates, status, today, onPick, labels, cell = 26
             return <button key={d} type="button" aria-label={r + " " + d + ": " + L[s]} title={r + " · " + d + ": " + L[s]}
               onClick={() => { setHot(id); onPick?.(r, d, s) }} onBlur={() => setHot(null)}
               className="vks-heat-cell rounded-[4px] transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              style={{ height: cell, background: bg[s], boxShadow: s === "miss" ? "inset 0 0 0 2px var(--destructive)" : on ? "0 0 0 2px var(--card), 0 0 0 3.5px var(--primary)" : undefined, transform: on ? "scale(1.15)" : undefined, animationDelay: dly((ri + ci) * 14) + "ms" }} />
+              style={{ height: cell, background: bg[s], boxShadow: s === "miss" ? "inset 0 0 0 2px var(--destructive)" : on ? "0 0 0 2px var(--card), 0 0 0 3.5px var(--primary)" : undefined, transform: on ? "scale(1.15)" : undefined, animationDelay: dly(Math.min((ri + ci) * 14, 240)) + "ms" }} />
           })}
         </React.Fragment>)}
       </div>
@@ -430,7 +430,7 @@ export function LatencyTimeline({ days = 30, entries, offset = 0, today, onPick,
   const nums = Array.from({ length: days }, (_, i) => i + 1)
   return <div className="@container w-full min-w-0"><div className="space-y-4 leading-normal">
     <dl className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-2 @xl:gap-6">
-      {stats.map(([k, v, c]) => <div key={k} className="min-w-0"><dt className="truncate text-[10px] font-bold text-muted-foreground @xl:text-[11px]">{k}</dt><dd className={"font-mono text-xl font-bold tabular-nums @xl:text-2xl " + c}>{v}</dd></div>)}
+      {stats.map(([k, v, c]) => <div key={k} className="min-w-0"><dt className="truncate text-xs font-bold text-muted-foreground">{k}</dt><dd className={"font-mono text-xl font-bold tabular-nums @xl:text-2xl " + c}>{v}</dd></div>)}
     </dl>
     <div className="hidden @xl:block">
       <div className="relative" style={{ height: rows * 22 + 12 }}>
@@ -446,7 +446,7 @@ export function LatencyTimeline({ days = 30, entries, offset = 0, today, onPick,
       </div>
     </div>
     <div className="@xl:hidden">
-      <div className="mb-1 grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1 text-center text-[11px] font-bold text-muted-foreground">{WEEK.map((w) => <span key={w}>{w}</span>)}</div>
+      <div className="mb-1 grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1 text-center text-xs font-bold text-muted-foreground">{WEEK.map((w) => <span key={w}>{w}</span>)}</div>
       <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1">
         {Array.from({ length: offset }, (_, i) => <span key={"b" + i} aria-hidden />)}
         {nums.map((d) => { const ks = act.get(d)
@@ -455,7 +455,7 @@ export function LatencyTimeline({ days = 30, entries, offset = 0, today, onPick,
             : <span key={d} className={"vks-heat-cell grid h-11 place-items-center rounded-xl bg-muted/60 text-sm font-semibold tabular-nums text-muted-foreground/60 " + (d === today ? "ring-2 ring-primary/50" : "")} style={{ animationDelay: dly(d * 12) + "ms" }}>{d}</span> })}
       </div>
       {gaps.length > 0 && <>
-        <div className="mb-1.5 mt-4 text-[11px] font-bold text-muted-foreground">ໄລຍະຫວ່າງລະຫວ່າງການຢ້ຽມຢາມ</div>
+        <div className="mb-1.5 mt-4 text-xs font-bold text-muted-foreground">ໄລຍະຫວ່າງລະຫວ່າງການຢ້ຽມຢາມ</div>
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
           {gaps.map((g) => <span key={g.from} className="shrink-0 rounded-full border bg-card px-3 py-1.5 font-mono text-xs font-semibold tabular-nums">{g.from} → {g.to} · <b className={g.n === high ? "text-destructive" : ""}>{g.n}{unit}</b></span>)}
         </div></>}
@@ -466,15 +466,15 @@ export function LatencyTimeline({ days = 30, entries, offset = 0, today, onPick,
               <div className="pr-10"><SheetTitle>ມື້ທີ {dayOpen}</SheetTitle><SheetDescription>{ks.length} ບັນທຶກ</SheetDescription></div>
               <ul className="space-y-1.5">{ks.map((k, j) => <li key={j} className="flex min-h-11 items-center gap-3 rounded-xl border bg-card px-3 text-sm font-semibold"><span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: LAT[k].c }} />{name(k)}</li>)}</ul>
               {(prev > 0 || next > 0) && <div className="grid grid-cols-2 gap-2 text-center">
-                <div className="rounded-xl bg-muted/60 p-2"><div className="text-[11px] font-bold text-muted-foreground">ຫ່າງຈາກຄັ້ງກ່ອນ</div><div className="font-mono text-lg font-bold tabular-nums">{prev ? prev + unit : "–"}</div></div>
-                <div className="rounded-xl bg-muted/60 p-2"><div className="text-[11px] font-bold text-muted-foreground">ຄັ້ງຕໍ່ໄປອີກ</div><div className="font-mono text-lg font-bold tabular-nums">{next ? next + unit : "–"}</div></div>
+                <div className="rounded-xl bg-muted/60 p-2"><div className="text-xs font-bold text-muted-foreground">ຫ່າງຈາກຄັ້ງກ່ອນ</div><div className="font-mono text-lg font-bold tabular-nums">{prev ? prev + unit : "–"}</div></div>
+                <div className="rounded-xl bg-muted/60 p-2"><div className="text-xs font-bold text-muted-foreground">ຄັ້ງຕໍ່ໄປອີກ</div><div className="font-mono text-lg font-bold tabular-nums">{next ? next + unit : "–"}</div></div>
               </div>}
               {onPick && <Button type="button" variant="outline" size="lg" className="w-full" onClick={() => { const d = dayOpen; setDayOpen(null); onPick(d, ks) }}>{openLabel}</Button>}
             </div> })()}
         </SheetContent>
       </Sheet>
     </div>
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-muted-foreground">
       {used.map((k) => <span key={k} className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm" style={{ background: LAT[k].c }} />{name(k)}</span>)}
     </div>
   </div></div>
@@ -535,7 +535,7 @@ export function AttendanceBoard({ rows, days = 31, today, offset = 0, onPick, la
   const gapDays = state.filter((s) => s === "gap").length
   const pickedIdx = Math.max(0, rows.findIndex((r) => r.id === picked)), pickedRow = picked ? rows[pickedIdx] : undefined, pickedParts = pickedRow ? parsed[pickedIdx].flat() : []
   const cellLabel = (r: AttendanceRow, d: number, ps: AttPart[]) => r.name + " · " + d + ": " + (ps.map((p) => name(p.k) + (p.n != null ? " " + p.n : "")).join(" + ") || "–")
-  const chip = (k: AttKind, v: number | string) => <span key={k} className="inline-flex items-center gap-2 rounded-full border bg-card py-1 pl-1 pr-3 text-sm"><span className="grid size-7 place-items-center rounded-full text-[11px] font-bold" style={{ background: "color-mix(in oklab, " + ATT[k].c + " 16%, var(--card))", color: ATT[k].c }}>{k === "OT" ? "OT" : ATT[k].t}</span>{name(k)}<b className="font-mono tabular-nums">{v}</b></span>
+  const chip = (k: AttKind, v: number | string) => <span key={k} className="inline-flex items-center gap-2 rounded-full border bg-card py-1 pl-1 pr-3 text-sm"><span className="grid size-7 place-items-center rounded-full text-xs font-bold" style={{ background: "color-mix(in oklab, " + ATT[k].c + " 16%, var(--card))", color: ATT[k].c }}>{k === "OT" ? "OT" : ATT[k].t}</span>{name(k)}<b className="font-mono tabular-nums">{v}</b></span>
   return <div className="@container w-full min-w-0"><div className="space-y-4 leading-normal">
     <div className="flex items-center gap-3">
       <span className="shrink-0 text-xs font-bold text-muted-foreground">ຄວາມຄົບ</span>
@@ -547,7 +547,7 @@ export function AttendanceBoard({ rows, days = 31, today, offset = 0, onPick, la
     <div className="flex flex-wrap gap-2">{sums.map((s) => chip(s.k, s.n))}</div>
     <div className="hidden overflow-x-auto pb-1 [scrollbar-width:none] @xl:block">
       <div className="inline-grid gap-1" style={{ gridTemplateColumns: "148px repeat(" + days + ", 40px)" }}>
-        <span className="sticky left-0 z-10 self-end bg-card pr-2 text-right text-[11px] font-bold text-muted-foreground">ວັນທີ →</span>
+        <span className="sticky left-0 z-10 self-end bg-card pr-2 text-right text-xs font-bold text-muted-foreground">ວັນທີ →</span>
         {nums.map((d) => <span key={d} className={"text-center text-[11px] font-bold tabular-nums " + (d === today ? "text-primary dark:text-gold" : "text-muted-foreground")}>{d}</span>)}
         {rows.map((r, ri) => <React.Fragment key={r.id}>
           <div className="sticky left-0 z-10 flex h-10 min-w-0 flex-col justify-center bg-card pr-2"><span className="truncate text-xs font-bold">{r.name}</span><span className="font-mono text-[10px] text-muted-foreground">{r.id}</span></div>
@@ -570,7 +570,7 @@ export function AttendanceBoard({ rows, days = 31, today, offset = 0, onPick, la
               {(["P", "A", "L", "OT", "?"] as const).map((k) => { const c = pickedParts.filter((p) => p.k === k).length; return c > 0 ? <span key={k} className="rounded-full border bg-card px-2.5 py-1">{name(k)} <b className="font-mono tabular-nums">{c}</b></span> : null })}
             </div>
             <div>
-              <div className="mb-1 grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1 text-center text-[11px] font-bold text-muted-foreground">{WEEK.map((w) => <span key={w}>{w}</span>)}</div>
+              <div className="mb-1 grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1 text-center text-xs font-bold text-muted-foreground">{WEEK.map((w) => <span key={w}>{w}</span>)}</div>
               <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1">
                 {Array.from({ length: offset }, (_, i) => <span key={"b" + i} aria-hidden />)}
                 {nums.map((d) => <AttCell key={d} mobile parts={parsed[pickedIdx][d - 1]} label={cellLabel(pickedRow, d, parsed[pickedIdx][d - 1])} day={d} now={d === today} onClick={onPick ? () => { setPicked(null); onPick(pickedRow.id, d, pickedRow.cells[d - 1] ?? "") } : undefined} />)}
@@ -580,7 +580,7 @@ export function AttendanceBoard({ rows, days = 31, today, offset = 0, onPick, la
         </SheetContent>
       </Sheet>
     </div>
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-muted-foreground">
       {(["P", "W", "A", "L", "OT", "H", "?"] as const).map((k) => <span key={k} className="flex items-center gap-1.5"><span className="grid size-4 place-items-center rounded-[4px] text-[9px] font-bold" style={ATT[k].solid ? { background: ATT[k].c, color: "var(--card)" } : { background: "color-mix(in oklab, " + ATT[k].c + " 16%, var(--card))", color: ATT[k].c }}>{k === "OT" ? "O" : ATT[k].t}</span>{name(k)}</span>)}
     </div>
   </div></div>

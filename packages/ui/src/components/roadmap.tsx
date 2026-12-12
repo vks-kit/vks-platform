@@ -52,7 +52,7 @@ export function Roadmap({ rows, milestones = [], start, end, today, onSelect, on
           return (
             <div key={r.id} className={cn(col, "h-11 items-center border-b border-dashed")} role="row">
               <button type="button" onClick={() => onSelect?.(r)} className="truncate text-left text-sm font-medium leading-tight hover:text-gold">
-                {r.label}{r.sub && <span className="block text-[11px] font-normal text-muted-foreground">{r.sub}</span>}
+                {r.label}{r.sub && <span className="block text-xs font-normal text-muted-foreground">{r.sub}</span>}
               </button>
               <div className="relative h-full">
                 {months.map((m) => <span key={m.at} aria-hidden className="absolute inset-y-0 w-px bg-border/70" style={{ left: planPct(m.at, start, end) + "%" }} />)}
@@ -83,7 +83,7 @@ export function Roadmap({ rows, milestones = [], start, end, today, onSelect, on
         {t >= 0 && t <= 100 && (
           <div aria-hidden className="pointer-events-none absolute bottom-0 top-6 grid grid-cols-[minmax(120px,170px)_1fr]" style={{ left: 0, right: 0 }}>
             <div />
-            <div className="relative"><div className="absolute inset-y-0 w-0.5 bg-destructive" style={{ left: t + "%" }}><span className="absolute -top-4 -translate-x-1/2 font-mono text-[10px] font-semibold text-destructive">{todayLabel}</span></div></div>
+            <div className="relative"><div className="absolute inset-y-0 w-0.5 bg-destructive" style={{ left: t + "%" }}><span className="absolute -top-4 -translate-x-1/2 font-mono text-xs font-semibold text-destructive">{todayLabel}</span></div></div>
           </div>
         )}
       </div>

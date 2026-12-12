@@ -63,7 +63,7 @@ export function Wizard({ steps, step, onStep, onFinish, canNext = true, finishLa
                     ? <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round"><path className="vks-check-draw" d="M5.5 12.5l4.2 4.2 8.8-9.4" /></svg>
                     : <span key={cur ? "c" + step : "n"} className={cn("relative", cur && "vks-pop")}>{i + 1}</span>}
                 </span>
-                <span className={cn("px-1 text-center text-[11px] font-semibold leading-snug transition-colors duration-300", cur ? "text-foreground" : "text-muted-foreground")}>{s}</span>
+                <span className={cn("px-1 text-center text-xs font-semibold leading-normal transition-colors duration-300", cur ? "text-foreground" : "text-muted-foreground")}>{s}</span>
                 {gaps && <GapChip g={gaps[i]} tried={tried} />}
               </li>
             )

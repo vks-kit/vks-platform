@@ -29,6 +29,7 @@ import { FieldErrorDemo, AlertBoxDemo, OtherPillsDemo, DateRulesDemo, ConfirmSum
 import { SectionCardDemo, RadioCardsDemo, TimelineIconDemo, StickyColDemo, PhoneRowsDemo, SlimStripDemo, GapRailDemo, ReceiptDemo, PersonCardDemo } from "../../docs/src/docs/kit092"
 import { HrBoard } from "../../docs/src/docs/kit092-board"
 import { SeatPickerDemo, CoverageCalendarDemo, MatchCardDemo, IdDocsDemo, SeatTicketDemo, ProfileTopDemo, ReportHubDemo } from "../../docs/src/docs/kit094-hr"
+import { SwapSaveDemo, SwapBitsDemo, RevealDemo, CornersDemo, ShimmerDemo, DissolveDemo, MorphDemo, PopDemo, StackDemo, FabActionsDemo } from "../../docs/src/docs/kit095"
 import { PersonPickerDemo, ProgressFooterDemo, SidePaneDialogDemo, ControlRowDemo, EmptyGapDemo, ListManagerDemo, AmountChecklistDemo, TenureTrackDemo } from "../../docs/src/docs/kit093"
 
 function FieldsGallery() {
@@ -263,6 +264,7 @@ export function More() {
         <BusinessKit />
         <Kit080 />
         <Kit090 />
+        <Kit092Motion />
         <KitHr />
         <DomainKit />
         <Sec id="roadmap" title="Roadmap & dependency map">
@@ -636,6 +638,27 @@ function DomainKit() {
         <Field label="ຄ່າບໍລິການລາຍເດືອນ (ກີບ)"><MoneyInput value={fee} onChange={setFee} /></Field>
         <Field label="ເບີໂທຜູ້ປະສານງານ"><PhoneInput value={tel} onChange={setTel} /></Field>
       </div>
+    </div>
+  </Sec>
+}
+
+/** 0.9.2: high-craft transitions (from the reel review): 1-8, 10, 11 + squircle corners. */
+function Kit092Motion() {
+  const T = ({ id, title, children }: { id: string; title: string; children: React.ReactNode }) => (
+    <Card data-k092={id} className="min-w-0"><CardHeader><CardTitle className="text-base">{title}</CardTitle></CardHeader><CardContent className="grid min-w-0 gap-3">{children}</CardContent></Card>
+  )
+  return <Sec id="kit-0-9-2" title="0.9.2 · Transitions: text swap, reveal, icon swap, squircle, shimmer text, clear dissolve, select morph, number pop, card stack, Fab actions">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+      <T id="t1" title="1 · SubmitButton pendingLabel → doneLabel"><SwapSaveDemo /></T>
+      <T id="t2" title="2 · Skeleton → Reveal"><RevealDemo /></T>
+      <T id="t3" title="3 · SwapText / IconSwap / CopyButton"><SwapBitsDemo /></T>
+      <T id="t4" title="4 · Squircle + concentric radius"><CornersDemo /></T>
+      <T id="t5" title="5 · ShimmerText (SyncStatus syncing)"><ShimmerDemo /></T>
+      <T id="t6" title="6 · SearchBox clear dissolve"><DissolveDemo /></T>
+      <T id="t7" title="7 · SelectContent morph"><MorphDemo /></T>
+      <T id="t8" title="8 · NumberTicker mode=pop"><PopDemo /></T>
+      <T id="t10" title="10 · CardStack"><StackDemo /></T>
+      <T id="t11" title="11 · Fab actions"><FabActionsDemo /></T>
     </div>
   </Sec>
 }

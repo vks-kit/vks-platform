@@ -73,6 +73,9 @@ export function PersonPicker({ people, value, onChange, placeholder = "ພິມ
   const chosen = value != null ? people.find((p) => p.id === value) ?? null : null
   const all = React.useMemo(() => filter(people, q), [filter, people, q])
   const shown = all.slice(0, max), open = q.trim().length > 0
+  // 0.9.2: stagger the rows only for the first moment after the list opens, not on every keystroke
+  const [fresh, setFresh] = React.useState(false)
+  React.useEffect(() => { if (!open) return; setFresh(true); const t = setTimeout(() => setFresh(false), 420); return () => clearTimeout(t) }, [open])
   React.useEffect(() => { setAct(-1) }, [q])
   React.useEffect(() => { if (!chosen && refocus.current) { refocus.current = false; inp.current?.focus() } }, [chosen])
   React.useEffect(() => { if (act >= 0) listRef.current?.querySelector<HTMLElement>("[data-i='" + act + "']")?.scrollIntoView?.({ block: "nearest" }) }, [act])
@@ -109,7 +112,7 @@ export function PersonPicker({ people, value, onChange, placeholder = "ພິມ
       </div>
       {hint && <p id={hid} className="text-xs leading-normal text-muted-foreground">{hint}</p>}
       <ul ref={listRef} id={lid} role="listbox" aria-label={label} hidden={!open}
-        className="vks-float vks-rows-in mt-1 max-h-[min(29rem,50dvh)] overflow-y-auto overscroll-contain rounded-xl border bg-card data-[open]:animate-[vks-pop-in_.16s_var(--ease-out-quint)_both]" data-open={open || undefined}>
+        className={cn("vks-float mt-1 max-h-[min(29rem,50dvh)] overflow-y-auto overscroll-contain rounded-xl border bg-card data-[open]:animate-[vks-pop-in_.16s_var(--ease-out-quint)_both]", fresh && "vks-rows-in")} data-open={open || undefined}>
         {open && shown.map((p, i) => (
           <li key={p.id} role="option" id={lid + "-" + i} data-i={i} aria-selected={act === i} aria-disabled={p.disabled || undefined} style={{ "--i": i } as React.CSSProperties}
             onMouseDown={(e) => e.preventDefault()} onClick={() => pick(p)} onMouseMove={() => { if (!p.disabled && act !== i) setAct(i) }}

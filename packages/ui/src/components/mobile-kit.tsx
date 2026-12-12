@@ -116,7 +116,7 @@ export function ProgressHUD({ open, state = "loading", label, onOpenChange }: { 
         <D.Overlay className="fixed inset-0 z-50" />
         <D.Content aria-describedby={undefined} onEscapeKeyDown={(e) => { if (state === "loading") e.preventDefault() }}
           className="vks-alert fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 focus:outline-none">
-          <div role="status" aria-live="polite" className="vks-glass-dark flex size-36 flex-col items-center justify-center gap-3 rounded-[1.4rem] p-4 text-center text-white shadow-[0_30px_60px_-20px_rgb(0_0_0/.5)]">
+          <div role="status" aria-live="polite" className="vks-glass-dark vks-squircle flex size-36 flex-col items-center justify-center gap-3 rounded-[1.4rem] p-4 text-center text-white shadow-[0_30px_60px_-20px_rgb(0_0_0/.5)]">
             {state === "loading" ? <Loader2 className="vks-spin size-9" /> : state === "success" ? <Check key="ok" className="vks-check-pop size-11" strokeWidth={2.5} /> : <X key="err" className="vks-shake size-11" strokeWidth={2.5} />}
             <D.Title className="text-sm font-medium leading-normal">{text}</D.Title>
           </div>
@@ -244,7 +244,7 @@ export function IndexedList<T extends IndexedItem>({ items, onSelect, className,
         {groups.length === 0 && <div className="grid h-full place-items-center"><Empty size="sm" title={emptyLabel} /></div>}
         {groups.map((g) => (
           <section key={g.key} data-key={g.key} aria-label={g.key}>
-            <h4 className="sticky top-0 z-10 bg-muted/90 px-4 py-1 text-xs font-bold leading-normal text-muted-foreground backdrop-blur">{g.key}</h4>
+            <h4 className="sticky top-0 z-10 bg-muted px-4 py-1 text-xs font-bold leading-normal text-muted-foreground">{g.key}</h4>
             {g.items.map((it) => (
               <button key={it.id} type="button" onClick={() => onSelect?.(it)}
                 className="flex min-h-11 w-full items-center gap-3 border-b border-foreground/5 px-4 py-2 text-left transition-colors last:border-0 hover:bg-muted/50 active:bg-foreground/[.06]">
@@ -259,7 +259,7 @@ export function IndexedList<T extends IndexedItem>({ items, onSelect, className,
       <nav aria-label="index" className="absolute inset-y-1 right-0 flex w-6 touch-none select-none flex-col items-center justify-center"
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); pressing.current = true; pick(e) }}
         onPointerMove={(e) => { if (pressing.current) pick(e) }} onPointerUp={release} onPointerCancel={release}>
-        {groups.map((g) => <button key={g.key} type="button" data-idx={g.key} onClick={(e) => { if (e.detail === 0) go(g.key) }} className="w-full py-px text-center text-[11px] font-semibold leading-tight text-primary dark:text-foreground">{g.key}</button>)}
+        {groups.map((g) => <button key={g.key} type="button" data-idx={g.key} onClick={(e) => { if (e.detail === 0) go(g.key) }} className="w-full py-px text-center text-xs font-semibold leading-normal text-primary dark:text-foreground">{g.key}</button>)}
       </nav>
       {hint && <div key={hint} aria-hidden className="vks-pop vks-glass-dark pointer-events-none absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl text-2xl font-bold text-white">{hint}</div>}
     </div>
@@ -279,7 +279,7 @@ export function BottomToolbar({ items, fixed = false, showLabels = true, classNa
         <button key={it.id} type="button" disabled={it.disabled} aria-label={it.label} onClick={() => { haptics.tap(); it.onPress?.() }}
           className={cn("vks-press flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-lg px-2 transition-opacity disabled:opacity-35 [&_svg]:size-[22px]",
             it.destructive ? "text-destructive" : "text-primary dark:text-foreground")}>
-          {it.icon}{showLabels && <span className="text-[10px] font-medium leading-normal">{it.label}</span>}
+          {it.icon}{showLabels && <span className="text-xs font-medium leading-normal">{it.label}</span>}
         </button>
       ))}
     </div>
@@ -367,7 +367,7 @@ export function ShareSheet({ data, onClose, targets = [], copyLabel = "ສຳເ
               {all.map((t, i) => (
                 <button key={t.id} type="button" style={{ ["--i" as string]: i }} onClick={() => { haptics.tap(); t.onPress() }} className="vks-press flex w-16 shrink-0 flex-col items-center gap-1.5">
                   <span className={cn("grid size-14 place-items-center rounded-2xl shadow-sm [&_svg]:size-6", t.tone ?? "bg-card text-foreground")}>{t.icon}</span>
-                  <span className="w-full truncate text-center text-[11px] leading-normal">{t.label}</span>
+                  <span className="w-full truncate text-center text-xs leading-normal">{t.label}</span>
                 </button>
               ))}
             </div>

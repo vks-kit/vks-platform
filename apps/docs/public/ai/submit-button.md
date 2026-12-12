@@ -12,7 +12,7 @@ import { SubmitButton } from "@vks-kit/ui"
 
 ## When to use
 
-- **SubmitButton**: Use for the save button of a form that posts with React 19 actions (<form action={…}>, useActionState): it reads useFormStatus() itself, so while the action runs it shows the spinner, keeps its width and blocks a second tap, with no pending state of your own. pendingLabel swaps the text while saving. For a button outside a <form> use Button with loading instead; for the row of form buttons use FormActions.
+- **SubmitButton**: Use for the save button of a form that posts with React 19 actions (<form action={…}>, useActionState): it reads useFormStatus() itself, so while the action runs it shows the spinner, keeps its width and blocks a second tap, with no pending state of your own. pendingLabel swaps the text while saving and doneLabel shows for 1.6 s after it finished; each label slides in (SwapText). For a button outside a <form> use Button with loading instead; for the row of form buttons use FormActions.
 
 ## Example
 
@@ -33,6 +33,7 @@ const [error, save] = useActionState(async (_prev, form: FormData) => {
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | pendingLabel | ReactNode |  | Text while the form is sending. Default: the normal label. |
+| doneLabel | ReactNode |  | 0.9.2: text for 1.6 s after the send finished (with a tick). Pass only on success. Each label slides in (SwapText). |
 | variant | Button variant | "action" | Same variants as Button. |
 | …Button props |  |  | Everything Button takes except type and loading (it sets both). |
 

@@ -19,7 +19,9 @@ export type Column<T> = { key: string; header: string; cell: (row: T) => React.R
   /** phone rows (mode="rows"): "title" = line 1, "sub" = line 2 (joined with ·), "action" = the button on the right; other columns are hidden.
    *  0.9: "lead" = left of both lines (an Avatar), "chip" = after the title on line 1 (a status Badge) */
   row?: "title" | "sub" | "action" | "lead" | "chip"
-  /** value used for sorting; give it to make the header clickable */ sortValue?: (row: T) => string | number | Date | null | undefined }
+  /** value used for sorting; give it to make the header clickable */ sortValue?: (row: T) => string | number | Date | null | undefined
+  /** 0.9.2: table view alignment. "right" for numbers (money, counts, %): header and cells line up on the right with tabular figures. */
+  align?: "left" | "right" | "center" }
 
 /** 0.9: the second action behind a left swipe in mode="rows". */
 export type DataTableSwipe<T> = { label: string; icon?: React.ReactNode; onAction: (row: T) => void }
@@ -30,9 +32,11 @@ export type DataTableSwipe<T> = { label: string; icon?: React.ReactNode; onActio
  * phone (calls, tasks), prefer mode="rows": 2-line rows, ~8 per screen, instead of ~2 tall cards.
  * States: loading = skeleton rows, empty = Empty, error = inline retry. Always ship all three.
  */
-export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error, onRetry, emptyTitle = "ຍັງບໍ່ມີຂໍ້ມູນ", forceCards, mode = "auto", sort: sortProp, onSortChange, defaultSort = null, reveal = "stagger", skeletonRows = 4, stickyFirst, rowsLook = "cards", rowsAt = "phone", swipe, rowLabel }: {
+export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error, onRetry, emptyTitle = "ຍັງບໍ່ມີຂໍ້ມູນ", emptyHint, emptyAction, forceCards, mode = "auto", sort: sortProp, onSortChange, defaultSort = null, reveal = "stagger", skeletonRows = 4, stickyFirst, rowsLook = "cards", rowsAt = "phone", swipe, rowLabel }: {
   columns: Column<T>[]; rows: T[]; rowKey: (r: T) => string; onRowClick?: (r: T) => void; loading?: boolean
-  error?: string | null; onRetry?: () => void; emptyTitle?: string; /** @deprecated use mode="cards" */ forceCards?: boolean
+  error?: string | null; onRetry?: () => void; emptyTitle?: string
+  /** 0.9.2: one muted line under the empty title, and the next step (a Button such as "+ ເພີ່ມຍາມ") so the empty table is not a dead end. */
+  emptyHint?: React.ReactNode; emptyAction?: React.ReactNode; /** @deprecated use mode="cards" */ forceCards?: boolean
   /** auto = cards on a phone when there are more than 4 columns (default) · table = always a table · cards = always cards
    *  · rows = phone: compact 2-line rows (columns marked row: title / sub / action), ~72 px each instead of a tall label/value card */
   mode?: "auto" | "table" | "cards" | "rows"
@@ -85,7 +89,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error
   const delay = (i: number): React.CSSProperties | undefined => (stagger ? { animationDelay: revealDelay(i) + "ms" } : undefined)
   if (error) return <div role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm"><b className="text-destructive">{error}</b>{onRetry && <button onClick={onRetry} className="-my-3 ml-3 inline-flex min-h-11 items-center px-1 font-semibold underline">ລອງໃໝ່</button>}</div>
   if (loading) return <div className="space-y-2" aria-busy="true">{Array.from({ length: Math.max(1, skeletonRows) }, (_, i) => <Skeleton key={i} className={cn("w-full", compact ? "h-[4.5rem] rounded-xl" : "h-12")} />)}</div>
-  if (rows.length === 0) return <Empty title={emptyTitle} />
+  if (rows.length === 0) return <Empty title={emptyTitle} hint={emptyHint} action={emptyAction} />
   if (compact) {
     // 2 short lines + one action: about 8 per phone screen. grid minmax(0,1fr): a row never gets wider than the screen.
     const pick = (k: NonNullable<Column<T>["row"]>) => columns.filter((c) => c.row === k)
@@ -167,9 +171,9 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error
   return (
     <div className="overflow-x-auto rounded-xl border bg-card">
       <table ref={tableRef} className="w-full text-sm">
-        <thead className="bg-bar text-bar-foreground"><tr>{columns.map((c, ci) => <TH key={c.key} style={pinStyle(ci)} className={cn(pinCls(ci, PIN_TH), c.className)} sortKey={c.sortValue ? c.key : undefined} sort={sort} onSort={setSort}>{c.header}</TH>)}</tr></thead>
+        <thead className="bg-bar text-bar-foreground"><tr>{columns.map((c, ci) => <TH key={c.key} align={c.align} style={pinStyle(ci)} className={cn(pinCls(ci, PIN_TH), c.className)} sortKey={c.sortValue ? c.key : undefined} sort={sort} onSort={setSort}>{c.header}</TH>)}</tr></thead>
         <tbody key={(sort ? sort.key + sort.dir : "none") + arrived} className="vks-rows">{sorted.map((r, i) => (
-          <tr key={rowKey(r)} onClick={() => onRowClick?.(r)} style={delay(i)} className={cn("group/tr border-t odd:bg-muted/30", onRowClick && "cursor-pointer hover:bg-accent")}>{columns.map((c, ci) => <td key={c.key} data-pin={ci < pinN ? "" : undefined} style={pinStyle(ci)} className={cn("px-3 py-2.5", pinCls(ci, PIN_TD), ci < pinN && onRowClick && "group-hover/tr:bg-accent", c.className)}>{c.cell(r)}</td>)}</tr>))}
+          <tr key={rowKey(r)} onClick={() => onRowClick?.(r)} style={delay(i)} className={cn("group/tr border-t odd:bg-muted/30", onRowClick && "cursor-pointer hover:bg-accent")}>{columns.map((c, ci) => <td key={c.key} data-pin={ci < pinN ? "" : undefined} style={pinStyle(ci)} className={cn(c.align === "right" ? "text-right tabular-nums" : c.align === "center" ? "text-center" : undefined, "px-3 py-2.5", pinCls(ci, PIN_TD), ci < pinN && onRowClick && "group-hover/tr:bg-accent", c.className)}>{c.cell(r)}</td>)}</tr>))}
         </tbody>
       </table>
     </div>

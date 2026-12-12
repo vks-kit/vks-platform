@@ -194,13 +194,13 @@ export function BottomNav({ items, active, onNavigate, className }: { items: Nav
   const { ref, box, anim } = useIndicator<HTMLElement>("[aria-current=page] .vks-slot", [active, items.length])
   const btn = (i: NavItem, onClick: () => void, on: boolean) => (
     <button key={i.id} onClick={() => { haptics.tap(); setBounce(i.id); onClick() }} aria-current={on ? "page" : undefined}
-      className={cn("relative z-10 flex h-[3.75rem] flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors duration-200 focus-visible:outline-none", on ? "text-foreground" : "text-muted-foreground")}>
+      className={cn("relative z-10 flex h-[3.75rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold", on ? "text-foreground" : "text-muted-foreground")}>
       <span className="vks-slot relative flex h-8 w-14 items-center justify-center">
         <span key={bounce === i.id ? active + i.id : i.id} className={cn("relative transition-colors duration-200 [&_svg]:size-[22px]", on && "text-primary dark:text-gold [&_svg]:stroke-[2.25]", bounce === i.id && "vks-tab-bounce")}>{i.icon}
           {!!i.badge && <span key={i.badge} className="vks-badge-pop absolute -right-2.5 -top-1.5 min-w-[18px] rounded-full bg-destructive px-1 text-center text-[10px] leading-[18px] text-destructive-foreground ring-2 ring-card">{i.badge > 99 ? "99+" : i.badge}</span>}
         </span>
       </span>
-      <span className="max-w-full truncate px-1 leading-none">{i.label}</span>
+      <span className="max-w-full truncate px-1 leading-normal">{i.label}</span>
     </button>
   )
   return (
@@ -221,11 +221,43 @@ export function BottomNav({ items, active, onNavigate, className }: { items: Nav
   )
 }
 
-/** Create button (navy + gold ring, brand-lit). Desktop: sits in the header (use inline). Mobile: floating. Icon must say what it creates. extended = pill with label. */
-export function Fab({ icon = <Plus />, label, onClick, extended, className }: { icon?: React.ReactNode; label: string; onClick: () => void; extended?: boolean; className?: string }) {
+const FAB_POS = "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 md:hidden"
+const FAB_LOOK = "flex h-14 items-center justify-center gap-2 rounded-full bg-primary bg-[image:linear-gradient(180deg,rgb(255_255_255/.14),transparent_55%)] text-primary-foreground ring-2 ring-gold/70 ring-offset-2 ring-offset-background shadow-[0_14px_30px_-10px_rgb(20_23_61/.65),inset_0_1px_0_rgb(255_255_255/.22)] dark:bg-gold dark:text-gold-foreground dark:ring-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-6"
+/** 0.9.2: one extra action on the Fab (speed dial). */
+export type FabAction = { label: string; icon: React.ReactNode; onClick: () => void }
+/**
+ * Create button (navy + gold ring, brand-lit). Desktop: sits in the header (use inline). Mobile: floating. Icon must say what it creates. extended = pill with label.
+ * 0.9.2: actions = 2-3 more actions that stretch out of the button like drops (goo filter on the full tier, plain slide in lite);
+ * the + turns into ×, a tap outside or Escape closes. Only when the main action really has siblings (Scan / Report / Call).
+ */
+export function Fab({ icon = <Plus />, label, onClick, extended, actions, className }: { icon?: React.ReactNode; label: string; onClick?: () => void; extended?: boolean; actions?: FabAction[]; className?: string }) {
+  const [open, setOpen] = React.useState(false)
+  if (!actions?.length) return (
+    <button aria-label={label} onClick={() => { haptics.tap(); onClick?.() }}
+      className={cn("vks-press vks-bounce-in", FAB_POS, FAB_LOOK, extended ? "px-5 font-bold" : "w-14", className)}>{icon}{extended && <span>{label}</span>}</button>
+  )
+  const drop = (i: number): React.CSSProperties => ({ transform: open ? "translate3d(0," + -(i + 1) * 64 + "px,0)" : "none", transitionDelay: open ? i * 40 + "ms" : "0ms" })
   return (
-    <button aria-label={label} onClick={() => { haptics.tap(); onClick() }}
-      className={cn("vks-press vks-bounce-in fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-14 items-center justify-center gap-2 rounded-full bg-primary bg-[image:linear-gradient(180deg,rgb(255_255_255/.14),transparent_55%)] text-primary-foreground ring-2 ring-gold/70 ring-offset-2 ring-offset-background shadow-[0_14px_30px_-10px_rgb(20_23_61/.65),inset_0_1px_0_rgb(255_255_255/.22)] dark:bg-gold dark:text-gold-foreground dark:ring-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden [&_svg]:size-6", extended ? "px-5 font-bold" : "w-14", className)}>{icon}{extended && <span>{label}</span>}</button>
+    <div className={cn(FAB_POS, "size-14", className)} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false) }}>
+      {open && <button type="button" aria-label="close" tabIndex={-1} className="fixed inset-0 -z-10 cursor-default" onClick={() => setOpen(false)} />}
+      <svg width="0" height="0" className="absolute" aria-hidden><defs><filter id="vks-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" /><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8" /></filter></defs></svg>
+      <div aria-hidden className="vks-goo pointer-events-none absolute inset-0">
+        <span className="absolute inset-0 rounded-full bg-primary dark:bg-gold" />
+        {actions.map((a, i) => <span key={a.label} className="vks-fab-drop absolute inset-1 rounded-full bg-primary dark:bg-gold" style={drop(i)} />)}
+      </div>
+      {actions.map((a, i) => (
+        <button key={a.label} type="button" tabIndex={open ? 0 : -1} aria-hidden={!open} inert={!open} onClick={() => { haptics.tap(); setOpen(false); a.onClick() }}
+          className={cn("vks-fab-drop absolute inset-1 flex items-center justify-center rounded-full text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-gold-foreground [&_svg]:size-5", !open && "pointer-events-none")}
+          style={{ ...drop(i), opacity: open ? 1 : 0 }}>
+          {a.icon}
+          <span className="vks-fab-label pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-lg bg-card px-2.5 py-1 text-sm font-semibold leading-normal text-foreground shadow-md"
+            style={{ opacity: open ? 1 : 0, transform: open ? "none" : "translate3d(8px,0,0)", transitionDelay: open ? 120 + i * 40 + "ms" : "0ms" }}>{a.label}</span>
+        </button>
+      ))}
+      <button type="button" aria-label={label} aria-expanded={open} onClick={() => { haptics.tap(); setOpen((o) => !o) }} className={cn("vks-press vks-bounce-in relative", FAB_LOOK, "w-14")}>
+        <span className="vks-fab-plus inline-flex" style={{ transform: open ? "rotate(45deg)" : "none" }}>{icon}</span>
+      </button>
+    </div>
   )
 }
 

@@ -132,7 +132,7 @@ export function TimeInput({ value, onChange, step = 5, invalid, className, showN
     <div className={cn(shell, className)} aria-invalid={invalid || undefined}>
       <Clock className="ml-3 size-4 shrink-0 text-muted-foreground" aria-hidden />
       <input
-        {...p} type="text" inputMode="numeric" autoComplete="off" placeholder="HH:mm" maxLength={5} value={text} aria-label={p["aria-label"] ?? "HH:mm"}
+        {...p} type="text" inputMode="numeric" autoComplete="off" placeholder="HH:mm" maxLength={5} value={text} aria-label={p["aria-label"] ?? "ເວລາ (HH:mm)"}
         className={cn(bare, "tabular-nums tracking-wider")}
         onChange={(e) => {
           const d = digitsOnly(e.target.value).slice(0, 4)

@@ -4,6 +4,7 @@ import { Input, Textarea, Label, Select, SelectTrigger, SelectValue, SelectConte
   SettingsPage, SettingsSection, SettingsRow, SettingsValue, SettingsEditBar, SettingsSaveBar, SettingsHoldButton, SettingsTimeRange, defineSettings, toast } from "@vks-kit/ui"
 import { Pencil, Lock } from "@vks-kit/ui/icons"
 import { fmtKip } from "@vks-kit/core"
+import { MorphDemo, DissolveDemo } from "./kit095"
 import type { Doc } from "./types"
 import { FieldErrorDemo, HeadSlotDemo, Phone030Demo, ComboFooterDemo } from "./kit090"
 import { SectionCardDemo, RadioCardsDemo, ReceiptDemo } from "./kit092"
@@ -387,8 +388,9 @@ phoneLaE164(phone)                                                              
     props: [
       { name: "value / onValueChange", type: "string / (v: string) => void", desc: "Controlled mode (Radix Select.Root)." },
       { name: "defaultValue", type: "string", desc: "Uncontrolled start value." },
+      { name: "SelectContent morph", type: "boolean", def: "false", desc: "0.9.2: the panel opens over the field and grows out of it; options fade in one by one. Best on desktop forms." },
     ],
-    examples: [{ id: "grouped", title: "Grouped with headers (SelectHeader)", note: "A sticky, non-selectable header per group. Wrap each group in role=\"group\" with an aria-label.", demo: () => <GroupedSelectDemo />, code: `<SelectContent>
+    examples: [{ id: "morph", title: "0.9.2: morph", note: "Left: morph, right: the default spring below the field.", demo: MorphDemo, code: `<SelectContent morph>…</SelectContent>` }, { id: "grouped", title: "Grouped with headers (SelectHeader)", note: "A sticky, non-selectable header per group. Wrap each group in role=\"group\" with an aria-label.", demo: () => <GroupedSelectDemo />, code: `<SelectContent>
   <div role="group" aria-label="12 ຊົ່ວໂມງ">
     <SelectHeader>12 ຊົ່ວໂມງ · 2</SelectHeader>
     <SelectItem value="a">06:00–18:00</SelectItem>
@@ -456,10 +458,11 @@ phoneLaE164(phone)                                                              
   },
   {
     slug: "search-box", name: "Search box", group: "Form", badge: "New",
-    desc: "Input with a search icon and a clear button.",
+    desc: "Input with a search icon and a clear button. 0.9.2: × clears at once and the old words dissolve upward.",
+    examples: [{ id: "dissolve", title: "0.9.2: clear with dissolve", demo: DissolveDemo, code: `<SearchBox value={q} onChange={setQ} />` }],
     file: "packages/ui/src/components/combobox.tsx", importLine: 'import { SearchBox } from "@vks-kit/ui"',
     demo: () => <SearchDemo />, code: `<SearchBox value={q} onChange={setQ} />`,
-    props: [{ name: "value", type: "string", desc: "" }, { name: "onChange", type: "(v: string) => void", desc: "" }, { name: "placeholder", type: "string", def: '"ຄົ້ນຫາ..."', desc: "" }],
+    props: [{ name: "value", type: "string", desc: "" }, { name: "onChange", type: "(v: string) => void", desc: "" }, { name: "placeholder", type: "string", def: '"ຄົ້ນຫາ..."', desc: "" }, { name: "label", type: "string", def: '"ຄົ້ນຫາ"', desc: "0.9.2: accessible name (the placeholder disappears once you type, so it is not a label)." }],
   },
   {
     slug: "radio-group", name: "Radio group", group: "Form", badge: "New",

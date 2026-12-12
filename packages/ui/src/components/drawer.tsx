@@ -12,7 +12,7 @@ export function Drawer({ open, onClose, title, children, footer }: { open: boole
   const mobile = useIsMobile()
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side={mobile ? "fullscreen" : "right"} className={mobile ? "flex flex-col p-0" : "flex w-full max-w-md flex-col p-0"}>
+      <SheetContent hideClose side={mobile ? "fullscreen" : "right"} className={mobile ? "flex flex-col p-0" : "flex w-full max-w-md flex-col p-0"}>
         <div className="sticky top-0 z-10 flex items-center gap-2 border-b bg-card px-3 py-3">
           {mobile
             ? <button type="button" aria-label="ກັບຄືນ" onClick={onClose} className="vks-press flex size-11 items-center justify-center rounded-full hover:bg-muted"><ArrowLeft /></button>

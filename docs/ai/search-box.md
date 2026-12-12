@@ -1,6 +1,6 @@
 # Search box
 
-> Input with a search icon and a clear button.
+> Input with a search icon and a clear button. 0.9.2: × clears at once and the old words dissolve upward.
 
 - Group: Form · New
 - Source: `packages/ui/src/components/combobox.tsx`
@@ -12,9 +12,15 @@ import { SearchBox } from "@vks-kit/ui"
 
 ## When to use
 
-- **SearchBox**: Use for a plain inline search field that filters a list on the page. For picking one value from a long list use Combobox instead; for an iOS search bar with Cancel use SearchBar instead; for app-wide jump-to use CommandPalette instead.
+- **SearchBox**: Use for a plain inline search field that filters a list on the page. For picking one value from a long list use Combobox instead; for an iOS search bar with Cancel use SearchBar instead; for app-wide jump-to use CommandPalette instead. 0.9.2: the × clears at once and the old words dissolve upward.
 
 ## Example
+
+```tsx
+<SearchBox value={q} onChange={setQ} />
+```
+
+### 0.9.2: clear with dissolve
 
 ```tsx
 <SearchBox value={q} onChange={setQ} />
@@ -27,3 +33,4 @@ import { SearchBox } from "@vks-kit/ui"
 | value | string |  |  |
 | onChange | (v: string) => void |  |  |
 | placeholder | string | "ຄົ້ນຫາ..." |  |
+| label | string | "ຄົ້ນຫາ" | 0.9.2: accessible name (the placeholder disappears once you type, so it is not a label). |

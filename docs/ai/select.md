@@ -15,7 +15,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectHe
 - **Select**: Use for picking one value from a short fixed list (under ~10 options). Pair with SelectTrigger + SelectValue + SelectContent + SelectItem. For long or searchable lists use Combobox instead; for 2-4 options shown at once use ToggleGroup variant="segmented" or RadioGroup instead.
 - **SelectTrigger**: Use for the closed field of a Select (44 px, chevron). For a searchable field use Combobox instead.
 - **SelectValue**: Use inside SelectTrigger to show the chosen value or a placeholder. For free text entry use Input instead.
-- **SelectContent**: Use for the dropdown panel that holds SelectItems. For a menu of actions use MenuContent instead.
+- **SelectContent**: Use for the dropdown panel that holds SelectItems. For a menu of actions use MenuContent instead. 0.9.2: morph = the panel opens over the field and grows out of it, options fading in one by one (desktop forms).
 - **SelectItem**: Use for one option inside SelectContent (tick shows when chosen). For an action row use MenuItem instead.
 - **SelectHeader**: Use for a non-selectable group header inside SelectContent (e.g. 12 ຊົ່ວໂມງ · 4); for a searchable grouped list use Combobox instead.
 
@@ -29,6 +29,14 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectHe
     <SelectItem value="b">ບ່ອນຈອດລົດ</SelectItem>
   </SelectContent>
 </Select>
+```
+
+### 0.9.2: morph
+
+Left: morph, right: the default spring below the field.
+
+```tsx
+<SelectContent morph>…</SelectContent>
 ```
 
 ### Grouped with headers (SelectHeader)
@@ -50,3 +58,4 @@ A sticky, non-selectable header per group. Wrap each group in role="group" with 
 | --- | --- | --- | --- |
 | value / onValueChange | string / (v: string) => void |  | Controlled mode (Radix Select.Root). |
 | defaultValue | string |  | Uncontrolled start value. |
+| SelectContent morph | boolean | false | 0.9.2: the panel opens over the field and grows out of it; options fade in one by one. Best on desktop forms. |

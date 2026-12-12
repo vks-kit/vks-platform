@@ -94,7 +94,7 @@
   --primary-foreground: #16173a;
   --secondary: #1f214d;
   --secondary-foreground: #f1f1f4;
-  --muted: #1f214d;
+  --muted: #1c1e36; /* 0.9.2: was #1f214d; same navy hue, less saturation, so big muted areas stop reading purple */
   /* Upgraded steel-lavender: 7.71:1 AAA on #16173a card, 8.55:1 AAA on #0c0d24 background */
   --muted-foreground: #a8acc7;
   --accent: #272a5e;

@@ -38,10 +38,13 @@ export function SkeletonTable({ rows = 5, cols = 4, className }: { rows?: number
 /**
  * Counts from the previous value to the new one (KPIs, money). Uses rAF with an ease-out; lite phones / reduced motion jump straight there.
  * format: e.g. (n) => n.toLocaleString("lo") + " ກີບ"
+ * 0.9.2: mode="pop" skips the in-between numbers: each changed digit rises into place from a soft blur, 40 ms apart,
+ * so the new value is readable at once (scan counts, headcounts).
  */
-export function NumberTicker({ value, duration = 900, format = (n: number) => Math.round(n).toLocaleString(), className }: { value: number; duration?: number; format?: (n: number) => string; className?: string }) {
+export function NumberTicker({ value, duration = 900, format = (n: number) => Math.round(n).toLocaleString(), mode = "count", className }: { value: number; duration?: number; format?: (n: number) => string; mode?: "count" | "pop"; className?: string }) {
   const [n, setN] = React.useState(value), from = React.useRef(value), raf = React.useRef(0)
   React.useEffect(() => {
+    if (mode === "pop") { setN(value); from.current = value; return }
     const lite = document.documentElement.dataset.perf === "lite" || matchMedia("(prefers-reduced-motion: reduce)").matches
     const a = from.current, b = value
     if (lite || a === b) { setN(b); from.current = b; return }
@@ -49,8 +52,34 @@ export function NumberTicker({ value, duration = 900, format = (n: number) => Ma
     const step = (t: number) => { const p = Math.min(1, (t - t0) / duration), e = 1 - Math.pow(1 - p, 4); setN(a + (b - a) * e); if (p < 1) raf.current = requestAnimationFrame(step); else from.current = b }
     raf.current = requestAnimationFrame(step)
     return () => { cancelAnimationFrame(raf.current); from.current = b }
-  }, [value, duration])
+  }, [value, duration, mode])
+  if (mode === "pop") return <PopDigits text={format(value)} className={className} />
   return <span className={cn("tabular-nums", className)}>{format(n)}</span>
+}
+
+/** Keys for pop digits, aligned from the right so "1,284" → "1,290" keeps the unchanged "1,2" (pure, exported for tests). */
+export function digitKeys(prev: string, next: string, gen: number[]): { ch: string; key: string; changed: boolean }[] {
+  const out: { ch: string; key: string; changed: boolean }[] = []
+  for (let i = 0; i < next.length; i++) {
+    const fromRight = next.length - 1 - i, j = prev.length - 1 - fromRight
+    const changed = j < 0 || prev[j] !== next[i]
+    if (changed) gen[fromRight] = (gen[fromRight] ?? 0) + 1
+    out.push({ ch: next[i], key: fromRight + ":" + (gen[fromRight] ?? 0), changed })
+  }
+  return out
+}
+function PopDigits({ text, className }: { text: string; className?: string }) {
+  // computed once per text (stable under StrictMode's double render); prev advances after commit
+  const prev = React.useRef<string | null>(null), gen = React.useRef<number[]>([])
+  const memo = React.useRef<{ text: string; cells: ReturnType<typeof digitKeys> } | null>(null)
+  if (!memo.current || memo.current.text !== text) {
+    const r = digitKeys(prev.current ?? "", text, gen.current)
+    memo.current = { text, cells: prev.current === null ? r.map((c) => ({ ...c, changed: false })) : r }
+  }
+  React.useEffect(() => { prev.current = text }, [text])
+  let k = 0
+  return <span className={cn("inline-flex tabular-nums", className)} aria-label={text}>{memo.current.cells.map((c) => (
+    <span key={c.key} aria-hidden className={c.changed ? "vks-digit" : undefined} style={c.changed ? { animationDelay: (k++ * 40) + "ms" } : undefined}>{c.ch}</span>))}</span>
 }
 
 /* ---------------- Inputs ---------------- */
@@ -61,7 +90,7 @@ export function PasswordInput({ className, ...p }: Omit<React.ComponentProps<"in
     <div className="relative">
       <input type={show ? "text" : "password"} className={cn("vks-field flex h-12 w-full rounded-xl border border-input bg-card pl-3.5 pr-12 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-ring", className)} {...p} />
       <button type="button" aria-label={show ? "hide" : "show"} onClick={() => setShow((s) => !s)} className="absolute right-0 top-0 flex size-11 items-center justify-center text-muted-foreground hover:text-foreground">
-        <span key={String(show)} className="vks-pop">{show ? <EyeOff className="size-5" /> : <Eye className="size-5" />}</span>
+        <span key={String(show)} className="vks-icon-swap">{show ? <EyeOff className="size-5" /> : <Eye className="size-5" />}</span>
       </button>
     </div>
   )
@@ -106,13 +135,13 @@ export function Kbd({ children, className }: { children: React.ReactNode; classN
 export function Separator({ className, orientation = "horizontal", ...p }: React.ComponentProps<typeof SP.Root>) {
   return <SP.Root orientation={orientation} className={cn("shrink-0 bg-border", orientation === "horizontal" ? "h-px w-full" : "h-full w-px", className)} {...p} />
 }
-/** Copy to clipboard; the icon morphs into a tick for 1.5 s. */
+/** Copy to clipboard; the icon morphs into a tick for 1.5 s (0.9.2: pops in from a slight blur, plain pop in lite mode). */
 export function CopyButton({ value, label = "Copy", className }: { value: string; label?: string; className?: string }) {
   const [ok, setOk] = React.useState(false)
   return (
     <button type="button" aria-label={label} onClick={async () => { try { await navigator.clipboard.writeText(value); setOk(true); setTimeout(() => setOk(false), 1500) } catch { /* no clipboard */ } }}
       className={cn("vks-press inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:size-4", ok && "text-success", className)}>
-      <span key={String(ok)} className="vks-pop">{ok ? <Check /> : <Copy />}</span>
+      <span key={String(ok)} className="vks-icon-swap">{ok ? <Check /> : <Copy />}</span>
     </button>
   )
 }

@@ -29,7 +29,7 @@ export function OfflineBanner({ queued = 0, syncing = false, variant = "bar", cl
         ? <span aria-hidden className="relative grid size-8 shrink-0 place-items-center"><span className="vks-island-dot size-2.5 rounded-full bg-gold" /></span>
         : <ToneBadge tone="warning" icon={<WifiOff />} size="xs" className="ring-warning/25" />}
       <span className="min-w-0 truncate">{syncing ? "ກຳລັງສົ່ງຂໍ້ມູນ…" : "ບໍ່ມີເນັດ · ຈະສົ່ງເມື່ອມີເນັດ"}</span>
-      {queued > 0 && <span key={queued} className="vks-badge-pop shrink-0 rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold tabular-nums text-[#14173d]">ຄິວ {queued}</span>}
+      {queued > 0 && <span key={queued} className="vks-badge-pop shrink-0 rounded-full bg-gold px-2 py-0.5 text-xs font-bold tabular-nums text-[#14173d]">ຄິວ {queued}</span>}
     </div>
   )
   return (

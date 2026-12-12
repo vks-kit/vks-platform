@@ -25,7 +25,7 @@ export function IOSAlert({ open, onOpenChange, title, message, actions, icon, to
       <AD.Portal>
         <AD.Overlay className={scrim} />
         <AD.Content className="vks-alert fixed left-1/2 top-1/2 z-50 w-[min(19rem,calc(100vw-2.5rem))] -translate-x-1/2 -translate-y-1/2 focus:outline-none">
-          <div className="relative overflow-hidden rounded-[1.5rem] border bg-card text-center shadow-[0_30px_70px_-24px_rgb(20_23_61/.55),0_2px_6px_-2px_rgb(20_23_61/.12)]">
+          <div className="vks-squircle relative overflow-hidden rounded-[1.5rem] border bg-card text-center shadow-[0_30px_70px_-24px_rgb(20_23_61/.55),0_2px_6px_-2px_rgb(20_23_61/.12)]">
             <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[radial-gradient(70%_100%_at_50%_0%,color-mix(in_oklab,var(--gold)_18%,transparent),transparent_70%)]" />
             <div aria-hidden className="vks-hairline absolute inset-x-8 top-0" />
             <div className="relative px-5 pb-4 pt-6">
@@ -73,7 +73,7 @@ export function ActionSheet({ open, onOpenChange, title, message, actions, cance
                 <button key={i} disabled={a.disabled} onClick={() => { haptics.tap(); onOpenChange(false); a.onPress() }}
                   className={cn("vks-press flex min-h-13 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-[15px] font-semibold leading-normal transition-colors hover:bg-muted active:bg-muted disabled:opacity-40 focus-visible:bg-muted focus-visible:outline-none",
                     a.destructive ? "text-destructive" : "text-foreground")}>
-                  <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl [&_svg]:size-5", a.destructive ? "bg-destructive/10 text-destructive" : "bg-primary/8 text-primary dark:bg-gold/15 dark:text-gold")}>{a.icon ?? <ChevronRight />}</span>
+                  <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-[8px] [&_svg]:size-5", a.destructive ? "bg-destructive/10 text-destructive" : "bg-primary/8 text-primary dark:bg-gold/15 dark:text-gold")}>{a.icon ?? <ChevronRight />}</span>
                   <span className="flex-1">{a.label}</span>
                 </button>
               ))}
@@ -109,11 +109,11 @@ export function Banner({ open, onOpenChange, title, message, app = "VKS", time =
         onPointerMove={(e) => { if (start.current !== null) setDy(Math.min(0, e.clientY - start.current)) }}
         onPointerUp={() => { const d = dy; start.current = null; if (d < -40) onOpenChange(false); else { setDy(0); if (d > -4 && onPress) { onPress(); onOpenChange(false) } } }}
         style={{ transform: dy ? `translate3d(0,${dy}px,0)` : undefined }}
-        className={cn("vks-banner pointer-events-auto relative flex w-full max-w-md touch-none select-none items-start gap-3 overflow-hidden rounded-[1.4rem] border bg-card p-3 pl-4 pr-2 shadow-[0_22px_44px_-18px_rgb(20_23_61/.5),0_2px_6px_-2px_rgb(20_23_61/.12)]", onPress && "cursor-pointer", dy && "transition-none")}>
+        className={cn("vks-banner vks-squircle pointer-events-auto relative flex w-full max-w-md touch-none select-none items-start gap-3 overflow-hidden rounded-[1.4rem] border bg-card p-3 pl-4 pr-2 shadow-[0_22px_44px_-18px_rgb(20_23_61/.5),0_2px_6px_-2px_rgb(20_23_61/.12)]", onPress && "cursor-pointer", dy && "transition-none")}>
         <span aria-hidden className={cn("absolute inset-y-3 left-0 w-1 rounded-r-full", bannerAccent[tone])} />
         <ToneBadge tone={tone} icon={icon} size="sm" />
         <div className="min-w-0 flex-1 leading-normal">
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground"><span className="truncate">{app}</span><span className="size-1 rounded-full bg-gold" /><span className="shrink-0 normal-case tracking-normal font-medium">{time}</span></div>
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground"><span className="truncate">{app}</span><span className="size-1 rounded-full bg-gold" /><span className="shrink-0 normal-case tracking-normal font-medium">{time}</span></div>
           <div className="truncate text-[15px] font-bold">{title}</div>
           {message && <div className="line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">{message}</div>}
         </div>

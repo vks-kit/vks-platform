@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "../lib/cn"
 /** Use for a bordered surface that groups related content. For a number with a label use StatCard or KpiStrip instead; for a tappable settings row use ListGroup/ListRow instead. */
-export const Card = ({ className, ...p }: React.ComponentProps<"div">) => <div className={cn("rounded-xl border bg-card text-card-foreground shadow-sm", className)} {...p} />
+export const Card = ({ className, ...p }: React.ComponentProps<"div">) => <div className={cn("vks-squircle rounded-xl border bg-card text-card-foreground shadow-sm", className)} {...p} />
 /** Use for the title block at the top of a Card (holds CardTitle + CardDescription). For a page-level title use PageHeader instead. */
 export const CardHeader = ({ className, ...p }: React.ComponentProps<"div">) => <div className={cn("flex flex-col gap-1 p-5 pb-3", className)} {...p} />
 /** Use for the heading inside a CardHeader. For a dialog heading use DialogTitle instead. */

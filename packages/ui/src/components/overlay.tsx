@@ -84,7 +84,9 @@ export const SheetDescription = DialogDescription
  * Use for the sliding panel of a Sheet; side = bottom / right / left / fullscreen. Pass footer for the sheet's buttons:
  * the body then scrolls on its own and the footer never leaves the screen. For a centred modal panel use DialogContent instead.
  */
-export function SheetContent({ className, side, children, footer, onEscapeKeyDown, onInteractOutside, ...p }: React.ComponentProps<typeof D.Content> & VariantProps<typeof sheetVariants> & {
+export function SheetContent({ className, side, children, footer, hideClose = false, onEscapeKeyDown, onInteractOutside, ...p }: React.ComponentProps<typeof D.Content> & VariantProps<typeof sheetVariants> & {
+  /** 0.9.2: drop the corner ✕ when the content has its own close / back (Drawer). */
+  hideClose?: boolean
   /** Buttons pinned to the bottom of the sheet (Apply / Cancel, "Show 12"). Only the body above them scrolls. */
   footer?: React.ReactNode
 }) {
@@ -99,7 +101,7 @@ export function SheetContent({ className, side, children, footer, onEscapeKeyDow
             <div className="-mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-3">{children}</div>
             <div className="-mx-5 shrink-0 border-t bg-popover px-5 pt-3 pb-[max(0.25rem,env(safe-area-inset-bottom))]">{footer}</div>
           </> : children}
-          <D.Close aria-label="ປິດ" className={cn(PANEL_CLOSE, "vks-close hover:text-foreground")}><X className="size-4" /></D.Close>
+          {!hideClose && <D.Close aria-label="ປິດ" className={cn(PANEL_CLOSE, "vks-close hover:text-foreground")}><X className="size-4" /></D.Close>}
           {hostEl}
         </NestCtx.Provider>
       </D.Content>

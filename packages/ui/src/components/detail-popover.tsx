@@ -70,7 +70,7 @@ function DetailBody({ title, subtitle, media, status, fields, body, actions, she
   )
 }
 
-const card = "vks-detail z-50 w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-[0_18px_48px_-16px_rgb(20_23_61/.4)] outline-none"
+const card = "vks-detail z-50 w-80 max-w-[calc(100vw-1.5rem)] vks-squircle rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-[0_18px_48px_-16px_rgb(20_23_61/.4)] outline-none"
 
 /**
  * "Popup detail information". Point at a name / row / pin and a rich card springs out of it on desktop

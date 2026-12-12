@@ -106,6 +106,7 @@ export const kit080Docs: Doc[] = [
 </form>`,
     props: [
       { name: "pendingLabel", type: "ReactNode", desc: "Text while the form is sending. Default: the normal label." },
+      { name: "doneLabel", type: "ReactNode", desc: "0.9.2: text for 1.6 s after the send finished (with a tick). Pass only on success. Each label slides in (SwapText)." },
       { name: "variant", type: "Button variant", def: '"action"', desc: "Same variants as Button." },
       { name: "…Button props", type: "", desc: "Everything Button takes except type and loading (it sets both)." },
     ],

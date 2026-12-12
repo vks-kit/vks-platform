@@ -631,7 +631,7 @@ export function SettingsPage({ config, showKinds = false, commandK = true, class
         </button>
         {pages.map((g) => (
           <div key={g.label}>
-            <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{g.label}</p>
+            <p className="px-3 pb-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{g.label}</p>
             {g.pages.map((p) => {
               const on = p === page
               return (

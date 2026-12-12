@@ -160,7 +160,7 @@ export function Slider({ className, format = (x: number) => String(x), showValue
 export function Stepper({ value, onChange, min = 0, max = 999, step = 1, className, label }: { value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number; className?: string; label?: string }) {
   const prev = React.useRef(value), dir = value >= prev.current ? "up" : "down"
   React.useEffect(() => { prev.current = value }, [value])
-  const b = "vks-press flex size-11 items-center justify-center rounded-[0.7rem] text-foreground hover:bg-card disabled:opacity-30 [&_svg]:size-4"
+  const b = "vks-press flex size-11 items-center justify-center rounded-[0.775rem] text-foreground hover:bg-card disabled:opacity-30 [&_svg]:size-4"
   return (
     <div role="group" aria-label={label} className={cn("inline-flex items-center gap-0.5 rounded-[0.9rem] bg-muted p-0.5", className)}>
       <button type="button" aria-label="-" className={b} disabled={value - step < min} onClick={() => onChange(Math.max(min, value - step))}><Minus /></button>
@@ -183,11 +183,14 @@ export function SelectTrigger({ className, children, ...p }: React.ComponentProp
     </SE.Trigger>
   )
 }
-/** Use for the dropdown panel that holds SelectItems. For a menu of actions use MenuContent instead. */
-export function SelectContent({ className, children, ...p }: React.ComponentProps<typeof SE.Content>) {
+/** Use for the dropdown panel that holds SelectItems. For a menu of actions use MenuContent instead. 0.9.2: morph = the panel opens over the field and grows out of it, options fading in one by one (desktop forms). */
+export function SelectContent({ className, children, morph = false, ...p }: React.ComponentProps<typeof SE.Content> & {
+  /** 0.9.2: open over the trigger and grow from its height instead of springing below it. Default false. */
+  morph?: boolean
+}) {
   return (
     <SE.Portal>
-      <SE.Content position="popper" sideOffset={6} className={cn("z-50 max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-[0_16px_40px_-16px_rgb(20_23_61/.4)] vks-panel", className)} {...p}>
+      <SE.Content position="popper" sideOffset={morph ? 0 : 6} className={cn("z-50 max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-[0_16px_40px_-16px_rgb(20_23_61/.4)]", morph ? "vks-morph data-[side=bottom]:-translate-y-[var(--radix-select-trigger-height)]" : "vks-panel", className)} {...p}>
         <SE.Viewport className="p-1">{children}</SE.Viewport>
       </SE.Content>
     </SE.Portal>

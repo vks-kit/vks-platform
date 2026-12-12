@@ -20,7 +20,7 @@ import { DataTable, revealDelay, type Column, type DataTableSwipe } from "@vks-k
 const cols: Column<Row>[] = [
   { key: "s", header: "ຈຸດ", cell: (r) => r.site, primary: true },
   { key: "st", header: "ສະຖານະ", cell: (r) => <Badge variant="success">{r.status}</Badge> },
-  { key: "k", header: "ເງິນ", cell: (r) => fmtKip(r.kip) },
+  { key: "k", header: "ເງິນ", cell: (r) => fmtKip(r.kip), align: "right" },
 ]
 <DataTable columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={open} />
 ```
@@ -64,7 +64,8 @@ When loading ends the rows fade in top to bottom, 40 ms apart, only the first 8 
 ### Empty
 
 ```tsx
-<DataTable rows={[]} emptyTitle="ຍັງບໍ່ມີຂໍ້ມູນ" … />
+<DataTable rows={[]} emptyTitle="ຍັງບໍ່ມີຍາມໃນກະນີ້" emptyHint="ເພີ່ມຄົນທຳອິດເພື່ອເລີ່ມ"
+  emptyAction={<Button onClick={add}><Plus />ເພີ່ມຍາມ</Button>} … />
 ```
 
 ### 0.9: stickyFirst (pinned columns)
@@ -104,6 +105,8 @@ const cols: Column<Emp>[] = [
 | skeletonRows | number | 4 | Skeleton rows while loading; match the page size. |
 | error / onRetry | string / () => void |  |  |
 | emptyTitle | string | "ຍັງບໍ່ມີຂໍ້ມູນ" |  |
+| emptyHint / emptyAction | ReactNode / ReactNode |  | 0.9.2: a muted line and the next step (e.g. <Button>+ ເພີ່ມຍາມ</Button>) so an empty table is never a dead end. |
+| align (column) | "left" \| "right" \| "center" |  | 0.9.2: "right" for numbers (money, counts, %): header and cells right-aligned with tabular figures. |
 | mode | "auto" \| "table" \| "cards" \| "rows" | "auto" | auto = table on desktop, cards on a phone when there are more than 4 columns. table / cards force one layout. |
 | sortValue (column) | (row: T) => string \| number \| Date |  | Give it to a column to make its header sortable. |
 | forceCards | boolean |  | Deprecated: use mode="cards". Still works. |
