@@ -1,6 +1,6 @@
 import * as React from "react"
 import { ArrowDown, ArrowUp, Check, Lock, Pencil, Plus, Trash2 } from "lucide-react"
-import { normalizeLao } from "@vks-kit/types"
+import { normalizeLao } from "@vks-kit/types/text"
 import { cn } from "../lib/cn"
 import { Switch } from "./form"
 

@@ -8,7 +8,7 @@ import {
   ArrowRight, Car, Check, ChevronLeft, ChevronRight, DoorOpen, Eye, FileText, House, IdCard, MapPin, Moon,
   Phone, RotateCcw, Shield, Siren, Sun, Trash2, TriangleAlert, Upload, Users, Fence,
 } from "lucide-react"
-import { normalizeLao } from "@vks-kit/types"
+import { normalizeLao } from "@vks-kit/types/text"
 import { cn } from "../lib/cn"
 import { LAO_MONTHS, LAO_WEEKDAYS, monthCells, parseISO, toISO, todayISO } from "../lib/date"
 import { addDays, daysBetween } from "../lib/date-range"

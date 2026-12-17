@@ -1,4 +1,4 @@
-import { cleanText } from "@vks-kit/types"
+import { cleanText } from "@vks-kit/types/text"
 import type { QueueItem } from "@vks-kit/core"
 
 /*

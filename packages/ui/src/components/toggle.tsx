@@ -3,6 +3,7 @@ import { Toggle as TG, ToggleGroup as TGG } from "radix-ui"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Plus } from "lucide-react"
 import { cn } from "../lib/cn"
+import { rafOnce } from "../lib/use-indicator"
 
 /**
  * Toggle = a button that stays pressed (Bold, "only mine", flashlight on).
@@ -98,9 +99,12 @@ function ToggleGroupBase({ className, variant = "default", size = "default", chi
   React.useLayoutEffect(() => {
     measure()
     const root = ref.current; if (!seg || !root) return
-    const mo = new MutationObserver(measure); mo.observe(root, { subtree: true, attributes: true, attributeFilter: ["data-state"] })
-    const ro = new ResizeObserver(measure); ro.observe(root)
-    return () => { mo.disconnect(); ro.disconnect() }
+    /* 0.9.3 perf: a switch re-measures in the next frame, not inside React's commit. Reading offsetLeft right after the
+       commit forced a full-page layout on top of the one the frame does anyway (~32 ms desktop, ~130 ms phone on a big page). */
+    const later = rafOnce(measure)
+    const mo = new MutationObserver(later.run); mo.observe(root, { subtree: true, attributes: true, attributeFilter: ["data-state"] })
+    const ro = new ResizeObserver(later.run); ro.observe(root)
+    return () => { mo.disconnect(); ro.disconnect(); later.cancel() }
   }, [measure, seg])
   return (
     <Ctx.Provider value={{ variant, size }}>

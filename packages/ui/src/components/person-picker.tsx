@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Check, ChevronRight, Search, X } from "lucide-react"
-import { normalizeLao } from "@vks-kit/types"
+import { normalizeLao } from "@vks-kit/types/text"
 import { cn } from "../lib/cn"
 import { Avatar, UserChip } from "./data-display"
 

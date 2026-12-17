@@ -1,7 +1,7 @@
 import * as React from "react"
 import { AlertTriangle, Check, CheckCircle2, Clock, CloudUpload, MapPin, Navigation, Nfc, QrCode, RefreshCw, ScanLine, Siren, Timer, X } from "lucide-react"
 import { fmtKip, haptics } from "@vks-kit/core"
-import { cleanText } from "@vks-kit/types"
+import { cleanText } from "@vks-kit/types/text"
 import { ShimmerText } from "./motion-kit"
 import { cn } from "../lib/cn"
 import { rejectReasonError, sinceLabel, syncState, type SyncInput } from "../lib/workflow"

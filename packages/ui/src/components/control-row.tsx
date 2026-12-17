@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Popover as PO } from "radix-ui"
 import { Check, ChevronDown, ChevronLeft, Search, SlidersHorizontal, X } from "lucide-react"
-import { normalizeLao } from "@vks-kit/types"
+import { normalizeLao } from "@vks-kit/types/text"
 import { cn } from "../lib/cn"
 import { useIsMobile } from "../lib/use-media"
 import { Sheet, SheetContent, SheetTitle, useInSheet } from "./overlay"

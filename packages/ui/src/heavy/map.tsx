@@ -5,6 +5,7 @@ import { ChevronUp, Crosshair, Minus, Plus, X } from "lucide-react"
 import { useIsMobile } from "../lib/use-media"
 import { cn } from "../lib/cn"
 import { PANEL_SHELL } from "../lib/panel"
+import { boundsKey, diffPins, fitAction, pinClass, pinHtml, pinLook, toneVar, type PinLook } from "./map-pins"
 
 export type Pin = {
   id: string; lat: number; lng: number; label?: string; tone?: "success" | "warning" | "danger" | "primary"
@@ -23,18 +24,23 @@ export type MapArea = { id: string; lat: number; lng: number; radius: number; la
 export type MapLine = { id: string; from: [number, number]; to: [number, number]; tone?: MapArea["tone"]; dashed?: boolean; /** raw colour (overrides tone) for data palettes */ color?: string }
 export type MapZone = { id: string; rings: [number, number][][]; label?: string; labelAt?: [number, number]; tone?: MapArea["tone"]; dashed?: boolean; dim?: boolean; /** raw colour (overrides tone) for data palettes */ color?: string }
 
-/* Leaflet divIcons are raw HTML, so pins read theme tokens through CSS vars (see .vks-pin in animations.css). */
-const toneVar = { success: "var(--success)", warning: "var(--warning)", danger: "var(--destructive)", primary: "var(--primary)" }
-const icon = (t: Pin["tone"] = "primary", on = false) => L.divIcon({
-  className: "vks-pin-wrap", iconSize: [30, 30], iconAnchor: [15, 15],
-  html: '<span class="vks-pin' + (t === "danger" ? " vks-pin-live" : "") + (on ? " vks-pin-on" : "") + '" style="--pin:' + toneVar[t] + '"><i></i></span>',
-})
+/* Leaflet divIcons are raw HTML, so pins read theme tokens through CSS vars (see .vks-pin in animations.css).
+   0.9.3: one shared divIcon per tone/on state (8 in all), and markers are kept by pin id (see map-pins.ts). */
+const ICONS = new Map<string, L.DivIcon>()
+const icon = (t: Pin["tone"] = "primary", on = false) => {
+  const k = t + (on ? "1" : "0"); let ic = ICONS.get(k)
+  if (!ic) ICONS.set(k, (ic = L.divIcon({ className: "vks-pin-wrap", iconSize: [30, 30], iconAnchor: [15, 15], html: pinHtml(t, on) })))
+  return ic
+}
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
-const pinKey = (ps: Pin[]) => ps.map((p) => p.id + ':' + p.tone + ':' + p.lat.toFixed(5) + ',' + p.lng.toFixed(5) + ':' + (p.label ?? '') + ':' + (p.sub ?? '')).join('|')
-/** Hover tip HTML: tone dot + title, optional sub line and meta. Styled by .vks-map-tip. */
-const tipHtml = (p: Pin) =>
-  '<span class="vks-map-tip-row"><b style="--pin:' + toneVar[p.tone ?? "primary"] + '"></b><span>' + esc(p.label ?? "") + "</span>" + (p.meta ? "<em>" + esc(p.meta) + "</em>" : "") + "</span>"
-  + (p.sub ? '<small>' + esc(p.sub) + "</small>" : "")
+/* 0.9.3 perf: while the map zooms or flies, Leaflet re-writes every marker's z-index on every frame (z = screen y), which
+   restyles all 250 pins per frame. Skip that write while zooming and restack once at zoomend; positions still move every frame. */
+const ZOOMING = new WeakSet<L.Map>()
+const markerProto = L.Marker.prototype as unknown as { _updateZIndex?: (this: L.Marker, offset: number) => void }
+const PinMarker: typeof L.Marker = typeof markerProto._updateZIndex === "function"
+  ? L.Marker.extend({ _updateZIndex(this: L.Marker & { _map?: L.Map }, offset: number) { if (this._map && ZOOMING.has(this._map)) return; markerProto._updateZIndex!.call(this, offset) } })
+  : L.Marker
+const tipOpts = (mode: PinLook["tipMode"]): L.TooltipOptions => ({ direction: "top", offset: [0, -14], permanent: mode === "always", className: "vks-map-tip" + (mode === "always" ? " vks-map-tip-fixed" : "") })
 
 const ctl = "flex size-11 items-center justify-center text-foreground transition-colors hover:bg-muted active:bg-muted focus-visible:bg-muted focus-visible:outline-none [&_svg]:size-[18px]"
 const toneText = { success: "text-success", warning: "text-warning", danger: "text-destructive", primary: "text-primary dark:text-gold" }
@@ -70,7 +76,8 @@ export function MapView({ pins, height = 320, onPin, center = [17.9757, 102.6331
   zones?: MapZone[]
   /** 0.9.3: curved arrows between points (drawn above zones, below pins). */
   lines?: MapLine[]
-  /** 0.9.3: change this value to make the map fly to fit the current pins again (e.g. a new day or filter). */
+  /** 0.9.3: change this value to make the map fly to fit the current pins again (e.g. a new day or filter). When set, it is the only
+      thing that moves the camera after the first fit: pins changing under the same key keep the view. Without it, the map flies when the pins' bounds change. */
   fitKey?: string
   /** 0.9.3: "osm" (default) or "clean" = Google road map (Lao labels) without shops/POIs, so zones and pins read clearly; falls back to OSM. */
   tiles?: "osm" | "clean"
@@ -86,6 +93,7 @@ export function MapView({ pins, height = 320, onPin, center = [17.9757, 102.6331
     f(); const ro = new ResizeObserver(f); ro.observe(s); return () => ro.disconnect()
   })
   const el = React.useRef<HTMLDivElement>(null), map = React.useRef<L.Map | null>(null), layer = React.useRef<L.LayerGroup | null>(null), areaLayer = React.useRef<L.LayerGroup | null>(null), lineLayer = React.useRef<L.LayerGroup | null>(null)
+  const marks = React.useRef(new Map<string, { mk: L.Marker; look: PinLook }>())
   const [sel, setSel] = React.useState<Pin | null>(null)
   const [focused, setFocused] = React.useState<string | null>(null)
   // keep the last card mounted while it plays its exit animation
@@ -118,23 +126,52 @@ export function MapView({ pins, height = 320, onPin, center = [17.9757, 102.6331
     lineLayer.current = L.layerGroup().addTo(map.current)
     layer.current = L.layerGroup().addTo(map.current)
     map.current.on("click", () => setSel(null))
+    const mz = map.current
+    mz.on("zoomstart", () => ZOOMING.add(mz)).on("zoomend", () => { ZOOMING.delete(mz); marks.current.forEach(({ mk }) => (mk as unknown as { _resetZIndex?: () => void })._resetZIndex?.()) })
     /* 0.9.3: a map mounted inside an opening dialog/sheet starts tiny; when its box settles, fix the size and refit once */
     let sized = false
     const ro = new ResizeObserver(() => { const mp = map.current, box = el.current; if (!mp || !box) return; mp.invalidateSize({ animate: false })
       if (!sized && box.clientWidth > 200 && box.clientHeight > 150) { sized = true; fitRef.current(false) } })
     ro.observe(el.current)
-    return () => { ro.disconnect(); map.current?.remove(); map.current = null }
+    return () => { ro.disconnect(); map.current?.remove(); map.current = null; marks.current.clear(); fitState.current = { fitted: false, fitKey: undefined, bounds: "" } }
   }, [])
+  /* 0.9.3 perf: markers live in a Map by pin id. Each update diffs what the pins should look like against what is on
+     the map and touches only the difference: a focus change re-styles the old and new pin (class swap in place, so the
+     "on" scale animates), a filter adds/removes only the pins that came or went, a re-tone patches those pins.
+     Click handlers read the latest pin/showCard/onPin through refs, so they are bound once per marker. */
+  const byId = React.useRef(new Map<string, Pin>()), onPinRef = React.useRef(onPin), showCardRef = React.useRef(showCard)
+  onPinRef.current = onPin; showCardRef.current = showCard
   React.useEffect(() => {
     const g = layer.current; if (!g || !map.current) return
-    g.clearLayers()
-    pins.forEach((p) => {
-      const mk = L.marker([p.lat, p.lng], { icon: icon(p.tone, sel?.id === p.id || focused === p.id), keyboard: true, title: p.label ?? "", zIndexOffset: focused === p.id ? 1000 : 0 }).addTo(g)
-      if (p.label && tips !== "none" && !(showCard && sel?.id === p.id))
-        mk.bindTooltip(tipHtml(p), { direction: "top", offset: [0, -14], permanent: tips === "always", className: "vks-map-tip" + (tips === "always" ? " vks-map-tip-fixed" : "") })
-      mk.on("click", (e) => { L.DomEvent.stopPropagation(e); if (showCard) setSel(p); onPin?.(p.id) })
-    })
-  }, [pinKey(pins), onPin, tips, showCard, sel, focused]) // eslint-disable-line react-hooks/exhaustive-deps
+    const ctx = { sel: sel?.id, focused, tips, showCard }, have = marks.current
+    const want = new Map<string, PinLook>(), ids = new Map<string, Pin>()
+    for (const p of pins) { want.set(p.id, pinLook(p, ctx)); ids.set(p.id, p) }
+    byId.current = ids
+    const prev = new Map<string, PinLook>(); have.forEach((v, id) => prev.set(id, v.look))
+    const d = diffPins(prev, want)
+    for (const id of d.remove) { const m = have.get(id)!; g.removeLayer(m.mk); have.delete(id) }
+    for (const pt of d.patch) {
+      const m = have.get(pt.id)!, b = want.get(pt.id)!, mk = m.mk
+      if (pt.pos) mk.setLatLng([b.lat, b.lng])
+      if (pt.z) mk.setZIndexOffset(b.z)
+      if (pt.tone || pt.on) {
+        const ic = icon(b.tone, b.on), el = mk.getElement(), span = el?.firstElementChild as HTMLElement | null | undefined
+        if (span) { mk.options.icon = ic; span.className = pinClass(b.tone, b.on); span.style.setProperty("--pin", toneVar[b.tone]) } else mk.setIcon(ic)
+      }
+      if (pt.title) { mk.options.title = b.title; mk.getElement()?.setAttribute("title", b.title) }
+      if (pt.tip === "unbind" || pt.tip === "rebind") mk.unbindTooltip()
+      if (pt.tip === "bind" || pt.tip === "rebind") mk.bindTooltip(b.tip!, tipOpts(b.tipMode))
+      if (pt.tip === "content") mk.setTooltipContent(b.tip!)
+      m.look = b
+    }
+    for (const id of d.add) {
+      const b = want.get(id)!
+      const mk = new PinMarker([b.lat, b.lng], { icon: icon(b.tone, b.on), keyboard: true, title: b.title, zIndexOffset: b.z })
+      if (b.tip !== null) mk.bindTooltip(b.tip, tipOpts(b.tipMode))
+      mk.on("click", (e) => { L.DomEvent.stopPropagation(e); const p = byId.current.get(id); if (!p) return; if (showCardRef.current) setSel(p); onPinRef.current?.(id) })
+      mk.addTo(g); have.set(id, { mk, look: b })
+    }
+  }, [pins, tips, showCard, sel?.id, focused])
   const drawLines = React.useCallback(() => {
     const g = lineLayer.current, mp = map.current; if (!g || !mp) return
     g.clearLayers()
@@ -183,20 +220,24 @@ export function MapView({ pins, height = 320, onPin, center = [17.9757, 102.6331
       }
     })
   }, [areas, zones, onArea])
-  const fk = React.useRef<string | undefined>(fitKey === undefined ? undefined : "\u0000")
-  React.useEffect(() => { if (fitKey === fk.current) return; fk.current = fitKey; const mp = map.current; if (!mp || !pins.length) return
-    mp.flyToBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng] as [number, number])).pad(0.08), { paddingTopLeft: [36 + (inset?.left ?? 0), 60 + (inset?.top ?? 0)], paddingBottomRight: [36 + (inset?.right ?? 0), 60 + (inset?.bottom ?? 0)], maxZoom: 16, duration: 0.8, easeLinearity: 0.2 }) }, [fitKey]) // eslint-disable-line react-hooks/exhaustive-deps
-  /* 0.9.3: the first fit is instant; later pin changes (filters) fly smoothly to the new bounds, and only when the
-     bounds really changed, so a data refresh never makes the map jump. */
-  const lastKey = React.useRef("")
+  /* 0.9.3: when the camera moves to fit the pins (rules in fitAction, map-pins.ts). With fitKey the map moves only on
+     the first pins and when fitKey changes, so a zone/mode/site pick that re-filters pins never drags the view.
+     Without fitKey (older callers) it flies when the pins' bounds change, and the first fit is instant. */
+  const fitState = React.useRef({ fitted: false, fitKey: undefined as string | undefined, bounds: "" })
   React.useEffect(() => {
-    const key = pins.length ? [Math.min(...pins.map((p) => p.lat)), Math.max(...pins.map((p) => p.lat)), Math.min(...pins.map((p) => p.lng)), Math.max(...pins.map((p) => p.lng))].map((v) => v.toFixed(4)).join() : "0"
-    if (key === lastKey.current) return
-    const first = !lastKey.current; lastKey.current = key
-    const m = map.current; if (!m) return
-    if (first || !pins.length) { fit(false); return }
-    m.flyToBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng] as [number, number])), { paddingTopLeft: [36 + (inset?.left ?? 0), 36 + (inset?.top ?? 0)], paddingBottomRight: [36 + (inset?.right ?? 0), 36 + (inset?.bottom ?? 0)], maxZoom: 16, duration: 0.7, easeLinearity: 0.2 })
-  }, [pins]) // eslint-disable-line react-hooks/exhaustive-deps
+    const mp = map.current; if (!mp) return
+    const st = fitState.current, bounds = boundsKey(pins)
+    const act = fitAction({ fitted: st.fitted, count: pins.length, fitKey, lastFitKey: st.fitKey, bounds, lastBounds: st.bounds })
+    const moved = bounds !== st.bounds
+    if (fitKey === undefined || pins.length) { st.fitted = true; st.fitKey = fitKey }
+    st.bounds = bounds
+    if (act === "instant") fit(false)
+    else if (act === "fly") {
+      // new pin set: tight fit (as before); same pins under a new key ("show all again"): a looser fit
+      const loose = !moved, b = L.latLngBounds(pins.map((p) => [p.lat, p.lng] as [number, number]))
+      mp.flyToBounds(loose ? b.pad(0.08) : b, { paddingTopLeft: [36 + (inset?.left ?? 0), (loose ? 60 : 36) + (inset?.top ?? 0)], paddingBottomRight: [36 + (inset?.right ?? 0), (loose ? 60 : 36) + (inset?.bottom ?? 0)], maxZoom: 16, duration: loose ? 0.8 : 0.7, easeLinearity: 0.2 })
+    }
+  }, [pins, fitKey]) // eslint-disable-line react-hooks/exhaustive-deps
   /* 0.9.3: focus = fly so the pin lands in the middle of the part of the map NOT covered by the inset panels */
   React.useEffect(() => {
     const mp = map.current, p = focus ? pins.find((x) => x.id === focus) : undefined
@@ -269,65 +310,4 @@ export function MapView({ pins, height = 320, onPin, center = [17.9757, 102.6331
   )
 }
 
-/**
- * 0.9.3: turn point groups into GTA-style territories. Each group's points become a smooth blob (soft union of
- * circles of radius ~radiusM); nearby points merge into one territory, far ones stay separate islands.
- * Returns rings ready for MapView zones and a label point inside the biggest part.
- */
-const ZCACHE = new Map<string, { id: string; rings: [number, number][][]; labelAt: [number, number] }>()
-export function buildZones(groups: { id: string; points: [number, number][] }[], opts: { radiusM?: number; cellM?: number } = {}): { id: string; rings: [number, number][][]; labelAt: [number, number] }[] {
-  /* 0.9.3: memoised per group (id + point set + options): tapping filters reuses shapes instead of recomputing the field */
-  const key = (g: { id: string; points: [number, number][] }) => g.id + "|" + (opts.radiusM ?? 650) + "|" + (opts.cellM ?? 90) + "|" + g.points.map((p) => p[0].toFixed(5) + "," + p[1].toFixed(5)).sort().join(";")
-  const miss = groups.filter((g) => g.points.length && !ZCACHE.has(key(g)))
-  if (miss.length) buildZonesRaw(miss, opts).forEach((z) => { const g = miss.find((x) => x.id === z.id)!; ZCACHE.set(key(g), z) })
-  if (ZCACHE.size > 400) ZCACHE.clear()
-  return groups.filter((g) => g.points.length).map((g) => ZCACHE.get(key(g))!).filter(Boolean)
-}
-function buildZonesRaw(groups: { id: string; points: [number, number][] }[], { radiusM = 650, cellM = 90 }: { radiusM?: number; cellM?: number } = {}): { id: string; rings: [number, number][][]; labelAt: [number, number] }[] {
-  const all = groups.flatMap((g) => g.points); if (!all.length) return []
-  const lat0 = all.reduce((s, p) => s + p[0], 0) / all.length, ky = 111320, kx = 111320 * Math.cos((lat0 * Math.PI) / 180)
-  const pad = radiusM * 2.2
-  const minLat = Math.min(...all.map((p) => p[0])) - pad / ky, maxLat = Math.max(...all.map((p) => p[0])) + pad / ky
-  const minLng = Math.min(...all.map((p) => p[1])) - pad / kx, maxLng = Math.max(...all.map((p) => p[1])) + pad / kx
-  const nx = Math.min(420, Math.ceil(((maxLng - minLng) * kx) / cellM) + 1), ny = Math.min(420, Math.ceil(((maxLat - minLat) * ky) / cellM) + 1)
-  const dx = (maxLng - minLng) / (nx - 1), dy = (maxLat - minLat) / (ny - 1)
-  const s2 = radiusM * radiusM
-  return groups.filter((g) => g.points.length).map((g) => {
-    // field: sum of gaussians; threshold 0.5 ~ a circle of radiusM around a lone point, and bridges between close points
-    const f = new Float32Array(nx * ny); let best = 0, bi = 0
-    const reach = Math.ceil((radiusM * 2.4) / cellM)
-    for (const [la, ln] of g.points) {
-      const cx = Math.round((ln - minLng) / dx), cy = Math.round((la - minLat) / dy)
-      for (let y = Math.max(0, cy - reach); y <= Math.min(ny - 1, cy + reach); y++)
-        for (let x = Math.max(0, cx - reach); x <= Math.min(nx - 1, cx + reach); x++) {
-          const ex = (minLng + x * dx - ln) * kx, ey = (minLat + y * dy - la) * ky
-          const i = y * nx + x; f[i] += Math.exp((-(ex * ex + ey * ey) / s2) * 0.6931)
-          if (f[i] > best) { best = f[i]; bi = i }
-        }
-    }
-    const T = 0.5, at = (x: number, y: number) => f[y * nx + x]
-    // marching squares with linear interpolation -> segments keyed by edge id, then chained into rings
-    const pt = (x: number, y: number): [number, number] => [minLat + y * dy, minLng + x * dx]
-    const edgeP = (e: string): [number, number] => {
-      const [k, xs, ys] = e.split(":"); const x = +xs, y = +ys
-      if (k === "h") { const a = at(x, y), b = at(x + 1, y); const t = (T - a) / (b - a); return pt(x + t, y) }
-      const a = at(x, y), b = at(x, y + 1); const t = (T - a) / (b - a); return pt(x, y + t)
-    }
-    const next = new Map<string, string>()
-    for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
-      const c = (at(x, y) > T ? 8 : 0) | (at(x + 1, y) > T ? 4 : 0) | (at(x + 1, y + 1) > T ? 2 : 0) | (at(x, y + 1) > T ? 1 : 0)
-      if (c === 0 || c === 15) continue
-      const B = "h:" + x + ":" + y, R = "v:" + (x + 1) + ":" + y, Tp = "h:" + x + ":" + (y + 1), Lf = "v:" + x + ":" + y
-      const segs: Record<number, [string, string][]> = { 1: [[Lf, Tp]], 2: [[Tp, R]], 3: [[Lf, R]], 4: [[R, B]], 5: [[Lf, B], [R, Tp]], 6: [[Tp, B]], 7: [[Lf, B]], 8: [[B, Lf]], 9: [[B, Tp]], 10: [[B, R], [Tp, Lf]], 11: [[B, R]], 12: [[R, Lf]], 13: [[R, Tp]], 14: [[Tp, Lf]] }
-      for (const [a, b] of segs[c]) next.set(a, b)
-    }
-    const rings: [number, number][][] = [], seen = new Set<string>()
-    for (const start of next.keys()) {
-      if (seen.has(start)) continue
-      const ring: [number, number][] = []; let e: string | undefined = start
-      while (e && !seen.has(e)) { seen.add(e); ring.push(edgeP(e)); e = next.get(e) }
-      if (ring.length > 4) rings.push(ring)
-    }
-    return { id: g.id, rings, labelAt: pt(bi % nx, Math.floor(bi / nx)) }
-  })
-}
+export { buildZones } from "./map-zones"

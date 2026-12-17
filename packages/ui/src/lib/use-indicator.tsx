@@ -1,6 +1,16 @@
 import * as React from "react"
 import { cn } from "./cn"
 
+/** 0.9.3: run fn once in the next animation frame, however many times run() is called before it (layout reads batch into
+    the frame's own layout instead of forcing one during a React commit). cancel() drops a pending run. */
+export function rafOnce(fn: () => void) {
+  let id = 0
+  return {
+    run: () => { if (!id) id = requestAnimationFrame(() => { id = 0; fn() }) },
+    cancel: () => { if (id) cancelAnimationFrame(id); id = 0 },
+  }
+}
+
 export type IndicatorBox = { x: number; y: number; w: number; h: number }
 
 /**
@@ -25,10 +35,12 @@ export function useIndicator<T extends HTMLElement>(selector: string, deps: Reac
   React.useLayoutEffect(() => {
     measure()
     const root = ref.current; if (!root) return
-    const mo = new MutationObserver(measure); mo.observe(root, { subtree: true, attributes: true, attributeFilter: ["data-state", "aria-current", "aria-selected"] })
-    const ro = new ResizeObserver(measure); ro.observe(root)
+    // 0.9.3 perf: later changes re-measure in the next frame (one layout), not inside React's commit (a forced extra layout)
+    const later = rafOnce(measure)
+    const mo = new MutationObserver(later.run); mo.observe(root, { subtree: true, attributes: true, attributeFilter: ["data-state", "aria-current", "aria-selected"] })
+    const ro = new ResizeObserver(later.run); ro.observe(root)
     const id = requestAnimationFrame(() => setAnim(true))
-    return () => { mo.disconnect(); ro.disconnect(); cancelAnimationFrame(id) }
+    return () => { mo.disconnect(); ro.disconnect(); later.cancel(); cancelAnimationFrame(id) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [measure, ...deps])
   return { ref, box, anim, measure }
