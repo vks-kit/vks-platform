@@ -145,6 +145,27 @@ describe("0.9 K4 render", () => {
   })
 })
 
+describe("0.9.3 ProfileTop photo controls", () => {
+  const photos = [{ src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=", caption: "ຊຸດ VKS" }, { caption: "ເສື້ອທຳມະດາ" }]
+  it("without onPhoto: empty slots are hidden and no controls show (0.9.2 behaviour)", () => {
+    const { queryByRole } = render(<TooltipProvider><ProfileTop name="ສົມພອນ" photos={photos} /></TooltipProvider>)
+    expect(queryByRole("radiogroup", { name: "ປະເພດຮູບ" })).toBeNull()
+    expect(queryByRole("button", { name: "ປ່ຽນຮູບ" })).toBeNull()
+    expect(queryByRole("button", { name: "ເພີ່ມຮູບ" })).toBeNull()
+  })
+  it("with onPhoto: camera = the slot shown, switch picks a slot, empty slot asks ໃສ່ຮູບ, ⊕ = first empty slot", () => {
+    const got: number[] = []; let managed = 0
+    const { getByRole, getByText } = render(<TooltipProvider><ProfileTop name="ສົມພອນ" photos={photos} onPhoto={(i) => got.push(i)} onPhotos={() => managed++} /></TooltipProvider>)
+    fireEvent.click(getByRole("button", { name: "ປ່ຽນຮູບ" })); expect(got).toEqual([0])
+    fireEvent.click(getByRole("button", { name: "ຈັດການຮູບ" })); expect(managed).toBe(1)
+    expect(getByText("1/2")).toBeTruthy()
+    fireEvent.click(getByRole("radio", { name: "ເສື້ອທຳມະດາ" }))
+    expect(getByRole("button", { name: "ໃສ່ຮູບເສື້ອທຳມະດາ" })).toBeTruthy()
+    fireEvent.click(getByRole("button", { name: "ໃສ່ຮູບເສື້ອທຳມະດາ" })); expect(got).toEqual([0, 1])
+    fireEvent.click(getByRole("button", { name: "ເພີ່ມຮູບ" })); expect(got).toEqual([0, 1, 1])
+  })
+})
+
 describe("@vks-kit/ui/hr stays a lazy entry", () => {
   const src = join(__dirname, "../src")
   const pkg = JSON.parse(readFileSync(join(__dirname, "../package.json"), "utf8"))

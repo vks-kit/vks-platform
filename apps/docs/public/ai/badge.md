@@ -12,7 +12,7 @@ import { Badge } from "@vks-kit/ui"
 
 ## When to use
 
-- **Badge**: Status pill: neutral / info / success / warning / danger / gold; dot adds a leading status dot, live makes it pulse. Use for a short read-only state next to text; for a selectable filter use Chip instead; for a count on an icon use a Badge inside the icon wrapper.
+- **Badge**: Status pill: neutral / info / success / warning / danger / gold; dot adds a leading status dot, live makes it pulse; 0.9.3 icon adds a per-status icon. Use for a short read-only state next to text; for a selectable filter use Chip instead; for a count on an icon use a Badge inside the icon wrapper.
 
 ## Example
 

@@ -98,7 +98,7 @@ function QuickChips({ items, value, onPick, isDisabled, label }: { items: QuickD
       {items.map((q) => {
         const why = ruleReason(isDisabled, q.date), on = q.date === value
         return <button key={q.label + q.date} type="button" aria-pressed={on} disabled={!!why} title={why ?? q.date} onClick={() => onPick(q.date)}
-          className={cn("vks-press h-11 shrink-0 rounded-full border px-3.5 text-sm font-semibold leading-normal transition-colors disabled:opacity-40 md:h-9",
+          className={cn("vks-press h-11 shrink-0 rounded-full border px-3.5 text-sm font-semibold leading-normal transition-colors disabled:opacity-40 md:pointer-fine:h-9",
             on ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card hover:bg-muted")}>{q.label}</button>
       })}
     </div>

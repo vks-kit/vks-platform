@@ -12,7 +12,7 @@ import { SearchBox } from "@vks-kit/ui"
 
 ## When to use
 
-- **SearchBox**: Use for a plain inline search field that filters a list on the page. For picking one value from a long list use Combobox instead; for an iOS search bar with Cancel use SearchBar instead; for app-wide jump-to use CommandPalette instead. 0.9.2: the × clears at once and the old words dissolve upward.
+- **SearchBox**: Use for a plain inline search field that filters a list on the page. For picking one value from a long list use Combobox instead; for an iOS search bar with Cancel use SearchBar instead; for app-wide jump-to use CommandPalette instead. 0.9.2: the × clears at once and the old words dissolve upward. 0.9.3: busy + busyLabel while a server search runs.
 
 ## Example
 

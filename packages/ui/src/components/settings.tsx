@@ -1,13 +1,13 @@
 import * as React from "react"
-import { Bell, Clock, Database, Download, Globe, History, Info, Lock, LogOut, Monitor, Moon, Pencil, Plug, Plus, RefreshCw, Search, Settings, Shield, SlidersHorizontal, Smartphone, Sun, TriangleAlert, Upload, User, Users } from "lucide-react"
+import { Bell, Clock, Database, Download, Globe, History, Info, LayoutGrid, Lock, LogOut, Monitor, Moon, Pencil, Plug, Plus, RefreshCw, Search, Settings, Shield, SlidersHorizontal, Smartphone, Sun, TriangleAlert, Upload, User, Users } from "lucide-react"
 import { haptics } from "@vks-kit/core"
 import { cn } from "../lib/cn"
 import { useTheme } from "../lib/theme"
 import { useIsMobile } from "../lib/use-media"
 import { normTime } from "../lib/field-format"
 import {
-  type SettingsConfig, type SettingsValues, type SettingValue, type SettingRowDef, type SettingTone, type SettingsPageId, type SettingsAuditEntry, type SettingChange, type SettingsEditSection,
-  settingEditSection, settingViewText, SETTINGS_EDIT_SECTIONS, SETTINGS_OPTIONS,
+  type SettingsConfig, type SettingsValues, type SettingValue, type SettingRowDef, type SettingTone, type SettingsPageId, type SettingsAuditEntry, type SettingChange, type SettingsEditSection, type SettingsSystem,
+  openableSystems, settingShown, systemAccessText, SETTINGS_SYSTEM_LA, settingEditSection, settingViewText, SETTINGS_EDIT_SECTIONS, SETTINGS_OPTIONS,
   settingsDefaults, settingsDiff, dirtyByPage, settingsErrors, settingsLabels, splitTimeRange, rangeLengthLabel, settingText, settingPage,
   CORE_SETTINGS_PAGES, SETTINGS_CHANNELS, SETTINGS_EVENTS, SETTINGS_PERMISSIONS, SETTINGS_ROLES, SETTINGS_PAGE_LABELS,
 } from "../lib/settings"
@@ -23,6 +23,7 @@ import { CommandPalette, useCommandK, type Command } from "./desktop-kit"
 import { Avatar, Progress } from "./data-display"
 import { Kbd } from "./extras"
 import { toast } from "./toaster"
+import { ConfirmDialog } from "./alerts"
 
 /* ------------------------------------------------------------------ tones + page meta */
 const TONE: Record<SettingTone, string> = {
@@ -52,13 +53,13 @@ const tile = (tone: SettingTone, size = "size-7") => cn("flex shrink-0 items-cen
 const rowDomId = (key: string) => "set-" + key.replace(/[^\w-]/g, "-")
 
 /* ------------------------------------------------------------------ building blocks */
-/** Use for one titled card of rows on a settings page (icon tile, header, one muted sub line, one action on the right); for a plain panel use Card instead. */
+/** Use for one titled card of rows on a settings page (icon tile, header, one muted sub line, one action on the right); for a plain panel use Card instead. 0.9.3: rows split by faint inset lines. */
 export function SettingsSection({ icon, tone = "primary", header, sub, action, children, className, id }: {
   icon?: React.ReactNode; tone?: SettingTone; header: React.ReactNode; sub?: React.ReactNode; action?: React.ReactNode; children?: React.ReactNode; className?: string; id?: string
 }) {
   return (
     <section id={id} className={cn("overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_rgb(20_23_61/.05)]", className)}>
-      <header className="flex items-center gap-3 border-b px-4 py-3 sm:px-5">
+      <header className="flex items-center gap-3 border-b border-foreground/[.07] px-4 py-3 sm:px-5">
         {icon && <span className={tile(tone, "size-8")} aria-hidden>{icon}</span>}
         <div className="min-w-0 flex-1">
           <h3 className="text-[15px] font-bold leading-normal">{header}</h3>
@@ -66,7 +67,8 @@ export function SettingsSection({ icon, tone = "primary", header, sub, action, c
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </header>
-      <div className="divide-y">{children}</div>
+      {/* 0.9.3: rows split by one faint line inset to the text, not a full-strength rule across the card */}
+      <div className="vks-soft-rows">{children}</div>
     </section>
   )
 }
@@ -259,6 +261,8 @@ function Matrix({ cols, rows, mask, onFlip, dirty }: { cols: readonly string[]; 
  * integrations, audit, data, danger) plus one app page built only from the 9 standard row types; save() receives only the diff.
  * Profile and General show values first (Edit -> Save / Cancel per section); preferences save on their own with Undo (saveMode "bar" brings back the save bar).
  * Desktop: left nav + Ctrl K search. Phone: grouped list that opens each page full screen.
+ * This is also the page the signed-in person opens (AppShell profile button, phone tab ຂ້ອຍ): pass me, systems and onSignOut, never build a
+ * separate "my profile" page. For somebody else's record use ProfileView or the HR parts.
  * For a single small form use FormDialogContent instead.
  */
 export function SettingsPage({ config, showKinds = false, commandK = true, className }: {
@@ -393,17 +397,36 @@ export function SettingsPage({ config, showKinds = false, commandK = true, class
     <SettingsEditBar onCancel={() => cancelSection(id)} onSave={() => saveSection(id)} saving={secSaving === id} disabled={secErr(id) > 0} note={secErr(id) ? "ແກ້ " + secErr(id) + " ຈຸດທີ່ຜິດກ່ອນບັນທຶກ" : undefined} />
   )
 
+  /* ລະບົບ VKS: the systems this person may open, then sign-out. Desktop = the end of ໂປຣໄຟລ໌, phone = the end of the settings list. */
+  const systems = openableSystems(config.systems), account = systems.length > 0 || !!config.onSignOut
+  const [asking, setAsking] = React.useState(false), [leaving, setLeaving] = React.useState(false)
+  const openSystem = (s: SettingsSystem) => { if (s.onOpen) s.onOpen(); else if (s.url) window.location.assign(s.url) }
+  const signOut = async () => {
+    setLeaving(true)
+    try { await config.onSignOut?.(); setAsking(false) }
+    catch (e) { toast.error("ອອກຈາກລະບົບບໍ່ສຳເລັດ", { description: e instanceof Error ? e.message : undefined }) }
+    finally { setLeaving(false) }
+  }
+  const toAccount = () => {
+    if (mobile) setSheetOpen(false); else setPage("profile")
+    window.setTimeout(() => document.getElementById(rowDomId("systems"))?.scrollIntoView({ block: "center", behavior: "smooth" }), mobile ? 350 : 60)
+  }
+  const accountDialog = config.onSignOut && <ConfirmDialog open={asking} onOpenChange={(o) => { if (!leaving) setAsking(o) }} title={SETTINGS_SYSTEM_LA.signOut + "?"} description={SETTINGS_SYSTEM_LA.signOutSub}
+    confirmLabel={SETTINGS_SYSTEM_LA.signOut} tone="danger" busy={leaving} onConfirm={signOut} />
+
   const goTo = (key: string) => {
     const p = settingPage(key) as SettingsPageId
     setPage(p); if (mobile) setSheetOpen(true)
     window.setTimeout(() => { document.getElementById(rowDomId(key))?.scrollIntoView({ block: "center", behavior: "smooth" }); setFlashKey(key); window.setTimeout(() => setFlashKey(null), 1400) }, mobile ? 350 : 60)
   }
-  const commands: Command[] = React.useMemo(() => Object.entries(labels)
-    .filter(([k]) => pages.some((g) => g.pages.includes(settingPage(k) as SettingsPageId)))
-    .map(([k, label]) => ({ id: k, label, group: pageLabel(settingPage(k) as SettingsPageId), onRun: () => goTo(k) })), [labels, pages]) // eslint-disable-line react-hooks/exhaustive-deps
+  const commands: Command[] = React.useMemo(() => [...Object.entries(labels)
+    .filter(([k]) => settingShown(config, k) && pages.some((g) => g.pages.includes(settingPage(k) as SettingsPageId)))
+    .map(([k, label]) => ({ id: k, label, group: pageLabel(settingPage(k) as SettingsPageId), onRun: () => goTo(k) })),
+    ...systems.map((s) => ({ id: "system." + s.id, label: s.name, group: SETTINGS_SYSTEM_LA.section, onRun: toAccount })),
+    ...(config.onSignOut ? [{ id: "system.signout", label: SETTINGS_SYSTEM_LA.signOut, group: SETTINGS_SYSTEM_LA.section, onRun: toAccount }] : [])], [labels, pages, config, mobile]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /** One standard row bound to key. */
-  const R = (key: string, control: React.ReactNode, o: { help?: React.ReactNode; wide?: boolean; kind?: string; label?: React.ReactNode; showError?: boolean } = {}) => (
+  const R = (key: string, control: React.ReactNode, o: { help?: React.ReactNode; wide?: boolean; kind?: string; label?: React.ReactNode; showError?: boolean } = {}) => settingShown(config, key) && (
     <SettingsRow key={key} id={rowDomId(key)} label={o.label ?? labels[key] ?? key} help={o.help} wide={o.wide} kind={showKinds ? o.kind : undefined}
       dirty={dirtyKeys.has(key)} error={o.showError || dirtyKeys.has(key) || key.startsWith("app.") ? errors[key] : undefined} flash={flashKey === key}>{control}</SettingsRow>
   )
@@ -415,7 +438,14 @@ export function SettingsPage({ config, showKinds = false, commandK = true, class
 
   const pane = (p: SettingsPageId): React.ReactNode => {
     switch (p) {
-      case "profile": return (
+      case "profile": return config.me ? <>
+        <SettingsSection icon={<User />} tone="primary" header="ຂໍ້ມູນສ່ວນຕົວ" sub={<span className="inline-flex items-center gap-1"><Lock className="size-3.5 shrink-0" aria-hidden />ມາຈາກ {config.me.source ?? "VKS HR"} · ແກ້ຢູ່ນີ້ບໍ່ໄດ້</span>}>
+          <SettingsRow id={rowDomId("profile.name")} flash={flashKey === "profile.name"} label={<span className="flex items-center gap-3"><Avatar name={config.me.name} src={config.me.src} size={48} />ຊື່ ແລະ ນາມສະກຸນ</span>}><SettingsValue>{config.me.name}</SettingsValue></SettingsRow>
+          {config.me.code && <SettingsRow id={rowDomId("profile.code")} flash={flashKey === "profile.code"} label="ລະຫັດພະນັກງານ"><SettingsValue mono>{config.me.code}</SettingsValue></SettingsRow>}
+          {config.me.position && <SettingsRow label="ພະແນກ · ຕຳແໜ່ງ"><SettingsValue>{config.me.position}</SettingsValue></SettingsRow>}
+          {config.me.rows?.map((r) => <SettingsRow key={r.label} label={r.label}><SettingsValue>{r.value}</SettingsValue></SettingsRow>)}
+        </SettingsSection>
+      </> : (
         <SettingsSection icon={<User />} tone="primary" header="ຂໍ້ມູນສ່ວນຕົວ" action={editAction("profile.info")}>
           {R("profile.photo", <div className="flex items-center gap-2"><Button variant="outline" size="sm" onClick={() => act("profile.photo")}>ປ່ຽນຮູບ</Button><Button variant="ghost" size="sm" onClick={() => act("profile.photoRemove")}>ລຶບ</Button></div>,
             { label: <span className="flex items-center gap-3"><Avatar name={str("profile.name") || "?"} size={48} />{labels["profile.photo"]}</span> })}
@@ -466,11 +496,11 @@ export function SettingsPage({ config, showKinds = false, commandK = true, class
           {R("display.fontSize", <Seg label={labels["display.fontSize"]} width={300} value={str("display.fontSize")} onChange={set("display.fontSize")} options={[{ value: "sm", label: "ນ້ອຍ" }, { value: "md", label: "ປົກກະຕິ" }, { value: "lg", label: "ໃຫຍ່" }]} />)}
           {R("display.density", <Seg label={labels["display.density"]} width={240} value={str("display.density")} onChange={set("display.density")} options={[{ value: "comfortable", label: "ສະບາຍ" }, { value: "compact", label: "ກະທັດຮັດ" }]} />)}
         </SettingsSection>
-        <SettingsSection icon={<Globe />} tone="primary" header="ພາສາ ແລະ ຮູບແບບ">
+        {["display.lang", "display.dateFormat", "display.numberFormat"].some((k) => settingShown(config, k)) && <SettingsSection icon={<Globe />} tone="primary" header="ພາສາ ແລະ ຮູບແບບ">
           {R("display.lang", <Seg label={labels["display.lang"]} width={220} value={str("display.lang")} onChange={set("display.lang")} options={[{ value: "lo", label: "ລາວ" }, { value: "en", label: "English" }]} />)}
           {R("display.dateFormat", <Pick label={labels["display.dateFormat"]} value={str("display.dateFormat")} onChange={set("display.dateFormat")} className="font-mono" options={["DD/MM/YYYY", "YYYY-MM-DD", "DD-MM-YYYY"].map((x) => ({ value: x, label: x }))} />)}
           {R("display.numberFormat", <Pick label={labels["display.numberFormat"]} value={str("display.numberFormat")} onChange={set("display.numberFormat")} className="font-mono" options={["1,250,000", "1.250.000", "1 250 000"].map((x) => ({ value: x, label: x }))} />)}
-        </SettingsSection>
+        </SettingsSection>}
       </>
       case "general": return <>
         <SettingsSection icon={<Settings />} tone="bar" header="ອົງກອນ" action={editAction("general.org")}>
@@ -590,10 +620,12 @@ export function SettingsPage({ config, showKinds = false, commandK = true, class
     }
   }
 
+  /* the page line must not name rows the app hides */
+  const headLine = (p: SettingsPageId) => (p === "display" && !["display.lang", "display.fontSize"].every((k) => settingShown(config, k)) ? "ໃຊ້ກັບເຄື່ອງນີ້." : PAGE_META[p].head)
   const head = (p: SettingsPageId) => (
     <div className="mb-1">
       <h2 className="text-xl font-bold leading-normal">{pageLabel(p)}</h2>
-      <p className="text-sm leading-normal text-muted-foreground">{PAGE_META[p].head}</p>
+      <p className="text-sm leading-normal text-muted-foreground">{headLine(p)}</p>
     </div>
   )
   /* Auto mode saves on its own, so the bar only exists in saveMode "bar" (and never counts view-first sections, they have their own Save). */
@@ -605,21 +637,27 @@ export function SettingsPage({ config, showKinds = false, commandK = true, class
 
   if (mobile) return (
     <div ref={box} className={cn("space-y-5", className)}>
+      {config.me && pages.some((g) => g.pages.includes("profile")) && <button type="button" onClick={() => { setPage("profile"); setSheetOpen(true) }} className="vks-press flex w-full items-center gap-3 rounded-2xl border bg-card p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Avatar name={config.me.name} src={config.me.src} size={44} /><span className="min-w-0 flex-1 leading-normal"><b className="block truncate">{config.me.name}</b><span className="block truncate text-[13px] text-muted-foreground">{[config.me.code, config.me.position].filter(Boolean).join(" · ")}</span></span></button>}
       <button type="button" onClick={() => setCmdOpen(true)} className="flex h-11 w-full items-center gap-2 rounded-xl bg-muted px-3 text-base text-muted-foreground"><Search className="size-4" />ຄົ້ນຫາການຕັ້ງຄ່າ</button>
       {pages.map((g) => (
         <ListGroup key={g.label} header={g.label}>
           {g.pages.map((p) => <ListRow key={p} icon={PAGE_META[p].icon} iconClass={TONE[PAGE_META[p].tone]} label={pageLabel(p)} destructive={p === "danger"} detail={tag(p)} onPress={() => { setPage(p); setSheetOpen(true) }} />)}
         </ListGroup>
       ))}
+      {account && <div id={rowDomId("systems")}><ListGroup header={SETTINGS_SYSTEM_LA.section}>
+        {systems.map((s) => <ListRow key={s.id} icon={<LayoutGrid />} iconClass={TONE.bar} label={s.name} sub={systemAccessText(s.access)} onPress={() => openSystem(s)} />)}
+        {config.onSignOut && <ListRow icon={<LogOut />} iconClass="bg-destructive text-destructive-foreground" label={SETTINGS_SYSTEM_LA.signOut} sub={SETTINGS_SYSTEM_LA.signOutSub} destructive onPress={() => setAsking(true)} />}
+      </ListGroup></div>}
       {!sheetOpen && saveBar}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent side="fullscreen">
           <SheetTitle className="sr-only">{pageLabel(page)}</SheetTitle>
-          <SheetDescription className="sr-only">{PAGE_META[page].head}</SheetDescription>
+          <SheetDescription className="sr-only">{headLine(page)}</SheetDescription>
           <div className="h-full space-y-4 overflow-y-auto px-4 pb-6 pt-14">{head(page)}{pane(page)}{saveBar}</div>
         </SheetContent>
       </Sheet>
-      {palette}
+      {accountDialog}{palette}
     </div>
   )
 
@@ -653,9 +691,15 @@ export function SettingsPage({ config, showKinds = false, commandK = true, class
           <div className="flex items-start gap-3 rounded-xl border-l-4 border-primary bg-accent p-3 text-sm leading-normal"><Info className="mt-0.5 size-4 shrink-0 text-primary" />ແມ່ແບບ — ຕົວຢ່າງຂອງທຸກແບບແຖວ. ແຕ່ລະແອັບໃຊ້ສະເພາະແຖວທີ່ຕ້ອງການ.</div>
         )}
         {pane(page)}
+        {account && page === (pages.some((g) => g.pages.includes("profile")) ? "profile" : pages[0]?.pages[0]) && (
+          <SettingsSection id={rowDomId("systems")} icon={<LayoutGrid />} tone="bar" header={SETTINGS_SYSTEM_LA.section}>
+            {systems.map((s) => <SettingsRow key={s.id} label={s.name} help={systemAccessText(s.access)}><Button variant="outline" aria-label={SETTINGS_SYSTEM_LA.open + " " + s.name} onClick={() => openSystem(s)}>{SETTINGS_SYSTEM_LA.open}</Button></SettingsRow>)}
+            {config.onSignOut && <SettingsRow label={SETTINGS_SYSTEM_LA.signOut} help={SETTINGS_SYSTEM_LA.signOutSub}><Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setAsking(true)}><LogOut />{SETTINGS_SYSTEM_LA.signOut}</Button></SettingsRow>}
+          </SettingsSection>
+        )}
         {saveBar}
       </div>
-      {palette}
+      {accountDialog}{palette}
     </div>
   )
 }

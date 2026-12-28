@@ -41,6 +41,8 @@ export function scan(dir, { allow = [] } = {}) {
 /**
  * 0.9.2: advice that does not fail the build: [{ rule, where, text, fix }].
  * confirm-label = a ConfirmDialog without confirmLabel shows the vague default "ຢືນຢັນ"; the button should say what it does.
+ * 0.9.3: input-label = an <Input>/<input> with a placeholder but no label (the placeholder vanishes as you type);
+ * spacing-scale = an arbitrary px gap/padding/margin (p-[13px]) instead of the 4 px scale.
  */
 export function advise(dir, { allow = [] } = {}) {
   const out = []
@@ -54,6 +56,31 @@ export function advise(dir, { allow = [] } = {}) {
       const line = src.slice(0, m.index).split(/\r?\n/).length
       out.push({ rule: "confirm-label", where: `${where}:${line}`, text: "<ConfirmDialog …> without confirmLabel", fix: 'Name the action: confirmLabel="ເອົາອອກຈາກກະ" (not the default "ຢືນຢັນ")' })
     }
+    for (const m of src.matchAll(/<(Input|input)\b(?:[^<>]|=>|\{[^{}]*\})*?\/?>/g)) {
+      const tag = m[0]
+      if (!/\bplaceholder\s*=/.test(tag) || /\baria-label(ledby)?\s*=|\btype\s*=\s*["'](hidden|checkbox|radio|submit|button)["']|\{\.\.\./.test(tag)) continue
+      const before = src.slice(Math.max(0, m.index - 400), m.index)
+      const open = Math.max(before.lastIndexOf("<Field"), before.lastIndexOf("<label"), before.lastIndexOf("<Label"))
+      const closed = Math.max(before.lastIndexOf("</Field>"), before.lastIndexOf("</label>"), before.lastIndexOf("</Label>"))
+      if (open > closed) continue
+      if (/\bid\s*=/.test(tag) && /htmlFor\s*=/.test(src)) continue
+      const line = src.slice(0, m.index).split(/\r?\n/).length
+      out.push({ rule: "input-label", where: `${where}:${line}`, text: `<${m[1]} placeholder=…> without a label`, fix: 'Wrap it in <Field label="…"> or add aria-label="…": the placeholder disappears once the guard types' })
+    }
+    src.split(/\r?\n/).forEach((l, i) => {
+      for (const m of l.matchAll(/(?<![\w-])((?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-)\[(\d+(?:\.\d+)?)px\]/g)) {
+        const px = Number(m[2])
+        if (px <= 2) continue // hairlines (ring insets) are fine
+        out.push({ rule: "spacing-scale", where: `${where}:${i + 1}`, text: m[0], fix: `Use the 4 px scale: ${nearestSpacing(m[1].slice(0, -1), px)}` })
+      }
+    })
   }
   return out
+}
+
+/** The Tailwind spacing class closest to an arbitrary px value: ("p", 13) → "p-3". */
+export function nearestSpacing(prefix, px) {
+  const steps = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 72, 80, 96]
+  const want = px / 4
+  return prefix + "-" + steps.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a))
 }

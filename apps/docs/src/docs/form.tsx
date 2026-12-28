@@ -90,6 +90,14 @@ function GroupedSelectDemo() {
     <div role="group" aria-label="8 ຊົ່ວໂມງ"><SelectHeader>8 ຊົ່ວໂມງ · 3</SelectHeader><SelectItem value="c">06:00–14:00</SelectItem><SelectItem value="d">14:00–22:00</SelectItem><SelectItem value="e">22:00–06:00</SelectItem></div>
   </SelectContent></Select></div>
 }
+/** What the profile button opens in every app: who I am (read only), alerts, display, then the systems this person may open. */
+const profileSettingsDemo = defineSettings({
+  core: ["profile", "notifications", "display"],
+  hide: ["display.density", "display.lang", "display.dateFormat", "display.numberFormat"],
+  me: { name: "ສົມຊາຍ ວົງສະຫວັນ", code: "VKS00000", position: "ຄອນໂທ · ຫົວໜ້າ" },
+  systems: [{ id: "ro", name: "Guard Roster", access: "view", onOpen: () => toast("ເປີດ Guard Roster") }],
+  onSignOut: () => { toast.success("ອອກຈາກລະບົບແລ້ວ") },
+})
 const settingsDemo = defineSettings({
   appLabel: "ການຕັ້ງຄ່າຂອງແອັບ",
   events: [{ id: "late", label: "ມາວຽກຊ້າ", default: "1100" }],
@@ -255,6 +263,10 @@ workDaysText("1010100") // "ຈ ພ ສ"`,
 <SettingsPage config={settings} />`,
     props: [
       { name: "config.core", type: "CoreSettingsPage[]", def: "all 10", desc: "Which shared pages to show. Order inside the nav groups is fixed." },
+      { name: "config.me", type: "{ name, code?, position?, src?, rows?, source? }", desc: "The signed-in person. ໂປຣໄຟລ໌ becomes read-only lines from VKS HR, and the person sits on top of the phone list." },
+      { name: "config.systems", type: '{ id, name, access?: "view" | "use" | "admin", url? | onOpen? }[]', desc: "Section ລະບົບ VKS: ONLY the systems this person may open. No access = leave it out, it is not shown. The one place that links to other systems." },
+      { name: "config.onSignOut", type: "() => void | Promise", desc: "Adds ອອກຈາກລະບົບ under the systems; the page always asks first." },
+      { name: "config.hide", type: "string[]", desc: 'Row keys the app does not support, e.g. ["display.lang", "display.density"].' },
       { name: "config.app", type: "{ header, sub?, icon?, tone?, rows }[]", desc: "Row types: text, number, switch, select, segmented, time-range, days, checkbox-list, action. Keys are stored as app.<key>." },
       { name: "config.events / permissions", type: "{ id, label, default? }[]", desc: "Rows appended to the notification and role matrices (4-char masks)." },
       { name: "config.load / save", type: "() => values / (diff) => void", desc: "save receives only changed keys; throw to keep the page dirty (auto-save puts the old value back and shows an error)." },
@@ -265,6 +277,16 @@ workDaysText("1010100") // "ຈ ພ ສ"`,
       { name: "showKinds", type: "boolean", def: "false", desc: "Template view: row-type tags, the 'slot' badge and the add-group placeholder." },
     ],
     examples: [
+      { id: "settings-profile", title: "The profile button opens this page", note: "Owner rule: no separate profile page. AppShell profile → SettingsPage. Who I am is read only from VKS HR; other systems show only when the person may open them; sign-out asks first.", demo: () => <div className="w-full"><SettingsPage config={profileSettingsDemo} commandK={false} /></div>, code: `const settings = useMemo(() => defineSettings({
+  core: ["profile", "notifications", "display"],
+  me: { name: me.full_name, code: me.code, position: me.position },
+  systems: allowed.map((a) => ({ id: a.code, name: a.name, access: a.level, url: a.url })),  // from the server: only what this person may open
+  onSignOut: () => api.logout(),
+}), [me, allowed])
+
+<AppShell items={nav} active={page} onNavigate={go} profile={{ id: "me", name: me.full_name, sub: me.code }}>
+  {page === "me" ? <SettingsPage config={settings} /> : …}
+</AppShell>` },
       { id: "settings-view-first", title: "View first, edit on press", note: "Details show as text until ແກ້ໄຂ; only that section opens. Never show a disabled input for something people cannot change — show the text with a lock line instead.", demo: () => <ViewFirstDemo />, code: `<SettingsSection header="ຂໍ້ມູນສ່ວນຕົວ" action={!editing && <Button variant="outline" size="sm" onClick={() => setEditing(true)}><Pencil />ແກ້ໄຂ</Button>}>
   <SettingsRow label="ຊື່">{editing ? <TextInput value={name} onChange={setName} /> : <SettingsValue>{name}</SettingsValue>}</SettingsRow>
   <SettingsRow label="ລະຫັດພະນັກງານ" help={<><Lock /> ປ່ຽນໄດ້ໂດຍ HR ເທົ່ານັ້ນ</>}><SettingsValue mono>VKS-0142</SettingsValue></SettingsRow>

@@ -192,6 +192,11 @@
   button, a, [role=button], summary, label { touch-action: manipulation; }
   body { overscroll-behavior-y: none; }
   input, textarea, select { font-size: max(16px, 1em); } /* iOS zooms the page on focus below 16px */
+  /* 0.9.3: a jump to #section never lands under a sticky header; apps with a taller header set --vks-anchor-offset */
+  [id] { scroll-margin-top: var(--vks-anchor-offset, 5rem); }
+  /* 0.9.3: no lonely last word: headings balance their lines, paragraphs avoid a one-word last line */
+  h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
+  p, li, dd, figcaption, blockquote { text-wrap: pretty; }
   img, video, canvas, svg { max-width: 100%; }
   body {
     @apply bg-background text-foreground font-sans antialiased;

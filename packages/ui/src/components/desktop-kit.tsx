@@ -8,6 +8,7 @@ import { useIsMobile } from "../lib/use-media"
 import { useSheetMode, SHEET_CLS, SheetScrim, SheetGrabber, SheetCancel } from "../lib/sheet-mode"
 import { FileItem } from "./file-icon"
 import { Empty } from "./feedback"
+import { FitText } from "./data-display"
 
 const panel = "vks-panel vks-glass z-50 overflow-hidden rounded-[0.9rem] p-1 shadow-[0_24px_60px_-20px_rgb(20_23_61/.5)]"
 const itemCls = "flex min-h-10 cursor-pointer select-none items-center gap-3 rounded-[0.6rem] px-3 text-[14px] leading-normal outline-none transition-colors data-[highlighted]:bg-foreground/10 data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&_svg]:size-[17px] [&_svg]:shrink-0"
@@ -299,7 +300,7 @@ export function StatCard({ label, value, delta, goodWhen = "up", icon, tone = "p
       {icon && <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl [&_svg]:size-5", statTone[tone])}>{icon}</span>}
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13px] font-medium leading-normal text-muted-foreground">{label}</p>
-        <div className="text-2xl font-bold leading-tight tracking-tight tabular-nums">{value}</div>
+        <div className="text-2xl font-bold leading-tight tracking-tight tabular-nums"><FitText>{value}</FitText></div>
         {hint && <p className="truncate text-xs leading-normal text-muted-foreground">{hint}</p>}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1.5">
@@ -314,7 +315,7 @@ export function StatCard({ label, value, delta, goodWhen = "up", icon, tone = "p
         <p className="text-[13px] font-medium leading-normal text-muted-foreground">{label}</p>
         {icon && <span className={cn("grid size-9 place-items-center rounded-xl [&_svg]:size-[18px]", statTone[tone])}>{icon}</span>}
       </div>
-      <div className="mt-1 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums">{value}</div>
+      <div className="mt-1 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums"><FitText>{value}</FitText></div>
       <div className="mt-1 flex items-center gap-2 text-xs leading-normal">
         {chip}
         {hint && <span className="text-muted-foreground">{hint}</span>}

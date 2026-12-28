@@ -35,7 +35,27 @@ export type SettingsMember = { id: string; name: string; dept?: string; role: st
 export type SettingsDevice = { id: string; name: string; where?: string; lastSeen?: string; current?: boolean; kind?: "desktop" | "phone" }
 export type SettingsIntegration = { id: string; name: string; detail?: string; status: "connected" | "expired" | "off"; actionLabel?: string }
 
+/** The signed-in person, as VKS HR knows them. Read only in every app: nobody edits HR data here. */
+export type SettingsMe = {
+  name: string; code?: string; position?: string; src?: string
+  /** More lines from HR, e.g. { label: "ເບີໂທ", value: "020…" }. */
+  rows?: { label: string; value?: string }[]
+  /** Where the data comes from. Default "VKS HR". */
+  source?: string
+}
+/** Another VKS system. List ONLY what this person may open (the server decides): what is not in the list is not shown at all. */
+export type SettingsSystem = { id: string; name: string; access?: SettingsAccess; url?: string; onOpen?: () => void }
+export type SettingsAccess = "view" | "use" | "admin"
+
 export type SettingsConfig = {
+  /** 0.9.3: the signed-in person. Turns ໂປຣໄຟລ໌ into read-only lines from VKS HR and puts the person on top of the phone list. Use it in every app that signs in with VKS. */
+  me?: SettingsMe
+  /** 0.9.3: section "ລະບົບ VKS": the other systems this person may open. This is the ONLY place an app links to another system; never a button on a work page. */
+  systems?: SettingsSystem[]
+  /** 0.9.3: adds ອອກຈາກລະບົບ under the systems. The page asks first; this runs after the yes. */
+  onSignOut?: () => void | Promise<void>
+  /** 0.9.3: row keys this app does not support, e.g. ["display.lang"]. A row that does nothing must not show. */
+  hide?: readonly string[]
   /** Which shared pages to show, in this order inside their nav group. Default: all 10. */
   core?: readonly CoreSettingsPage[]
   /** Extra rows for the notification matrix (events x channels). */
@@ -72,6 +92,19 @@ export type SettingsConfig = {
 /** Identity helper that fills defaults, so a typo in core shows up in the editor. */
 export function defineSettings(config: SettingsConfig): SettingsConfig & { core: readonly CoreSettingsPage[] } {
   return { ...config, core: config.core ?? CORE_SETTINGS_PAGES }
+}
+
+/** Fixed words of the ລະບົບ VKS section, the same in every app. */
+export const SETTINGS_SYSTEM_LA = { section: "ລະບົບ VKS", open: "ເປີດ", signOut: "ອອກຈາກລະບົບ", signOutSub: "ອອກຈາກທຸກລະບົບ VKS ໃນເຄື່ອງນີ້" } as const
+const ACCESS_LA: Record<SettingsAccess, string> = { view: "ເບິ່ງ", use: "ໃຊ້ງານ", admin: "ຜູ້ດູແລ" }
+/** "ສິດ: ເບິ່ງ", or undefined when the level is not given. */
+export const systemAccessText = (a?: SettingsAccess) => (a ? "ສິດ: " + ACCESS_LA[a] : undefined)
+/** The systems that can really be opened: an https link or an onOpen; anything else is left out instead of shown as a dead button. */
+export const openableSystems = (list?: readonly SettingsSystem[]) => (list ?? []).filter((s) => !!s.onOpen || /^https:\/\//.test(s.url ?? ""))
+/** Is this row drawn? Not when the app hides it, and with `me` only the name and the code of the profile are left. */
+export function settingShown(config: Pick<SettingsConfig, "me" | "hide">, key: string): boolean {
+  if (config.hide?.includes(key)) return false
+  return !(config.me && key.startsWith("profile.") && key !== "profile.name" && key !== "profile.code")
 }
 
 export const SETTINGS_CHANNELS = ["ໃນແອັບ", "Push", "Telegram", "ອີເມວ"] as const

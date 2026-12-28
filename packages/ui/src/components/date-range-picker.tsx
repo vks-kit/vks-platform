@@ -60,7 +60,7 @@ export function DateRangePicker({ value, onChange, min, max, placeholder = "เป€เ
   const picker = (
     <div className="space-y-3">
       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-wrap">
-        {PRESETS.map((p) => <button key={p.id} type="button" onClick={() => setDraft(p.range(todayISO()))} className="vks-press h-11 shrink-0 rounded-full border border-input bg-card px-4 text-sm font-semibold hover:bg-muted md:h-9">{lang === "lo" ? p.lo : p.en}</button>)}
+        {PRESETS.map((p) => <button key={p.id} type="button" onClick={() => setDraft(p.range(todayISO()))} className="vks-press h-11 shrink-0 rounded-full border border-input bg-card px-4 text-sm font-semibold hover:bg-muted md:pointer-fine:h-9">{lang === "lo" ? p.lo : p.en}</button>)}
       </div>
       <RangeCalendar value={draft} onChange={setDraft} min={min} max={max} months={mobile ? 1 : 2} />
     </div>

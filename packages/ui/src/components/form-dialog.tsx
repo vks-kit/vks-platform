@@ -6,6 +6,7 @@ import { ChevronDown, MoreHorizontal } from "lucide-react"
 import { Button } from "./button"
 import { ActionSheet, type SheetAction } from "./ios"
 import { useIsMobile } from "../lib/use-media"
+import { shownError } from "../lib/kit093"
 
 /* Width AND left are set together at md+: the kit DialogContent is positioned by left, so a wider form must move its
    left edge too (never centre .vks-modal with translate: the open/close animation owns transform). 0.6: every size is
@@ -58,7 +59,7 @@ export function FormDialogContent({ title, description, footer, children, size =
           </>
         )}
       </DialogHeader>
-      <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 py-4 leading-normal md:px-6 md:py-5", bodyClassName)}>{children}</div>
+      <div className={cn("min-h-0 flex-auto overflow-y-auto overflow-x-hidden overscroll-contain px-5 py-4 leading-normal md:px-6 md:py-5", bodyClassName)}>{children}</div>
       {footer && <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-popover px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6 md:py-4">{footer}</div>}
     </DialogContent>
   )
@@ -68,11 +69,18 @@ export function FormDialogContent({ title, description, footer, children, size =
  * The control inside a Field gets aria-describedby (error / hint id); only one plain element child can take it. The red
  * border + one shake stay on the control's own invalid prop (unchanged since 0.5, so existing screens look the same).
  */
-function linkControl(children: React.ReactNode, describedBy: string | undefined): React.ReactNode {
-  if (!describedBy || !React.isValidElement(children) || children.type === React.Fragment) return children
-  const el = children as React.ReactElement<Record<string, unknown>>
+/** The single control inside Field (not a Fragment or a list), or null. */
+function soleControl(children: React.ReactNode) {
+  return React.isValidElement(children) && children.type !== React.Fragment ? (children as React.ReactElement<Record<string, unknown>>) : null
+}
+function linkControl(children: React.ReactNode, describedBy: string | undefined, id: string | undefined): React.ReactNode {
+  const el = soleControl(children)
+  if (!el || (!describedBy && (!id || el.props.id))) return children
   const own = typeof el.props["aria-describedby"] === "string" ? (el.props["aria-describedby"] as string) : ""
-  return React.cloneElement(el, { "aria-describedby": [own, describedBy].filter(Boolean).join(" ") })
+  const extra: Record<string, unknown> = {}
+  if (describedBy) extra["aria-describedby"] = [own, describedBy].filter(Boolean).join(" ")
+  if (id && !el.props.id) extra.id = id // 0.9.3: link the label to the control even without htmlFor
+  return React.cloneElement(el, extra)
 }
 
 /** Use for one labelled control in a form (label, the control, then an error or a muted hint); for a read-only value use Facts instead. */
@@ -93,10 +101,13 @@ export function Field({ label, htmlFor, error, hint, optional, errorId, classNam
   const base = htmlFor ?? "f" + auto.replace(/[^\w-]/g, "")
   const eid = errorId ?? base + "-error", hid = base + "-hint"
   const describedBy = error ? eid : hint ? hid : undefined
+  // 0.9.3: without htmlFor, give the single control an id (or use its own) so the label names it for screen readers
+  const sole = soleControl(children)
+  const ctrlId = htmlFor ?? (sole ? (typeof sole.props.id === "string" ? sole.props.id : base) : undefined)
   return (
-    <div className={cn("grid min-w-0 content-start gap-1.5", className)} data-field-error={error ? "" : undefined}>
-      <Label htmlFor={htmlFor} className="leading-normal">{label}{optional ? <span className="ml-1.5 text-xs font-normal text-muted-foreground">{optional === true ? "ບໍ່ບັງຄັບ" : optional}</span> : null}</Label>
-      {linkControl(children, describedBy)}
+    <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-1.5", className)} data-field-error={error ? "" : undefined}>
+      <Label htmlFor={ctrlId} className="leading-normal">{label}{optional ? <span className="ml-1.5 text-xs font-normal text-muted-foreground">{optional === true ? "ບໍ່ບັງຄັບ" : optional}</span> : null}</Label>
+      {linkControl(children, describedBy, htmlFor ? undefined : ctrlId)}
       {error ? <p id={eid} role="alert" className="text-sm leading-normal text-destructive">{error}</p> : hint ? <p id={hid} className="text-xs leading-normal text-muted-foreground">{hint}</p> : null}
     </div>
   )
@@ -134,6 +145,7 @@ export function FormActions({ primary, secondary = [], more = [], info, moreLabe
   /**
    * 0.6: the "read" action at the far left on desktop (ຂໍ້ມູນຜູ້ສະໝັກ, Open record), before the rare ones. Order is
    * always: lead · rare (more) · secondary · primary, the daily answer right-most. Never wraps to a second row on desktop.
+   * 0.9.3: a destructive rare action (destructive: true) goes to the far left, before lead, so Delete is never next to Save.
    */
   lead?: React.ReactNode
   /**
@@ -145,11 +157,14 @@ export function FormActions({ primary, secondary = [], more = [], info, moreLabe
   phoneSecondary?: React.ReactNode[]
 }) {
   const mobile = useIsMobile(), [open, setOpen] = React.useState(false)
+  // 0.9.3: destructive rare actions (Delete, Block) sit at the far left on desktop, away from Save
+  const danger = more.filter((a) => a.destructive), rare = more.filter((a) => !a.destructive)
+  const moreBtn = (a: (typeof more)[number], i: number) => a.button ? <React.Fragment key={"b" + i}>{a.button}</React.Fragment> : <Button key={a.label + i} variant="ghost" disabled={a.disabled} onClick={a.onPress} className={a.destructive ? "text-destructive" : undefined}>{a.icon}{a.label}</Button>
   if (!mobile) return (
     <div className="flex w-full flex-nowrap items-center justify-end gap-2 [&>button]:shrink-0">
-      {lead && <div className="mr-auto flex shrink-0 [&>button]:shrink-0">{lead}</div>}
-      {info && <span className={cn("min-w-0 truncate text-xs leading-normal text-muted-foreground", !lead && "mr-auto")}>{info}</span>}
-      {more.map((a, i) => a.button ?? <Button key={i} variant="ghost" disabled={a.disabled} onClick={a.onPress} className={a.destructive ? "text-destructive" : undefined}>{a.icon}{a.label}</Button>)}
+      {(lead || danger.length > 0) && <div data-slot="actions-left" className="mr-auto flex shrink-0 items-center gap-2 [&>button]:shrink-0">{danger.map(moreBtn)}{lead}</div>}
+      {info && <span className={cn("min-w-0 truncate text-xs leading-normal text-muted-foreground", !lead && !danger.length && "mr-auto")}>{info}</span>}
+      {rare.map(moreBtn)}
       {secondary}{primary}
     </div>
   )
@@ -189,7 +204,7 @@ export function FoldSection({ title, hint, done, open, onOpenChange, children, c
   return (
     <>
       <button type="button" aria-expanded={isOpen} onClick={() => set(!isOpen)}
-        className={cn("vks-press col-span-full flex min-h-12 items-center gap-2 rounded-xl border bg-muted/40 px-3 text-left leading-normal", className)}>
+        className={cn("vks-press col-span-full flex min-h-12 items-center gap-2 rounded-xl border bg-muted/40 pl-3 pr-2.5 text-left leading-normal", className)}>
         <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{title}</span>{hint && <span className={cn("block truncate text-xs", done ? "text-success" : "text-muted-foreground")}>{hint}</span>}</span>
         <ChevronDown aria-hidden className={cn("size-4 shrink-0 transition-transform", isOpen && "rotate-180")} />
       </button>
@@ -238,4 +253,30 @@ export function FormSection({ children, className, variant = "title", icon, titl
 /** Use for a non-selectable group header inside SelectContent (e.g. 12 ຊົ່ວໂມງ · 4); for a searchable grouped list use Combobox instead. */
 export function SelectHeader({ children, className }: { children: React.ReactNode; className?: string }) {
   return <div role="presentation" className={cn("sticky top-0 z-10 -mx-1 border-b bg-popover px-3 pb-1.5 pt-2.5 text-xs font-semibold leading-normal text-muted-foreground first:pt-1.5", className)}>{children}</div>
+}
+
+/**
+ * Use to decide when a field shows its error: nothing while the person is still typing, the message after they leave the
+ * field (onBlur) or press Save (check()), and from then on it follows the value live so it disappears the moment it is
+ * fixed. Spread onBlur on the input and pass error to Field. For many fields at once use checkFields(…) on submit.
+ * validate returns the message, or nothing when the value is fine.
+ */
+export function useFieldCheck<T>(value: T, validate: (v: T) => string | undefined | null | false) {
+  const [shown, setShown] = React.useState(false)
+  const message = validate(value) || undefined
+  return {
+    /** The message to show now (pass to Field error and Input invalid). */
+    error: shownError(shown, message),
+    /** Put on the input: the first blur turns checking on. */
+    onBlur: React.useCallback(() => setShown(true), []),
+    /** Call on submit: shows the message if there is one; true when the value is fine. */
+    check: React.useCallback(() => { setShown(true); return !message }, [message]),
+    /** Back to quiet (after a successful save, or when the form is reset). */
+    reset: React.useCallback(() => setShown(false), []),
+  }
+}
+
+/** Submit helper for useFieldCheck: shows every field's message at once and returns true only if all are fine. */
+export function checkFields(...fields: { check: () => boolean }[]) {
+  return fields.map((f) => f.check()).every(Boolean)
 }

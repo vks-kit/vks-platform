@@ -1,6 +1,6 @@
 # Squircle & concentric corners
 
-> Buttons, cards, fields and menus get squircle corners where the browser supports corner-shape (Chrome/Android); others keep the plain radius. Inside a padded box use inner radius = outer − padding.
+> 0.9.3: corners are the plain border-radius everywhere again (the 0.9.2 squircle corner-shape was removed). Inside a padded box still use inner radius = outer − padding (.vks-inner-r).
 
 - Group: Data display · New
 - Source: `packages/ui/src/styles/animations.css`
@@ -28,7 +28,7 @@ import { Card, Button } from "@vks-kit/ui"   // .vks-squircle · .vks-inner-r
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| .vks-squircle | class |  | corner-shape: squircle inside @supports. Already on Button, Card, fields and menus/selects/popovers. |
+| .vks-squircle | class |  | 0.9.3: no effect (kept so old markup still builds). Corners are the plain border-radius. |
 | .vks-inner-r | class |  | border-radius = var(--r) − var(--p) (min 4 px). Set --r and --p on the parent. |
 
 ## Notes

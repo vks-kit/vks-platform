@@ -34,3 +34,25 @@ describe("vks-guard advice (0.9.2)", () => {
     expect(scan(d)).toEqual([])
   })
 })
+
+describe("vks-guard advice (0.9.3)", () => {
+  it("advises an input with a placeholder but no label, not one inside Field or with aria-label", async () => {
+    const { advise } = await import("../bin/guard-lib.mjs")
+    const d = mk([
+      'export const A = () => <Input placeholder="020 5555 1234" />',
+      'export const B = () => <Field label="ເບີໂທ"><Input placeholder="020" /></Field>',
+      'export const C = () => <Input aria-label="ເບີໂທ" placeholder="020" />',
+      'export const D = () => <input type="checkbox" placeholder="x" />',
+    ].join("\n") + "\n")
+    const a = advise(d).filter((x: { rule: string }) => x.rule === "input-label")
+    expect(a.map((x: { where: string }) => x.where)).toEqual(["a.tsx:1"])
+    expect(scan(d)).toEqual([])
+  })
+  it("advises arbitrary px spacing with the nearest scale class, but not hairlines", async () => {
+    const { advise, nearestSpacing } = await import("../bin/guard-lib.mjs")
+    const d = mk('export const A = () => <div className="p-[13px] gap-[2px] ring-[3px] mt-[30px]" />\n')
+    const a = advise(d).filter((x: { rule: string }) => x.rule === "spacing-scale")
+    expect(a.map((x: { text: string; fix: string }) => x.text + " " + x.fix)).toEqual(["p-[13px] Use the 4 px scale: p-3", "mt-[30px] Use the 4 px scale: mt-7"])
+    expect(nearestSpacing("px", 7)).toBe("px-1.5"); expect(nearestSpacing("gap", 6)).toBe("gap-1.5")
+  })
+})

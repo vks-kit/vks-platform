@@ -27,7 +27,8 @@ Full text: `docs/ai/design-thinking.md` (rules "Phone lists" … "Check it like 
 - **Popups**: one big main action; rare ones (edit, delete, block) behind ⋯ — `FormActions`. The ✕ closes; no extra Close button.
 - **Long forms**: parts not needed every time fold on a phone and say what is missing — `FoldSection`. A save that cannot run yet says why — `Button disabledReason`.
 - **Sheets**: never a sheet on a sheet (pickers slide in inside it); buttons never scroll away — `SheetContent footer={…}`.
-- **Frame**: on a phone the bottom nav is the frame — `AppShell phoneHeader={false}` when the bar would only repeat the nav, `phoneProfile` for the profile page.
+- **Frame**: on a phone the bottom nav is the frame — `AppShell phoneHeader={false}` when the bar would only repeat the nav, `profile={{ id, name, sub }}` for the signed-in person.
+- **Profile = settings** (owner, 24/12/2026): the profile button (desktop: under the sidebar, phone: last tab ຂ້ອຍ) opens `SettingsPage`, never a hand-built "my profile" page. Pass `me` (read only from VKS HR), `systems` and `onSignOut`. Links to other VKS systems live only in its section ລະບົບ VKS and only for systems the person may open (the server says which); never a button on a work page. `ProfileView` is for somebody else's record.
 - **Tap opens**: a card or row tap opens the thing; moving/marking happens inside — `Kanban phoneTap="open"`.
 - **Grids and lists** use `grid-cols-[minmax(0,1fr)]` / `min-w-0`: a long line truncates, a row never gets wider than the screen.
 - **Before "done"**: `npx vks-check <url> --login <email:pass> --open "<button>"` must pass (360×640, 390×844, 1440×900: nothing too wide, sheet buttons on screen, 44 px taps, no console errors). `vks-guard` checks the code; `vks-check` checks what a phone actually shows.

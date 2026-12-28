@@ -1,6 +1,6 @@
 # Profile view
 
-> Employee / account profile. Desktop: sticky identity card on the left, grouped settings on the right. Phone: an iOS-contact-style header (big avatar, round call / message / edit buttons) edge to edge, then one stacked column.
+> Record of an employee or a guard (for the signed-in person use SettingsPage: the profile button opens settings). Desktop: sticky identity card on the left, grouped settings on the right. Phone: an iOS-contact-style header (big avatar, round call / message / edit buttons) edge to edge, then one stacked column.
 
 - Group: Layout & navigation · New
 - Source: `packages/ui/src/components/account.tsx`
@@ -12,7 +12,7 @@ import { ProfileView, type ProfileSection, type ProfileRow, type ProfileQuickAct
 
 ## When to use
 
-- **ProfileView**: Use for an employee or account profile page: two columns on a desktop (identity card + sections), one stacked column on a phone. For a single avatar + name line use UserChip instead.
+- **ProfileView**: Use for the record of somebody else (an employee, a guard); for the signed-in person use SettingsPage with me instead (the profile button opens settings). Layout: two columns on a desktop (identity card + sections), one stacked column on a phone. For a single avatar + name line use UserChip instead.
 
 ## Example
 

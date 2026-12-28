@@ -2,6 +2,7 @@ import * as React from "react"
 import { Avatar as AV, Progress as PG, Accordion as AC } from "radix-ui"
 import { ArrowDownRight, ArrowLeftRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Star } from "lucide-react"
 import { cn } from "../lib/cn"
+import { fitScale } from "../lib/kit093"
 import { useIndicator, Indicator } from "../lib/use-indicator"
 import { useFlip } from "../lib/use-flip"
 
@@ -36,11 +37,21 @@ export function Avatar({ name, src, size = 40, ring, status, className }: { name
 }
 
 /** Overlapping stack. Shows max, then a "+N" chip. Fans out on hover (desktop). */
-export function AvatarGroup({ people, max = 4, size = 36, className }: { people: { name: string; src?: string }[]; max?: number; size?: number; className?: string }) {
+export function AvatarGroup({ people, max = 4, size = 36, tags = false, className }: { people: { name: string; src?: string; /** 0.9.3: short second part of the name tag, e.g. the post "ລານຈອດ". */ sub?: string }[]; max?: number; size?: number
+  /** 0.9.3: hover (mouse), focus or tap (phone) an avatar: it lifts and a small tilted name tag springs up. */
+  tags?: boolean; className?: string }) {
   const shown = people.slice(0, max), extra = people.length - shown.length
+  const [open, setOpen] = React.useState<number | null>(null)
   return (
-    <div className={cn("vks-av-group flex items-center", className)} aria-label={people.map((p) => p.name).join(", ")}>
-      {shown.map((p, i) => (
+    <div role={tags ? "group" : undefined} className={cn("vks-av-group flex items-center", className)} aria-label={people.map((p) => p.name).join(", ")}>
+      {shown.map((p, i) => tags ? (
+        <button key={p.name + i} type="button" data-open={open === i || undefined} aria-label={p.sub ? p.name + " · " + p.sub : p.name}
+          onClick={() => setOpen((o) => (o === i ? null : i))} onBlur={() => setOpen((o) => (o === i ? null : o))}
+          className="vks-av-btn ring-2 ring-background focus-visible:outline-none" style={{ marginLeft: i ? -size * 0.3 : 0, ["--z" as string]: shown.length - i, ["--i" as string]: i } as React.CSSProperties}>
+          <span className="vks-av-face rounded-full"><Avatar name={p.name} src={p.src} size={size} /></span>
+          <span aria-hidden className="vks-av-tag rounded-full bg-foreground px-2.5 py-0.5 text-xs font-semibold leading-normal text-background shadow-md">{p.name}{p.sub && <span className="font-normal opacity-75"> · {p.sub}</span>}</span>
+        </button>
+      ) : (
         <span key={p.name + i} className="rounded-full ring-2 ring-background" style={{ marginLeft: i ? -size * 0.3 : 0, zIndex: shown.length - i, ["--i" as string]: i } as React.CSSProperties}>
           <Avatar name={p.name} src={p.src} size={size} />
         </span>
@@ -264,7 +275,7 @@ export function KpiStrip({ items, className, variant = "tiles", active, onFilter
               <div className="text-xs font-semibold leading-normal text-muted-foreground">{k.label}</div>
               {k.icon && <span className={cn("grid size-8 shrink-0 place-items-center rounded-xl [&_svg]:size-4", t ? chip[t] : "bg-primary/8 text-primary")}>{k.icon}</span>}
             </div>
-            <div className={cn("relative mt-1 text-3xl font-bold leading-tight tabular-nums", t ? "" : "text-foreground")}>{k.value}</div>
+            <div className={cn("relative mt-1 text-3xl font-bold leading-tight tabular-nums", t ? "" : "text-foreground")}><FitText min={0.5}>{k.value}</FitText></div>
             {k.hint && (
               <div className={cn("relative mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold leading-normal", trend === "up" ? "bg-success/12 text-success" : trend === "down" ? "bg-destructive/12 text-destructive" : "bg-muted text-muted-foreground")}>
                 {trend === "up" && <ArrowUpRight className="size-3" />}{trend === "down" && <ArrowDownRight className="size-3" />}{k.hint}
@@ -302,7 +313,7 @@ export function KpiHero({ label, value, unit, hint, tone, trend, spark, icon, se
         {icon && <span className="grid size-8 place-items-center rounded-xl bg-primary/8 text-primary [&_svg]:size-4">{icon}</span>}{label}
       </div>
       <div className="relative mt-2 flex items-baseline gap-2 text-foreground">
-        <span className="text-5xl font-bold leading-tight tabular-nums">{value}</span>{unit && <span className="text-lg font-semibold text-muted-foreground">{unit}</span>}
+        <FitText className="text-5xl font-bold leading-tight tabular-nums">{value}</FitText>{unit && <span className="shrink-0 text-lg font-semibold text-muted-foreground">{unit}</span>}
       </div>
       {hint && <div className={cn("relative mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-normal", tr === "up" ? "bg-success/12 text-success" : tr === "down" ? "bg-destructive/12 text-destructive" : "bg-muted text-muted-foreground")}>
         {tr === "up" && <ArrowUpRight className="size-3" />}{tr === "down" && <ArrowDownRight className="size-3" />}{hint}</div>}
@@ -363,5 +374,40 @@ export function Pagination({ page, pages, onPage, compact, className }: { page: 
         </div>}
       {arrow(1)}
     </nav>
+  )
+}
+/**
+ * Use for a big number that must stay on one line, e.g. a kip amount on a 375 px phone: it never wraps and shrinks just
+ * enough to fit its row (siblings such as a unit keep their size), down to `min` of its size; if it still does not fit,
+ * the end fades out and the full value is the tooltip. KpiHero, KpiStrip and StatCard use it. For names use truncate instead.
+ */
+export function FitText({ children, min = 0.6, className }: { children: React.ReactNode
+  /** Smallest scale, 0-1. Default 0.6. Below it the end is clipped. */
+  min?: number; className?: string }) {
+  const box = React.useRef<HTMLSpanElement>(null), txt = React.useRef<HTMLSpanElement>(null)
+  const [k, setK] = React.useState(1), [cut, setCut] = React.useState(false)
+  const cur = React.useRef(1)
+  React.useLayoutEffect(() => {
+    const b = box.current, t = txt.current, parent = b?.parentElement
+    if (!b || !t || !parent || typeof ResizeObserver === "undefined") return
+    const fit = () => {
+      const ps = getComputedStyle(parent), gap = parseFloat(ps.columnGap) || 0
+      let avail = parent.clientWidth - (parseFloat(ps.paddingLeft) || 0) - (parseFloat(ps.paddingRight) || 0)
+      if (/flex|grid/.test(ps.display)) for (const c of Array.from(parent.children)) if (c !== b && c instanceof HTMLElement && getComputedStyle(c).position !== "absolute") avail -= c.offsetWidth + gap
+      const natural = t.scrollWidth / cur.current, next = fitScale(natural, avail, min)
+      if (next !== cur.current) { cur.current = next; setK(next) }
+      setCut(natural * next > avail + 1)
+    }
+    fit()
+    // the parent (rotation, layout) and the text itself (web font arriving, new value) can both change the fit
+    const ro = new ResizeObserver(fit); ro.observe(parent); ro.observe(t)
+    document.fonts?.ready.then(fit).catch(() => {})
+    return () => ro.disconnect()
+  }, [children, min])
+  return (
+    <span ref={box} data-cut={cut || undefined} title={cut && (typeof children === "string" || typeof children === "number") ? String(children) : undefined}
+      className={cn("block min-w-0 overflow-hidden whitespace-nowrap data-[cut]:[mask-image:linear-gradient(90deg,black_80%,transparent)]", className)}>
+      <span ref={txt} className="inline-block" style={k < 1 ? { fontSize: k + "em" } : undefined}>{children}</span>
+    </span>
   )
 }

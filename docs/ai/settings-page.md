@@ -12,8 +12,8 @@ import { SettingsPage, SettingsSection, SettingsRow, SettingsValue, SettingsEdit
 
 ## When to use
 
-- **SettingsPage**: Use for the one settings screen every VKS app shares: 10 standard pages (profile, security, notifications, display, general, members, integrations, audit, data, danger) plus one app page built only from the 9 standard row types; save() receives only the diff. Profile and General show values first (Edit -> Save / Cancel per section); preferences save on their own with Undo (saveMode "bar" brings back the save bar). Desktop: left nav + Ctrl K search. Phone: grouped list that opens each page full screen. For a single small form use FormDialogContent instead.
-- **SettingsSection**: Use for one titled card of rows on a settings page (icon tile, header, one muted sub line, one action on the right); for a plain panel use Card instead.
+- **SettingsPage**: Use for the one settings screen every VKS app shares: 10 standard pages (profile, security, notifications, display, general, members, integrations, audit, data, danger) plus one app page built only from the 9 standard row types; save() receives only the diff. Profile and General show values first (Edit -> Save / Cancel per section); preferences save on their own with Undo (saveMode "bar" brings back the save bar). Desktop: left nav + Ctrl K search. Phone: grouped list that opens each page full screen. This is also the page the signed-in person opens (AppShell profile button, phone tab ຂ້ອຍ): pass me, systems and onSignOut, never build a separate "my profile" page. For somebody else's record use ProfileView or the HR parts. For a single small form use FormDialogContent instead.
+- **SettingsSection**: Use for one titled card of rows on a settings page (icon tile, header, one muted sub line, one action on the right); for a plain panel use Card instead. 0.9.3: rows split by faint inset lines.
 - **SettingsRow**: Use for one setting inside a SettingsSection: bold label (gold dot when changed), one muted help line, the control on the right and its error under it; set wide to put the control below the label. For a form field outside settings use Field / Label instead.
 - **SettingsValue**: Use for the read-only value of a setting row before the user presses Edit (plain text; a muted "ຍັງບໍ່ໄດ້ໃສ່" when empty). For a value people may change, show the field itself inside SettingsRow instead.
 - **SettingsEditBar**: Use for the Cancel / Save footer of one settings section while it is being edited (view first, Edit opens only that section). For the page-wide "N unsaved changes" bar use SettingsSaveBar instead.
@@ -37,6 +37,23 @@ const settings = defineSettings({
   save: (diff) => api.post("settings", diff),   // [{ key: "app.keepDays", from: 90, to: 30 }]
 })
 <SettingsPage config={settings} />
+```
+
+### The profile button opens this page
+
+Owner rule: no separate profile page. AppShell profile → SettingsPage. Who I am is read only from VKS HR; other systems show only when the person may open them; sign-out asks first.
+
+```tsx
+const settings = useMemo(() => defineSettings({
+  core: ["profile", "notifications", "display"],
+  me: { name: me.full_name, code: me.code, position: me.position },
+  systems: allowed.map((a) => ({ id: a.code, name: a.name, access: a.level, url: a.url })),  // from the server: only what this person may open
+  onSignOut: () => api.logout(),
+}), [me, allowed])
+
+<AppShell items={nav} active={page} onNavigate={go} profile={{ id: "me", name: me.full_name, sub: me.code }}>
+  {page === "me" ? <SettingsPage config={settings} /> : …}
+</AppShell>
 ```
 
 ### View first, edit on press
@@ -69,6 +86,10 @@ Use the parts directly when a screen only needs a few settings.
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | config.core | CoreSettingsPage[] | all 10 | Which shared pages to show. Order inside the nav groups is fixed. |
+| config.me | { name, code?, position?, src?, rows?, source? } |  | The signed-in person. ໂປຣໄຟລ໌ becomes read-only lines from VKS HR, and the person sits on top of the phone list. |
+| config.systems | { id, name, access?: "view" \| "use" \| "admin", url? \| onOpen? }[] |  | Section ລະບົບ VKS: ONLY the systems this person may open. No access = leave it out, it is not shown. The one place that links to other systems. |
+| config.onSignOut | () => void \| Promise |  | Adds ອອກຈາກລະບົບ under the systems; the page always asks first. |
+| config.hide | string[] |  | Row keys the app does not support, e.g. ["display.lang", "display.density"]. |
 | config.app | { header, sub?, icon?, tone?, rows }[] |  | Row types: text, number, switch, select, segmented, time-range, days, checkbox-list, action. Keys are stored as app.<key>. |
 | config.events / permissions | { id, label, default? }[] |  | Rows appended to the notification and role matrices (4-char masks). |
 | config.load / save | () => values / (diff) => void |  | save receives only changed keys; throw to keep the page dirty (auto-save puts the old value back and shows an error). |

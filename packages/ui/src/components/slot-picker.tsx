@@ -34,15 +34,15 @@ export function SlotPicker({ date, time, onChange, times, isOpenDay, dayCounts, 
   const first = min ?? todayISO()
   const base = date || first
   const [view, setView] = React.useState({ y: +base.slice(0, 4), m: +base.slice(5, 7) - 1 })
-  const cell = "vks-press relative mx-auto flex size-11 items-center justify-center rounded-full text-sm tabular-nums transition-colors hover:bg-muted disabled:opacity-30 disabled:hover:bg-transparent md:size-9"
+  const cell = "vks-press relative mx-auto flex size-11 items-center justify-center rounded-full text-sm tabular-nums transition-colors hover:bg-muted disabled:opacity-30 disabled:hover:bg-transparent md:pointer-fine:size-9"
   const monthStart = toISO(view.y, view.m, 1)
   return (
     <div className="@container"><div className="grid gap-3 @xl:grid-cols-[auto_minmax(0,1fr)]">
       <div className="rounded-xl border p-2">
         <div className="flex items-center justify-between">
-          <Button type="button" variant="ghost" size="icon" className="rounded-[8px] md:size-9" aria-label="ເດືອນກ່ອນ" disabled={monthStart <= first} onClick={() => setView(addMonths(view.y, view.m, -1))}><ChevronLeft /></Button>
+          <Button type="button" variant="ghost" size="icon" className="rounded-[8px] md:pointer-fine:size-9" aria-label="ເດືອນກ່ອນ" disabled={monthStart <= first} onClick={() => setView(addMonths(view.y, view.m, -1))}><ChevronLeft /></Button>
           <b className="text-sm leading-normal">{LAO_MONTHS[view.m]} {view.y}</b>
-          <Button type="button" variant="ghost" size="icon" className="rounded-[8px] md:size-9" aria-label="ເດືອນຕໍ່ໄປ" onClick={() => setView(addMonths(view.y, view.m, 1))}><ChevronRight /></Button>
+          <Button type="button" variant="ghost" size="icon" className="rounded-[8px] md:pointer-fine:size-9" aria-label="ເດືອນຕໍ່ໄປ" onClick={() => setView(addMonths(view.y, view.m, 1))}><ChevronRight /></Button>
         </div>
         <div className="grid grid-cols-7 text-center text-xs font-semibold text-muted-foreground">{LAO_WEEKDAYS.map((d) => <div key={d} className="py-0.5">{d}</div>)}</div>
         <div className="grid grid-cols-7">
@@ -61,7 +61,7 @@ export function SlotPicker({ date, time, onChange, times, isOpenDay, dayCounts, 
           {times.map((t) => {
             const n = date ? timeCounts?.[date]?.[t] ?? 0 : 0, on = t === time
             return <button key={t} type="button" disabled={!date} aria-pressed={on} onClick={() => onChange(date, t)}
-              className={cn("vks-press relative flex h-11 items-center justify-center rounded-lg border text-sm font-semibold tabular-nums transition-colors disabled:opacity-40 md:h-9", on ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card hover:bg-muted")}>
+              className={cn("vks-press relative flex h-11 items-center justify-center rounded-lg border text-sm font-semibold tabular-nums transition-colors disabled:opacity-40 md:pointer-fine:h-9", on ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card hover:bg-muted")}>
               {t}{n > 0 && <span className={cn("absolute -right-1 -top-1 min-w-5 rounded-full px-1 text-center text-[11px] leading-5", on ? "bg-gold text-gold-foreground" : "bg-muted text-muted-foreground")}>{n}</span>}
             </button>
           })}

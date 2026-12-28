@@ -11,7 +11,9 @@ export function ThemeProvider({ children, defaultTheme = "light" }: { children: 
     try { const s = localStorage.getItem(KEY); if (s === "light" || s === "dark") return s } catch {}
     return defaultTheme
   })
-  React.useEffect(() => {
+  // 0.9.3: layout effect (before paint), so React never shows a light frame first; themeScript() in index.html covers the
+  // moment before React loads
+  React.useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark")
   }, [theme])
   const setTheme = React.useCallback((t: Theme) => {
@@ -21,3 +23,12 @@ export function ThemeProvider({ children, defaultTheme = "light" }: { children: 
   return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>
 }
 export const useTheme = () => React.useContext(ThemeContext)
+
+/**
+ * 0.9.3: the saved theme applied before the page draws, so a dark-mode user (night shift) never sees a white flash on
+ * open or reload. Paste the returned code in a <script> at the top of index.html <head>; pass the same defaultTheme as
+ * ThemeProvider. Same storage key as ThemeProvider ("vks-theme").
+ */
+export function themeScript(defaultTheme: Theme = "light") {
+  return `(function(){try{var t=localStorage.getItem("${KEY}");if(t!=="light"&&t!=="dark")t="${defaultTheme === "dark" ? "dark" : "light"}";if(t==="dark")document.documentElement.classList.add("dark")}catch(e){}})()`
+}

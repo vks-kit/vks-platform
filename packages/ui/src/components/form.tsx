@@ -2,6 +2,7 @@ import * as React from "react"
 import { Checkbox as CB, Switch as SW, Select as SE, Tabs as TB, RadioGroup as RG, Slider as SL } from "radix-ui"
 import { Check, ChevronDown, Minus, Plus } from "lucide-react"
 import { cn } from "../lib/cn"
+import { swipeStep } from "../lib/kit093"
 import { haptics } from "@vks-kit/core"
 import { useIndicator, Indicator } from "../lib/use-indicator"
 
@@ -177,7 +178,7 @@ export const SelectValue = SE.Value
 /** Use for the closed field of a Select (44 px, chevron). For a searchable field use Combobox instead. */
 export function SelectTrigger({ className, children, ...p }: React.ComponentProps<typeof SE.Trigger>) {
   return (
-    <SE.Trigger className={cn("vks-field flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 text-base focus-visible:outline-none focus-visible:border-ring data-[placeholder]:text-muted-foreground [&[data-state=open]>span:last-child]:rotate-180", className)} {...p}>
+    <SE.Trigger className={cn("vks-field flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card pl-3 pr-2.5 text-base focus-visible:outline-none focus-visible:border-ring data-[placeholder]:text-muted-foreground [&[data-state=open]>span:last-child]:rotate-180", className)} {...p}>
       {children}
       <SE.Icon className="transition-transform duration-300"><ChevronDown className="size-4 text-muted-foreground" /></SE.Icon>
     </SE.Trigger>
@@ -208,8 +209,39 @@ export function SelectItem({ className, children, ...p }: React.ComponentProps<t
 
 /* ---- Tabs: a white pill springs under the active tab; the panel fades up ---- */
 const TabsVariant = React.createContext<"pill" | "underline">("pill")
-/** Use for switching between peer views on the same page (Radix Tabs root). Pair with TabsList + TabsTrigger + TabsContent. For a choice that sets a form value use ToggleGroup variant="segmented" instead; for app-level navigation use Sidebar/BottomNav instead; for sequential steps use Wizard instead. */
-export const Tabs = TB.Root
+/** Use for switching between peer views on the same page (Radix Tabs root). Pair with TabsList + TabsTrigger + TabsContent. For a choice that sets a form value use ToggleGroup variant="segmented" instead; for app-level navigation use Sidebar/BottomNav instead; for sequential steps use Wizard instead. 0.9.3: swipeable. */
+export function Tabs({ swipeable, value: valueProp, defaultValue, onValueChange, onTouchStart, onTouchEnd, ...p }: React.ComponentProps<typeof TB.Root> & {
+  /** 0.9.3: on a touch screen, swipe left/right on the panel to move to the next/previous tab. Ignored inside tables, maps, sliders and anything that scrolls sideways (or marked data-no-swipe). */
+  swipeable?: boolean }) {
+  const [inner, setInner] = React.useState(defaultValue)
+  const [dir, setDir] = React.useState<"next" | "prev" | undefined>()
+  const start = React.useRef<{ x: number; y: number; t: number } | null>(null)
+  const controlled = valueProp !== undefined
+  if (!swipeable) return <TB.Root value={valueProp} defaultValue={defaultValue} onValueChange={onValueChange} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} {...p} />
+  const value = controlled ? valueProp : inner
+  const set = (v: string, d?: "next" | "prev") => { setDir(d); if (!controlled) setInner(v); onValueChange?.(v) }
+  return (
+    <TB.Root {...p} value={value} onValueChange={(v) => set(v)} data-swipe={dir} data-tabs-swipe=""
+      onTouchStart={(e) => { onTouchStart?.(e); const t = e.touches[0]; start.current = e.touches.length === 1 && t && !noSwipe(e.target as HTMLElement, e.currentTarget) ? { x: t.clientX, y: t.clientY, t: performance.now() } : null }}
+      onTouchEnd={(e) => {
+        onTouchEnd?.(e); const s = start.current, t = e.changedTouches[0]; start.current = null
+        if (!s || !t) return
+        const step = swipeStep(t.clientX - s.x, t.clientY - s.y, performance.now() - s.t)
+        if (!step) return
+        const tabs = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("[role=tab][data-value]")).filter((b) => !b.hasAttribute("disabled") && b.closest("[data-tabs-swipe]") === e.currentTarget)
+        const i = tabs.findIndex((b) => b.dataset.value === value), next = tabs[i + step]?.dataset.value
+        if (i >= 0 && next !== undefined) set(next, step > 0 ? "next" : "prev")
+      }} />
+  )
+}
+/** A touch that starts on the tab row, a field, a map/slider or anything that scrolls sideways is not a tab swipe. */
+function noSwipe(el: HTMLElement | null, root: HTMLElement) {
+  for (let n = el; n && n !== root; n = n.parentElement) {
+    if (n.matches("[role=tablist],input,textarea,select,[contenteditable=true],[role=slider],[data-no-swipe],.leaflet-container,canvas")) return true
+    if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true
+  }
+  return false
+}
 /** Use for the row of tab buttons; variant="pill" (default, sliding white pill) or "underline" (gold bar). For a breadcrumb trail use Breadcrumb instead. */
 export function TabsList({ className, variant = "pill", children, ...p }: React.ComponentProps<typeof TB.List> & { variant?: "pill" | "underline" }) {
   const { ref, box, anim } = useIndicator<HTMLDivElement>("[data-state=active]")
@@ -228,7 +260,7 @@ export function TabsList({ className, variant = "pill", children, ...p }: React.
 /** Use for one tab button inside TabsList (value must match a TabsContent). For a standalone toggle use Toggle instead. */
 export function TabsTrigger({ className, ...p }: React.ComponentProps<typeof TB.Trigger>) {
   const v = React.useContext(TabsVariant)
-  return <TB.Trigger className={cn("vks-press relative z-10 inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap px-4 text-sm font-semibold text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:text-foreground [&_svg]:size-4", v === "pill" ? "flex-1 rounded-[0.7rem]" : "rounded-md", className)} {...p} />
+  return <TB.Trigger data-value={p.value} className={cn("vks-press relative z-10 inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap px-4 text-sm font-semibold text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:text-foreground [&_svg]:size-4", v === "pill" ? "flex-1 rounded-[0.7rem]" : "rounded-md after:absolute after:inset-y-0 after:left-full after:w-1 after:content-['']", className)} {...p} />
 }
 /** Use for the panel shown when its TabsTrigger is active (fades up). For collapsible content use AccordionContent instead. */
 export function TabsContent({ className, ...p }: React.ComponentProps<typeof TB.Content>) {

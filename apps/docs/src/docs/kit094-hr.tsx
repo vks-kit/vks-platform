@@ -106,8 +106,13 @@ export function SeatTicketDemo() {
 }
 
 /** D6: the employee profile top row (photo card + contacts) with the seat card (ticket over the map). */
-export function ProfileTopDemo() {
-  return <ProfileTop name="ສົມພອນ ພົມມະວົງ" nickname="ພອນ" code="G0412" photos={[{ src: svg("PHOTO 1", "darkslateblue") }, { src: svg("PHOTO 2", "sienna") }]}
+export function ProfileTopDemo({ edit }: { edit?: boolean }) {
+  // 0.9.3 edit demo: the ເສື້ອທຳມະດາ slot is empty; camera / ໃສ່ຮູບ / ⊕ fill it with a sample picture
+  const [second, setSecond] = React.useState<string | null>(null)
+  const photos = edit ? [{ src: svg("PHOTO 1", "darkslateblue"), caption: "ຊຸດ VKS" }, { src: second, caption: "ເສື້ອທຳມະດາ" }] : [{ src: svg("PHOTO 1", "darkslateblue") }, { src: svg("PHOTO 2", "sienna") }]
+  return <ProfileTop name="ສົມພອນ ພົມມະວົງ" nickname="ພອນ" code="G0412" photos={photos}
+    onPhoto={edit ? (i) => { if (i === 1) { setSecond(svg("PHOTO 2", "sienna")); toast.success("ໃສ່ຮູບເສື້ອທຳມະດາແລ້ວ") } else toast("ປ່ຽນຮູບຊຸດ VKS (ເປີດຟອມອັບໂຫຼດ)") } : undefined}
+    onPhotos={edit ? () => toast("ເປີດຈັດການຮູບ (ຮູບທັງໝົດ · ປະຫວັດ)") : undefined}
     chips={<><Badge>ຍາມປະຈຳ</Badge><Badge variant="success">ເຮັດວຽກ</Badge><Badge variant="info">ໄລຍະ 2</Badge></>}
     meta={[{ label: "ເລີ່ມວຽກ", value: "01/03/2025" }, { label: "ອາຍຸງານ", value: "1 ປີ 9 ເດືອນ" }]}
     more={<Menu><MenuTrigger asChild><IconButton label="ຕື່ມ · ສົມພອນ" icon={<MoreHorizontal />} /></MenuTrigger><MenuContent align="end"><MenuItem>ບັດລູກຄ້າ</MenuItem><MenuItem>ຍ້າຍຈຸດ</MenuItem><MenuItem destructive>ລາອອກ</MenuItem></MenuContent></Menu>}

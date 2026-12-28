@@ -12,7 +12,7 @@ import { BottomNav, Fab } from "@vks-kit/ui"
 
 ## When to use
 
-- **BottomNav**: Frosted tab bar. Rises in on first paint; the active icon sits on a pill that springs across; the icon bounces when tapped.
+- **BottomNav**: Frosted tab bar. Rises in on first paint; the active icon sits on a pill that springs across; the icon bounces when tapped. 0.9.3: hideOnScroll.
 - **Fab**: Create button (navy + gold ring, brand-lit). Desktop: sits in the header (use inline). Mobile: floating. Icon must say what it creates. extended = pill with label. 0.9.2: actions = 2-3 more actions that stretch out of the button like drops (goo filter on the full tier, plain slide in lite); the + turns into ×, a tap outside or Escape closes. Only when the main action really has siblings (Scan / Report / Call).
 
 ## Example

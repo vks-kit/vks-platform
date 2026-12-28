@@ -5,8 +5,8 @@
  */
 import * as React from "react"
 import {
-  ArrowRight, Car, Check, ChevronLeft, ChevronRight, DoorOpen, Eye, FileText, House, IdCard, MapPin, Moon,
-  Phone, RotateCcw, Shield, Siren, Sun, Trash2, TriangleAlert, Upload, Users, Fence,
+  ArrowRight, Camera, Car, Check, ChevronLeft, ChevronRight, DoorOpen, Eye, FileText, House, IdCard, ImagePlus, MapPin, Maximize2, Moon,
+  Phone, Plus, RotateCcw, Shield, Siren, Sun, Trash2, TriangleAlert, Upload, Users, Fence,
 } from "lucide-react"
 import { normalizeLao } from "@vks-kit/types"
 import { cn } from "../lib/cn"
@@ -538,9 +538,17 @@ const CopyText = ({ text, what }: { text: string; what: string }) => (
  * chip row, start / tenure line, the ⋯ menu slot and the contact lines (phone + WhatsApp, emergency, lodging), plus the
  * current-seat card (a SeatTicket over a MapView). For a generic person page use ProfileView instead.
  */
-export function ProfileTop({ name, nickname, code, photos = [], chips, meta, more, contacts = [], seat, seatTitle = "ຈຸດຍາມ ແລະ ແຜນທີ່", className }: {
+export function ProfileTop({ name, nickname, code, photos = [], onPhoto, onPhotos, chips, meta, more, contacts = [], seat, seatTitle = "ຈຸດຍາມ ແລະ ແຜນທີ່", className }: {
   name: string; nickname?: string; code?: string
-  photos?: { src: string; caption?: string }[]
+  /** The photos in slot order. 0.9.3: an entry without src is an EMPTY slot (shown only with onPhoto), e.g. [{ src, caption: "ຊຸດ VKS" }, { caption: "ເສື້ອທຳມະດາ" }]. */
+  photos?: { src?: string | null; caption?: string }[]
+  /**
+   * 0.9.3: photo controls (HR mockup pfPhotos): a camera button on the photo (change the one shown), an empty slot = initials +
+   * "ໃສ່ຮູບ…", a slot switch on the photo (captions), "n/N" + ⊕ under the thumbnails (first empty slot). Gets the slot index.
+   */
+  onPhoto?: (index: number) => void
+  /** 0.9.3: ⤢ / a tap on a photo opens your photo manager (all photos, history) instead of the Lightbox. */
+  onPhotos?: () => void
   /** ONE row of status chips (type, status, period…). */ chips?: React.ReactNode
   /** "ເລີ່ມວຽກ 01/03/2025" · "ອາຍຸງານ 1 ປີ 9 ເດືອນ" */ meta?: { label: React.ReactNode; value: React.ReactNode }[]
   /** The ⋯ menu (Menu + MenuTrigger as an IconButton). */ more?: React.ReactNode
@@ -549,17 +557,43 @@ export function ProfileTop({ name, nickname, code, photos = [], chips, meta, mor
   seatTitle?: React.ReactNode; className?: string
 }) {
   const [main, setMain] = React.useState(0), [view, setView] = React.useState<number | null>(null)
+  const edit = !!onPhoto
+  // without controls an empty slot is not a slot: show the filled ones only (0.9.2 behaviour)
+  const slots = edit ? photos : photos.filter((p) => !!p.src)
+  const filled = slots.map((p, i) => ({ p, i })).filter((x) => !!x.p.src)
+  const cur = slots[Math.min(main, Math.max(0, slots.length - 1))], at = Math.min(main, Math.max(0, slots.length - 1))
+  const pics = filled.map((x) => ({ src: x.p.src!, caption: x.p.caption }))
+  const open = () => { if (!cur?.src) { if (edit) onPhoto!(at); return } if (onPhotos) onPhotos(); else setView(filled.findIndex((x) => x.i === at)) }
+  const firstEmpty = slots.findIndex((p) => !p.src)
+  const ini = Array.from(name.replace(/\s+/g, "")).slice(0, 2).join("")
   return (
     <div data-slot="profile-top" className={cn("grid min-w-0 gap-4", seat && "xl:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]", className)}>
       <section aria-label="ພະນັກງານ" className="grid min-w-0 gap-5 rounded-2xl border bg-card p-4 sm:grid-cols-[12rem_minmax(0,1fr)] md:p-5 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-2">
-          <button type="button" disabled={!photos.length} onClick={() => setView(main)} aria-label={"ເບິ່ງຮູບ " + name}
-            className="grid aspect-[4/5] w-full max-w-60 cursor-zoom-in place-items-center overflow-hidden rounded-[4px] border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default max-sm:max-w-40">
-            {photos[main] ? <img src={photos[main].src} alt="" className="size-full object-cover" /> : <Avatar name={name} size={96} />}
-          </button>
-          {photos.length > 1 && <div className="flex gap-1.5">{photos.slice(0, 4).map((p, i) =>
-            <button key={i} type="button" aria-label={"ຮູບ " + (i + 1)} aria-pressed={i === main} onClick={() => setMain(i)}
-              className={cn("size-11 overflow-hidden rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", i === main && "ring-2 ring-gold")}><img src={p.src} alt="" className="size-full object-cover" /></button>)}</div>}
+          <div data-slot="profile-photo" className="group/ph relative aspect-[4/5] w-full max-w-60 max-sm:max-w-40">
+            <button type="button" disabled={!cur?.src && !edit} onClick={open} aria-label={cur?.src ? "ເບິ່ງຮູບ " + name : edit ? "ໃສ່ຮູບ" + (cur?.caption ?? "") : "ເບິ່ງຮູບ " + name}
+              className={cn("grid size-full place-items-center overflow-hidden rounded-[4px] border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default", cur?.src ? "cursor-zoom-in" : edit && "cursor-pointer")}>
+              {cur?.src ? <img src={cur.src} alt={cur.caption ? name + " · " + cur.caption : ""} className="size-full object-cover" />
+                : edit ? <span className="flex flex-col items-center gap-2 px-2 text-center leading-normal"><span aria-hidden className="grid size-16 place-items-center rounded-full bg-card text-xl font-bold text-muted-foreground">{ini}</span>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary dark:text-gold"><ImagePlus className="size-4" aria-hidden />ໃສ່ຮູບ{cur?.caption ?? ""}</span></span>
+                : <Avatar name={name} size={96} />}
+            </button>
+            {edit && <div className="absolute right-2 top-2 flex gap-1.5 transition-opacity duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/ph:opacity-100 [@media(hover:hover)]:group-focus-within/ph:opacity-100">
+              {cur?.src && <IconButton variant="outline" label={onPhotos ? "ຈັດການຮູບ" : "ເບິ່ງເຕັມ"} icon={<Maximize2 />} onClick={open} className="bg-card/90" />}
+              <IconButton variant="outline" label={cur?.src ? "ປ່ຽນຮູບ" : "ໃສ່ຮູບ"} icon={<Camera />} onClick={() => onPhoto!(at)} className="bg-card/90" />
+            </div>}
+            {edit && slots.length > 1 && <div role="radiogroup" aria-label="ປະເພດຮູບ" className="absolute inset-x-2 bottom-2 flex rounded-xl bg-card/90 p-1 shadow-sm">
+              {slots.map((p, i) => <button key={i} type="button" role="radio" aria-checked={i === at} onClick={() => setMain(i)}
+                className={cn("min-h-11 min-w-0 flex-1 truncate rounded-lg px-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", i === at ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{p.caption ?? "ຮູບ " + (i + 1)}</button>)}
+            </div>}
+          </div>
+          {(filled.length > 1 || (edit && slots.length > 0)) && <div className="flex items-center gap-1.5">
+            {filled.slice(0, 4).map(({ p, i }) =>
+              <button key={i} type="button" aria-label={(p.caption ?? "ຮູບ " + (i + 1))} aria-pressed={i === at} onClick={() => setMain(i)}
+                className={cn("size-11 overflow-hidden rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", i === at && "ring-2 ring-gold")}><img src={p.src!} alt="" className="size-full object-cover" /></button>)}
+            {edit && <span className="text-xs tabular-nums text-muted-foreground" aria-label={"ຮູບ " + filled.length + " ຈາກ " + slots.length}>{filled.length}/{slots.length}</span>}
+            {edit && firstEmpty >= 0 && <IconButton variant="outline" label="ເພີ່ມຮູບ" icon={<Plus />} onClick={() => { setMain(firstEmpty); onPhoto!(firstEmpty) }} />}
+          </div>}
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex min-w-0 items-start gap-2">
@@ -584,7 +618,7 @@ export function ProfileTop({ name, nickname, code, photos = [], chips, meta, mor
         <h3 className="absolute right-3 top-3 z-[600] inline-flex items-center gap-1.5 rounded-full bg-card/92 px-3 py-1 text-xs font-bold shadow-sm"><MapPin className="size-4" aria-hidden />{seatTitle}</h3>
         {seat}
       </section>}
-      <Lightbox images={photos} index={view} onIndex={setView} onClose={() => setView(null)} />
+      <Lightbox images={pics} index={view} onIndex={setView} onClose={() => setView(null)} />
     </div>
   )
 }

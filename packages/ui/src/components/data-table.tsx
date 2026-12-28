@@ -2,7 +2,8 @@ import * as React from "react"
 import { cn } from "../lib/cn"
 import { useIsMobile } from "../lib/use-media"
 import { Skeleton, Empty } from "./feedback"
-import { ArrowUp } from "lucide-react"
+import { ArrowUp, Rows2, Rows3, Rows4 } from "lucide-react"
+import { DENSITIES, toDensity, type Density } from "../lib/kit093"
 import { TH, sortRows, nextSort, type SortState } from "./table"
 import { SwipeRow } from "./touch"
 
@@ -32,7 +33,7 @@ export type DataTableSwipe<T> = { label: string; icon?: React.ReactNode; onActio
  * phone (calls, tasks), prefer mode="rows": 2-line rows, ~8 per screen, instead of ~2 tall cards.
  * States: loading = skeleton rows, empty = Empty, error = inline retry. Always ship all three.
  */
-export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error, onRetry, emptyTitle = "ຍັງບໍ່ມີຂໍ້ມູນ", emptyHint, emptyAction, forceCards, mode = "auto", sort: sortProp, onSortChange, defaultSort = null, reveal = "stagger", skeletonRows = 4, stickyFirst, rowsLook = "cards", rowsAt = "phone", swipe, rowLabel }: {
+export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error, onRetry, emptyTitle = "ຍັງບໍ່ມີຂໍ້ມູນ", emptyHint, emptyAction, forceCards, mode = "auto", sort: sortProp, onSortChange, defaultSort = null, reveal = "stagger", skeletonRows = 4, stickyFirst, rowsLook = "cards", rowsAt = "phone", swipe, rowLabel, density, densityKey, rowMuted, changed }: {
   columns: Column<T>[]; rows: T[]; rowKey: (r: T) => string; onRowClick?: (r: T) => void; loading?: boolean
   error?: string | null; onRetry?: () => void; emptyTitle?: string
   /** 0.9.2: one muted line under the empty title, and the next step (a Button such as "+ ເພີ່ມຍາມ") so the empty table is not a dead end. */
@@ -55,8 +56,21 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error
   swipe?: DataTableSwipe<T>
   /** 0.9: mode="rows": accessible name of a tappable row (default: none). */
   rowLabel?: (r: T) => string
+  /**
+   * 0.9.3: desktop table row density: "comfortable" · "default" · "compact" (row height, padding and font move together;
+   * only with a mouse, touch screens keep 44 px rows). Controlled; or give densityKey to use the person's saved choice.
+   */
+  density?: Density
+  /** 0.9.3: read the density this person picked for this table (DensityPicker with the same key saves it). */
+  densityKey?: string
+  /** 0.9.3: true for rows that need no attention (staff who left, closed sites, finished shifts): the row fades to 55%, still readable and tappable. */
+  rowMuted?: (r: T) => boolean
+  /** 0.9.3: keys of rows that just changed after a background refresh (from useChanged): each plays one gold sweep. */
+  changed?: ReadonlySet<string>
 }) {
   const mobile = useIsMobile()
+  const [saved] = useDensity(densityKey)
+  const dens = density ?? saved
   const [own, setOwn] = React.useState<SortState>(defaultSort)
   const sort = sortProp !== undefined ? sortProp : own
   const setSort = (s: SortState) => { if (sortProp === undefined) setOwn(s); onSortChange?.(s) }
@@ -87,6 +101,8 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error
   }, [pinN, rows, columns])
   const stagger = reveal === "stagger" && arrived > 0
   const delay = (i: number): React.CSSProperties | undefined => (stagger ? { animationDelay: revealDelay(i) + "ms" } : undefined)
+  // 0.9.3: faded rows and the one-time "just changed" sweep, the same on every view (table, rows, cards)
+  const mark = (r: T) => ({ "data-muted": rowMuted?.(r) ? "" : undefined, "data-changed": changed?.has(rowKey(r)) ? "" : undefined })
   if (error) return <div role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm"><b className="text-destructive">{error}</b>{onRetry && <button onClick={onRetry} className="-my-3 ml-3 inline-flex min-h-11 items-center px-1 font-semibold underline">ລອງໃໝ່</button>}</div>
   if (loading) return <div className="space-y-2" aria-busy="true">{Array.from({ length: Math.max(1, skeletonRows) }, (_, i) => <Skeleton key={i} className={cn("w-full", compact ? "h-[4.5rem] rounded-xl" : "h-12")} />)}</div>
   if (rows.length === 0) return <Empty title={emptyTitle} hint={emptyHint} action={emptyAction} />
@@ -101,7 +117,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error
         <ul key={"a" + arrived} className={cn("grid grid-cols-[minmax(0,1fr)]", list ? "overflow-hidden rounded-xl border bg-card" : "gap-2")}>
           {sorted.map((r, i) => {
             const body = (
-              <div className={cn("flex w-full min-w-0 items-center gap-2 bg-card py-[3px] pl-3 pr-2", list ? "min-h-14" : "min-h-[4.5rem] rounded-xl border")}>
+              <div className={cn("flex w-full min-w-0 items-center gap-2 bg-card py-0.5 pl-3 pr-2", list ? "min-h-14" : "min-h-[4.5rem] rounded-xl border")}>
                 <div role={onRowClick ? "button" : undefined} tabIndex={onRowClick ? 0 : undefined} aria-label={onRowClick && rowLabel ? rowLabel(r) : undefined}
                   onClick={() => onRowClick?.(r)} onKeyDown={(e) => e.key === "Enter" && onRowClick?.(r)}
                   className={cn("flex min-h-[50px] min-w-0 flex-1 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", onRowClick && "cursor-pointer")}>
@@ -118,7 +134,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error
               </div>
             )
             return (
-              <li key={rowKey(r)} className={cn("min-w-0", list && i > 0 && "border-t", stagger && "vks-fade-up")} style={delay(i)}>
+              <li key={rowKey(r)} {...mark(r)} className={cn("vks-row min-w-0", list && i > 0 && "border-t", stagger && "vks-fade-up")} style={delay(i)}>
                 {swipe ? <SwipeRow className={list ? "rounded-none" : undefined} actionLabel={swipe.label} icon={swipe.icon} onAction={() => swipe.onAction(r)}>{body}</SwipeRow> : body}
               </li>
             )
@@ -129,7 +145,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error
     return (
       <ul key={"a" + arrived} className="grid grid-cols-[minmax(0,1fr)] gap-2">
         {sorted.map((r, i) => (
-          <li key={rowKey(r)} className={cn("min-w-0", stagger && "vks-fade-up")} style={delay(i)}>
+          <li key={rowKey(r)} {...mark(r)} className={cn("vks-row min-w-0", stagger && "vks-fade-up")} style={delay(i)}>
             <div role={onRowClick ? "button" : undefined} tabIndex={onRowClick ? 0 : undefined} onClick={() => onRowClick?.(r)} onKeyDown={(e) => e.key === "Enter" && onRowClick?.(r)}
               className={cn("flex min-h-[4.5rem] w-full min-w-0 items-center gap-3 rounded-xl border bg-card px-3 py-2", onRowClick && "vks-press cursor-pointer")}>
               <div className="min-w-0 flex-1 leading-normal">
@@ -154,7 +170,7 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error
       </div>}
       <ul key={(sort ? sort.key + sort.dir : "none") + arrived} className="space-y-2">
         {sorted.map((r, i) => (
-          <li key={rowKey(r)} className="vks-fade-up" style={{ animationDelay: (stagger ? revealDelay(i) : Math.min(i, 7) * 40) + "ms" }}>
+          <li key={rowKey(r)} {...mark(r)} className="vks-row vks-fade-up" style={{ animationDelay: (stagger ? revealDelay(i) : Math.min(i, 7) * 40) + "ms" }}>
             <div role={onRowClick ? "button" : undefined} tabIndex={onRowClick ? 0 : undefined} onClick={() => onRowClick?.(r)} onKeyDown={(e) => e.key === "Enter" && onRowClick?.(r)}
               className={cn("rounded-xl border bg-card p-3", onRowClick && "vks-press cursor-pointer")}>
               <div className="space-y-0.5 font-semibold">{top.map((c) => <div key={c.key}>{c.cell(r)}</div>)}</div>
@@ -169,13 +185,59 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, loading, error
   const pinCls = (ci: number, base: string) => ci < pinN ? cn(base, ci === pinN - 1 && PIN_EDGE) : undefined
   const pinStyle = (ci: number): React.CSSProperties | undefined => ci < pinN ? { left: pinLefts[ci] ?? 0 } : undefined
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div data-density={dens} className="vks-density overflow-x-auto rounded-xl border bg-card">
       <table ref={tableRef} className="w-full text-sm">
         <thead className="bg-bar text-bar-foreground"><tr>{columns.map((c, ci) => <TH key={c.key} align={c.align} style={pinStyle(ci)} className={cn(pinCls(ci, PIN_TH), c.className)} sortKey={c.sortValue ? c.key : undefined} sort={sort} onSort={setSort}>{c.header}</TH>)}</tr></thead>
         <tbody key={(sort ? sort.key + sort.dir : "none") + arrived} className="vks-rows">{sorted.map((r, i) => (
-          <tr key={rowKey(r)} onClick={() => onRowClick?.(r)} style={delay(i)} className={cn("group/tr border-t odd:bg-muted/30", onRowClick && "cursor-pointer hover:bg-accent")}>{columns.map((c, ci) => <td key={c.key} data-pin={ci < pinN ? "" : undefined} style={pinStyle(ci)} className={cn(c.align === "right" ? "text-right tabular-nums" : c.align === "center" ? "text-center" : undefined, "px-3 py-2.5", pinCls(ci, PIN_TD), ci < pinN && onRowClick && "group-hover/tr:bg-accent", c.className)}>{c.cell(r)}</td>)}</tr>))}
+          <tr key={rowKey(r)} {...mark(r)} onClick={() => onRowClick?.(r)} style={delay(i)} className={cn("vks-row group/tr border-t odd:bg-muted/30", onRowClick && "cursor-pointer hover:bg-accent")}>{columns.map((c, ci) => <td key={c.key} onClick={c.row === "action" ? (e) => e.stopPropagation() : undefined} data-pin={ci < pinN ? "" : undefined} style={pinStyle(ci)} className={cn(c.align === "right" ? "text-right tabular-nums" : c.align === "center" ? "text-center" : undefined, "px-3 py-2.5", pinCls(ci, PIN_TD), ci < pinN && onRowClick && "group-hover/tr:bg-accent", c.className)}>{c.cell(r)}</td>)}</tr>))}
         </tbody>
       </table>
+    </div>
+  )
+}
+const densityStore = new Map<string, Set<(d: Density) => void>>()
+/**
+ * 0.9.3: a person's row density for one table, saved on this device (localStorage "vks-density:<key>") and shared live
+ * between a DensityPicker and the DataTable with the same key. No key = "default" and nothing is saved.
+ */
+export function useDensity(key?: string): [Density, (d: Density) => void] {
+  const read = () => { if (!key) return "default" as Density; try { return toDensity(localStorage.getItem("vks-density:" + key)) } catch { return "default" as Density } }
+  const [d, setD] = React.useState<Density>(read)
+  React.useEffect(() => {
+    if (!key) return
+    setD(read())
+    const subs = densityStore.get(key) ?? new Set(); subs.add(setD); densityStore.set(key, subs)
+    return () => { subs.delete(setD) }
+  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
+  const set = React.useCallback((v: Density) => {
+    if (key) { try { localStorage.setItem("vks-density:" + key, v) } catch { /* private mode */ } densityStore.get(key)?.forEach((f) => f(v)) }
+    setD(v)
+  }, [key])
+  return [d, set]
+}
+
+const DENSITY_LABEL: Record<Density, string> = { comfortable: "ສະບາຍ", default: "ປົກກະຕິ", compact: "ແໜ້ນ" }
+const DENSITY_ICON: Record<Density, React.ReactNode> = { comfortable: <Rows2 />, default: <Rows3 />, compact: <Rows4 /> }
+/**
+ * Use above a desktop DataTable so each person picks how tight the rows are (ສະບາຍ · ປົກກະຕິ · ແໜ້ນ); give the table the
+ * same densityKey. Hidden on phones, where tables become cards. For page-wide filters use ControlRow instead.
+ */
+export function DensityPicker({ densityKey, value, onChange, className }: {
+  /** Saves the choice for this table (same key as the DataTable). */
+  densityKey?: string
+  /** Controlled instead of saved. */
+  value?: Density; onChange?: (d: Density) => void; className?: string }) {
+  const [saved, save] = useDensity(densityKey)
+  const cur = value ?? saved
+  return (
+    <div role="radiogroup" aria-label="ຄວາມແໜ້ນຂອງແຖວ" className={cn("hidden items-center gap-0.5 rounded-lg bg-muted p-0.5 md:inline-flex", className)}>
+      {DENSITIES.map((d) => (
+        <button key={d} type="button" role="radio" aria-checked={cur === d} title={DENSITY_LABEL[d]} aria-label={DENSITY_LABEL[d]}
+          onClick={() => { save(d); onChange?.(d) }}
+          className={cn("grid size-9 place-items-center rounded-md text-muted-foreground pointer-coarse:size-11 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4", cur === d && "bg-card text-foreground shadow-sm")}>
+          {DENSITY_ICON[d]}
+        </button>
+      ))}
     </div>
   )
 }

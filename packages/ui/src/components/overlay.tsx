@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { createPortal } from "react-dom"
 import { ChevronLeft, X } from "lucide-react"
 import { cn } from "../lib/cn"
+import { recedeOpen } from "../lib/recede"
 import { PANEL_SURFACE, PANEL_CLOSE, PANEL_DESKTOP } from "../lib/panel"
 
 /* ---- nesting: a picker opened inside an open Dialog/Sheet must not stack a 2nd sheet on top.
@@ -84,21 +85,41 @@ export const SheetDescription = DialogDescription
  * Use for the sliding panel of a Sheet; side = bottom / right / left / fullscreen. Pass footer for the sheet's buttons:
  * the body then scrolls on its own and the footer never leaves the screen. For a centred modal panel use DialogContent instead.
  */
-export function SheetContent({ className, side, children, footer, hideClose = false, onEscapeKeyDown, onInteractOutside, ...p }: React.ComponentProps<typeof D.Content> & VariantProps<typeof sheetVariants> & {
+export function SheetContent({ className, side, children, footer, hideClose = false, recede = false, onEscapeKeyDown, onInteractOutside, ...p }: React.ComponentProps<typeof D.Content> & VariantProps<typeof sheetVariants> & {
   /** 0.9.2: drop the corner ✕ when the content has its own close / back (Drawer). */
   hideClose?: boolean
   /** Buttons pinned to the bottom of the sheet (Apply / Cancel, "Show 12"). Only the body above them scrolls. */
   footer?: React.ReactNode
+  /** 0.9.3: side="bottom" only: the page behind steps back (scales to 92%, rounded top) while the sheet is open, like iOS. Off in lite mode and reduced motion. */
+  recede?: boolean
 }) {
   const { nest, onEsc, pushed, hostEl } = useNest(onEscapeKeyDown)
+  const recedes = recede && (side ?? "bottom") === "bottom"
+  // follow the panel's own open / closed state (it can stay mounted while it plays its exit, or with forceMount)
+  const [probe, setProbe] = React.useState<HTMLSpanElement | null>(null)
+  React.useEffect(() => {
+    const node = probe?.parentElement
+    if (!recedes || !node) return
+    let close: (() => void) | null = null
+    const sync = () => {
+      const open = node.getAttribute("data-state") !== "closed"
+      if (open && !close) close = recedeOpen()
+      else if (!open && close) { close(); close = null }
+    }
+    sync()
+    const mo = new MutationObserver(sync)
+    mo.observe(node, { attributes: true, attributeFilter: ["data-state"] })
+    return () => { mo.disconnect(); close?.() }
+  }, [recedes, probe])
   return (
     <D.Portal>
       <Overlay />
       <D.Content data-pushed={pushed || undefined} onEscapeKeyDown={onEsc} onInteractOutside={keepOpenForToast(onInteractOutside as (e: Event) => void)} className={cn(sheetVariants({ side }), "data-[pushed]:overflow-hidden", side !== "fullscreen" && side !== "right" && side !== "left" && "data-[pushed]:min-h-[min(34rem,85dvh)]", footer && "flex flex-col gap-0 overflow-hidden pb-0", className)} {...p}>
         <NestCtx.Provider value={nest}>
+          {recedes && <span ref={setProbe} hidden />}
           {side === "bottom" && <div aria-hidden className="vks-grabber" />}
           {footer ? <>
-            <div className="-mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-3">{children}</div>
+            <div className="-mx-5 min-h-0 flex-auto overflow-y-auto overscroll-contain px-5 pb-3">{children}</div>
             <div className="-mx-5 shrink-0 border-t bg-popover px-5 pt-3 pb-[max(0.25rem,env(safe-area-inset-bottom))]">{footer}</div>
           </> : children}
           {!hideClose && <D.Close aria-label="ປິດ" className={cn(PANEL_CLOSE, "vks-close hover:text-foreground")}><X className="size-4" /></D.Close>}

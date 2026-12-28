@@ -35,7 +35,7 @@ export function Facts({ rows = [], cols = "8rem", className, variant = "list", s
           {s.rows && s.rows.length > 0 && <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
             {s.rows.map(([k, v]) => <div key={k} className="contents"><dt className="whitespace-nowrap text-xs font-semibold leading-relaxed text-muted-foreground">{k}</dt><dd className="m-0 min-w-0 break-words">{empty(v) ? "—" : v}</dd></div>)}
           </dl>}
-          {s.lines && s.lines.length > 0 && <ul className="m-0 flex list-none flex-col gap-[3px] p-0">
+          {s.lines && s.lines.length > 0 && <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {s.lines.map(([k, v, off], j) => <li key={j} className={cn("flex min-w-0 items-baseline gap-1.5", off && "text-muted-foreground")}>
               <span className="min-w-0 break-words">{off ? <s>{k}</s> : k}</span>
               <i aria-hidden className="min-w-3 flex-[1_1_12px] -translate-y-1 border-b-[1.5px] border-dotted border-muted-foreground/45" />

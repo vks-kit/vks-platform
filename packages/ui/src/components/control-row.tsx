@@ -133,7 +133,7 @@ export function FilterPopover({ groups, value, onChange, label = "ກັ່ນ�
         const chosen = g.options.filter((o) => val.includes(o.value))
         return <div key={g.key} className="grid gap-2"><h4 className="text-sm font-semibold leading-normal">{g.title}</h4>
           <button type="button" data-fcb={g.key} aria-haspopup="listbox" onClick={() => setView(g.key)}
-            className="flex h-11 w-full items-center gap-2 rounded-xl border border-input bg-card px-3 text-left text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            className="flex h-11 w-full items-center gap-2 rounded-xl border border-input bg-card pl-3 pr-2.5 text-left text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <span className={cn("min-w-0 flex-1 truncate", chosen.length ? "font-semibold" : "text-muted-foreground")}>{chosen.length ? chosen.map((o, i) => <React.Fragment key={o.value}>{i ? ", " : ""}{o.label}</React.Fragment>) : "ທັງໝົດ"}</span>
             <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{chosen.length === 1 && chosen[0].count != null ? chosen[0].count : g.options.length + " ລາຍການ"}</span>
             <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" /></button></div>

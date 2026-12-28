@@ -14,7 +14,11 @@ import { domainDocs } from "./domain"
 import { kit080Docs } from "./kit080"
 import { kit093Docs } from "./kit093-docs"
 import { kit094Docs } from "./kit094-docs"
+import { motionDocs } from "./motion-docs"
 import { kit095Docs } from "./kit095-docs"
+import { kit096Docs } from "./kit096-docs"
+import { kit097Docs } from "./kit097-docs"
+import { kit098Docs } from "./kit098-docs"
 import { Introduction, Installation, Theming, Typography, Motion, MobileRules, LayoutRules, DesignThinking, Changelog } from "./guides"
 import { designThinkingMd } from "./design-thinking"
 import { ReportsGuide, FormsGuide } from "./pattern-guides"
@@ -38,7 +42,7 @@ export const guides: Guide[] = [
   { slug: "reports", name: "Reports (PDF & PPTX)", group: "Getting Started", badge: "New", desc: "House layout for PDF and PPTX reports: cover, KPI row, table, footer, and the Lao font settings each format needs.", page: ReportsGuide, md: reportsMd },
   { slug: "changelog", name: "Changelog", group: "Getting Started", desc: "What changed in each version.", page: Changelog },
 ]
-export const docs: Doc[] = [...actionDocs, ...formDocs, ...dateDocs, ...feedbackDocs, ...dataDocs, ...layoutDocs, ...heavyDocs, ...moreDocs, ...mobile2Docs, ...desktopDocs, ...kit061Docs, ...domainDocs, ...kit080Docs, ...kit093Docs, ...kit094Docs, ...kit095Docs]
+export const docs: Doc[] = [...motionDocs, ...actionDocs, ...formDocs, ...dateDocs, ...feedbackDocs, ...dataDocs, ...layoutDocs, ...heavyDocs, ...moreDocs, ...mobile2Docs, ...desktopDocs, ...kit061Docs, ...domainDocs, ...kit080Docs, ...kit093Docs, ...kit094Docs, ...kit095Docs, ...kit096Docs, ...kit097Docs, ...kit098Docs]
 
 export type Entry = { slug: string; name: string; group: Group; badge?: Doc["badge"]; desc: string }
 export const entries: Entry[] = [...guides, ...docs]

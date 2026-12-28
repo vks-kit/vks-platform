@@ -59,7 +59,7 @@ export const kit095Docs: Doc[] = [
   },
   {
     slug: "corners", name: "Squircle & concentric corners", group: "Data display", badge: "New",
-    desc: "Buttons, cards, fields and menus get squircle corners where the browser supports corner-shape (Chrome/Android); others keep the plain radius. Inside a padded box use inner radius = outer − padding.",
+    desc: "0.9.3: corners are the plain border-radius everywhere again (the 0.9.2 squircle corner-shape was removed). Inside a padded box still use inner radius = outer − padding (.vks-inner-r).",
     file: "packages/ui/src/styles/animations.css", importLine: 'import { Card, Button } from "@vks-kit/ui"   // .vks-squircle · .vks-inner-r',
     demo: CornersDemo,
     code: `<div className="vks-squircle rounded-[20px] p-3" style={{ "--r": "20px", "--p": "12px" }}>
@@ -67,7 +67,7 @@ export const kit095Docs: Doc[] = [
   <Button className="vks-inner-r">ເບິ່ງລາຍລະອຽດ</Button>   {/* 20 − 12 = 8 px */}
 </div>`,
     props: [
-      { name: ".vks-squircle", type: "class", desc: "corner-shape: squircle inside @supports. Already on Button, Card, fields and menus/selects/popovers." },
+      { name: ".vks-squircle", type: "class", desc: "0.9.3: no effect (kept so old markup still builds). Corners are the plain border-radius." },
       { name: ".vks-inner-r", type: "class", desc: "border-radius = var(--r) − var(--p) (min 4 px). Set --r and --p on the parent." },
     ],
     notes: ["Same radius inside and out pinches the gap at the corners; that is the one thing to avoid."],

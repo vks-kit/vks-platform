@@ -22,6 +22,8 @@ import { Share2, Pencil, Phone, Trash2, Heart, Shield, AlertTriangle, CheckCircl
 import { BarSeries, LineSeries, Donut, Sparkline, ScatterSeries, RadarSeries, RadialBars, ComboSeries, Heatmap, DateGrid, LatencyTimeline, AttendanceBoard } from "@vks-kit/ui/charts"
 import { MapView } from "@vks-kit/ui/map"
 import { Kanban, SortableList, type KanbanCard } from "@vks-kit/ui/kanban"
+import { AlreadyHereDemo, AnimatedListDemo, StepSlideDemo } from "../../docs/src/docs/motion-docs"
+import { SortDemo } from "../../docs/src/docs/kit080-heavy"
 import { QrScanner, PhotoCapture, CaptureStamp, stampPhoto, stampTime } from "@vks-kit/ui/scan"
 import { fmtKip, fmtKipShort, t, setLang, getLang } from "@vks-kit/core"
 import { DataDemo } from "../../docs/src/docs/more"
@@ -30,6 +32,9 @@ import { SectionCardDemo, RadioCardsDemo, TimelineIconDemo, StickyColDemo, Phone
 import { HrBoard } from "../../docs/src/docs/kit092-board"
 import { SeatPickerDemo, CoverageCalendarDemo, MatchCardDemo, IdDocsDemo, SeatTicketDemo, ProfileTopDemo, ReportHubDemo } from "../../docs/src/docs/kit094-hr"
 import { SwapSaveDemo, SwapBitsDemo, RevealDemo, CornersDemo, ShimmerDemo, DissolveDemo, MorphDemo, PopDemo, StackDemo, FabActionsDemo } from "../../docs/src/docs/kit095"
+import { TopProgressDemo, FitTextDemo, SearchBusyDemo, HideNavDemo, TouchSizeDemo, BlurImageDemo, EarlyUploadDemo, DangerLeftDemo, TextWrapDemo, SwipeTabsDemo } from "../../docs/src/docs/kit096"
+import { NoFlashDemo, ToastPauseDemo, DeadZoneDemo, AnchorDemo, BadgePopDemo, DensityDemo, BadgeIconDemo, SoftSettingsDemo, FieldCheckDemo } from "../../docs/src/docs/kit097"
+import { SlideConfirmDemo, RecedeDemo, CardMorphDemo, ToastProgressDemo, AvatarTagsDemo, SearchCollapsedDemo, SweepDemo, ChangedDemo, InsightDemo, RecapDemo, EmptyDoneDemo, RowMutedDemo, OpticalPadDemo, OpticalChevronDemo, OpticalNudgeDemo } from "../../docs/src/docs/kit098"
 import { PersonPickerDemo, ProgressFooterDemo, SidePaneDialogDemo, ControlRowDemo, EmptyGapDemo, ListManagerDemo, AmountChecklistDemo, TenureTrackDemo } from "../../docs/src/docs/kit093"
 
 function FieldsGallery() {
@@ -261,9 +266,13 @@ export function More() {
             </div>
           </div>
         </Sec>
+        <KitMovement />
         <BusinessKit />
         <Kit080 />
         <Kit090 />
+        <Kit093YouTube />
+        <Kit093Creators />
+        <Kit093Shares />
         <Kit092Motion />
         <KitHr />
         <DomainKit />
@@ -642,6 +651,84 @@ function DomainKit() {
   </Sec>
 }
 
+/** 0.9.3 (part 2): the 9 gaps from Charles Liu + Design Motion. */
+function KitMovement() {
+  const T = ({ title, children }: { title: string; children: React.ReactNode }) => <div className="min-w-0 rounded-2xl border bg-card p-4"><h3 className="mb-3 text-sm font-bold">{title}</h3>{children}</div>
+  return <Sec id="kit-movement" title="Movement: gliding list, step slide, drag to order, numbers, copy, details">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+      <T title="New · AnimatedList (sort, filter, delete, undo)"><AnimatedListDemo /></T>
+      <T title="New · StepSlide (also inside Wizard)"><StepSlideDemo /></T>
+      <T title="Already in the kit · SortableList (drag to order)"><SortDemo /></T>
+      <T title="Already in the kit · NumberTicker, CopyButton, Accordion"><AlreadyHereDemo /></T>
+    </div>
+  </Sec>
+}
+
+function Kit093YouTube() {
+  const T = ({ id, title, children }: { id: string; title: string; children: React.ReactNode }) => (
+    <Card data-k093y={id} className="min-w-0"><CardHeader><CardTitle className="text-base">{title}</CardTitle></CardHeader><CardContent className="grid min-w-0 gap-3">{children}</CardContent></Card>
+  )
+  return <Sec id="kit-0-9-3-youtube" title="0.9.3 · From 15 YouTube design videos: slide to confirm, sheet recede, card → page morph, upload progress toast, avatar name tags, collapsed search, sweep border, what changed, insight line, shift recap, all-done state, faded rows">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+      <T id="y1" title="1 · SlideConfirm"><SlideConfirmDemo /></T>
+      <T id="y2" title="2 · Sheet recede"><RecedeDemo /></T>
+      <T id="y3" title="3 · useCardMorph"><CardMorphDemo /></T>
+      <T id="y4" title="4 · toast.progress"><ToastProgressDemo /></T>
+      <T id="y5" title="5 · AvatarGroup name tags"><AvatarTagsDemo /></T>
+      <T id="y6" title="6 · SearchBox collapsed"><SearchCollapsedDemo /></T>
+      <T id="y7" title="7 · SweepBorder"><SweepDemo /></T>
+      <T id="y8" title="8 · useChanged + ChangeDot"><ChangedDemo /></T>
+      <T id="y9" title="9 · Insight"><InsightDemo /></T>
+      <T id="y10" title="10 · ShiftRecap"><RecapDemo /></T>
+      <T id="y11" title="11 · Empty tone=done"><EmptyDoneDemo /></T>
+      <T id="y12" title="12 · DataTable rowMuted"><RowMutedDemo /></T>
+      <T id="o1" title="Optical · Button icon-side padding"><OpticalPadDemo /></T>
+      <T id="o2" title="Optical · Dropdown chevrons"><OpticalChevronDemo /></T>
+      <T id="o3" title="Optical · Button / Fab optical nudge"><OpticalNudgeDemo /></T>
+    </div>
+  </Sec>
+}
+
+function Kit093Creators() {
+  const T = ({ id, title, children }: { id: string; title: string; children: React.ReactNode }) => (
+    <Card data-k093c={id} className="min-w-0"><CardHeader><CardTitle className="text-base">{title}</CardTitle></CardHeader><CardContent className="grid min-w-0 gap-3">{children}</CardContent></Card>
+  )
+  return <Sec id="kit-0-9-3-creators" title="0.9.3 · From two creators: no-flash dark mode, toast line pause, table density, status icons, soft settings rows, no hover dead zones, anchor offset, calmer badge pop, errors after blur">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+      <T id="c1" title="1 · themeScript (no white flash)"><NoFlashDemo /></T>
+      <T id="c2" title="2 · Toast line pauses in the background"><ToastPauseDemo /></T>
+      <T id="c6" title="6 · DataTable density + DensityPicker"><DensityDemo /></T>
+      <T id="c7" title="7 · Badge icon"><BadgeIconDemo /></T>
+      <T id="c8" title="8 · SettingsSection soft rows"><SoftSettingsDemo /></T>
+      <T id="c9" title="9 · useFieldCheck"><FieldCheckDemo /></T>
+      <T id="c3" title="3 · No hover dead zones"><DeadZoneDemo /></T>
+      <T id="c5" title="5 · Calmer badge pop"><BadgePopDemo /></T>
+      <T id="c4" title="4 · Anchors clear the sticky header"><AnchorDemo /></T>
+    </div>
+  </Sec>
+}
+
+/** 0.9.3: the 12 ideas from the shared reels (8 and 11 are vks-guard advice, shown in the docs). */
+function Kit093Shares() {
+  const T = ({ id, title, children }: { id: string; title: string; children: React.ReactNode }) => (
+    <Card data-k093={id} className="min-w-0"><CardHeader><CardTitle className="text-base">{title}</CardTitle></CardHeader><CardContent className="grid min-w-0 gap-3">{children}</CardContent></Card>
+  )
+  return <Sec id="kit-0-9-3" title="0.9.3 · Feel fast + small screens: top progress, busy search, blur-up photo, early upload, big numbers fit, nav hides on scroll, 44 px on touch, swipe tabs, Delete away from Save, text wrap">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+      <T id="s1" title="1 · TopProgress"><TopProgressDemo /></T>
+      <T id="s3" title="3 · SearchBox busy"><SearchBusyDemo /></T>
+      <T id="s6" title="6 · BlurImage"><BlurImageDemo /></T>
+      <T id="s7" title="7 · useEarlyUpload"><EarlyUploadDemo /></T>
+      <T id="s2" title="2 · FitText (KpiHero, StatCard, KpiStrip)"><FitTextDemo /></T>
+      <T id="s4" title="4 · BottomNav hideOnScroll"><HideNavDemo /></T>
+      <T id="s5" title="5 · 44 px on touch screens"><TouchSizeDemo /></T>
+      <T id="s12" title="12 · Tabs swipeable"><SwipeTabsDemo /></T>
+      <T id="s9" title="9 · FormActions: Delete away from Save"><DangerLeftDemo /></T>
+      <T id="s10" title="10 · Text wrap"><TextWrapDemo /></T>
+    </div>
+  </Sec>
+}
+
 /** 0.9.2: high-craft transitions (from the reel review): 1-8, 10, 11 + squircle corners. */
 function Kit092Motion() {
   const T = ({ id, title, children }: { id: string; title: string; children: React.ReactNode }) => (
@@ -720,6 +807,7 @@ function KitHr() {
       <T id="d1" title="D1 SeatPicker (site → shift → post · free / taken / planned · 2-shift rule hook)"><SeatPickerDemo /></T>
       <T id="d2" title="D2 CoverageCalendar (counts · ± · change dots · day popup)"><CoverageCalendarDemo /></T>
       <T id="d6" title="D6 ProfileTop (photo card · contacts · current seat)"><ProfileTopDemo /></T>
+      <T id="d6e" title="D6 ProfileTop · 0.9.3 photo controls (camera · empty slot · switch · ⊕)"><ProfileTopDemo edit /></T>
       <T id="d5" title="D5 SeatTicket (move ticket next to the map · where now)"><SeatTicketDemo /></T>
     </div>
     <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">

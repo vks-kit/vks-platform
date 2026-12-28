@@ -1,12 +1,12 @@
 {
   "name": "@vks-kit/core",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@vks-kit/types": "^0.9.2"
+    "@vks-kit/types": "^0.9.3"
   },
   "files": [
     "src"

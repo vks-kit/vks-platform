@@ -3,7 +3,9 @@ import { Dialog as D } from "radix-ui"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import { cn } from "../lib/cn"
 
-export type LightboxImage = { src: string; caption?: string; thumb?: string }
+export type LightboxImage = { src: string; caption?: string; thumb?: string
+  /** 0.9.3: a tiny preview (data URL or ~1 KB image) shown blurred at once while the thumbnail loads. */
+  preview?: string }
 
 /**
  * iOS Photos-style viewer.
@@ -92,7 +94,7 @@ export function Lightbox({ images, index, onIndex, onClose }: { images: Lightbox
   )
 }
 
-/** Thumbnail grid that opens a Lightbox. Handy default for evidence photos on a report. */
+/** Thumbnail grid that opens a Lightbox. Handy default for evidence photos on a report. 0.9.3: photos fade in over a blurred preview (BlurImage). */
 export function PhotoGrid({ images, className, cols = 3 }: { images: LightboxImage[]; className?: string; cols?: 2 | 3 | 4 }) {
   const [i, setI] = React.useState<number | null>(null)
   const grid = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" }[cols]
@@ -101,11 +103,38 @@ export function PhotoGrid({ images, className, cols = 3 }: { images: LightboxIma
       <div className={cn("grid gap-1.5", grid, className)}>
         {images.map((im, k) => (
           <button key={k} onClick={() => setI(k)} className="vks-press group relative aspect-square overflow-hidden rounded-xl bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <img src={im.thumb ?? im.src} alt={im.caption ?? ""} loading="lazy" className="size-full object-cover transition-transform duration-500 ease-[var(--ease-ios)] group-hover:scale-105" />
+            <BlurImage src={im.thumb ?? im.src} preview={im.preview} alt={im.caption ?? ""} loading="lazy" className="size-full" imgClassName="group-hover:scale-105" />
           </button>
         ))}
       </div>
       <Lightbox images={images} index={i} onIndex={setI} onClose={() => setI(null)} />
     </>
+  )
+}
+
+/**
+ * Use for a photo that may load slowly (patrol evidence on 3G): a tiny preview, or a muted box when there is none, shows
+ * at once, softly blurred, and the real photo fades in over it in 280 ms. Lite mode: no blur, fade only. PhotoGrid uses it.
+ * For a person's picture use Avatar instead; for a full-screen viewer use Lightbox instead.
+ */
+export function BlurImage({ src, preview, alt = "", className, imgClassName, onLoad, onError, ...p }: Omit<React.ComponentProps<"img">, "src" | "alt" | "className"> & {
+  /** The real photo. Empty string = not known yet (the preview / muted box stays). */
+  src: string
+  /** Tiny preview (data URL, thumbnail already in cache, ~1 KB image). Optional. */
+  preview?: string
+  alt?: string; className?: string
+  /** Classes for the real <img> (object-fit, hover scale). */
+  imgClassName?: string
+}) {
+  const ref = React.useRef<HTMLImageElement>(null)
+  const [loaded, setLoaded] = React.useState(false)
+  React.useLayoutEffect(() => { const im = ref.current; setLoaded(!!im && im.complete && im.naturalWidth > 0) }, [src])
+  return (
+    <span className={cn("relative block overflow-hidden bg-muted", className)}>
+      {preview && <img aria-hidden src={preview} alt="" draggable={false} className="vks-blur-prev absolute inset-0 size-full scale-110 object-cover" />}
+      {src && <img ref={ref} src={src} alt={alt} data-loaded={loaded} {...p}
+        onLoad={(e) => { setLoaded(true); onLoad?.(e) }} onError={(e) => { setLoaded(true); onError?.(e) }}
+        className={cn("vks-blur-img relative block size-full object-cover", imgClassName)} />}
+    </span>
   )
 }

@@ -4,7 +4,8 @@ import { cn } from "../lib/cn"
 import { haptics } from "@vks-kit/core"
 import { useIndicator, Indicator } from "../lib/use-indicator"
 import { Logo, BRAND } from "./logo"
-import { PageBoundary } from "./feedback"
+import { PageBoundary, TopProgress } from "./feedback"
+import { nextScrollHide, type ScrollHide } from "../lib/kit093"
 import { Sheet, SheetContent, SheetTitle, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "./overlay"
 import { UserChip } from "./data-display"
 import { docTitleText } from "../lib/actions"
@@ -27,9 +28,9 @@ function useRail(collapsed: boolean | undefined, defaultCollapsed: boolean, onCh
   return [value, set] as const
 }
 
-/** The signed-in person: shown under the sidebar as a button that opens the profile page, and as the phone's last tab. */
+/** The signed-in person: shown under the sidebar as a button that opens the settings page (SettingsPage with me, systems and onSignOut), and as the phone's last tab. There is no separate profile page. */
 export type ShellProfile = {
-  /** Page id of the profile page (theme, sign out); passed to onNavigate. */
+  /** Page id of the settings page (who I am, display, other systems, sign out); passed to onNavigate. */
   id: string; name: string; sub?: string; src?: string
   /** Phone tab label and icon. Default ຂ້ອຍ + a person icon. */
   label?: string; icon?: React.ReactNode
@@ -52,7 +53,7 @@ function useNavDirection(items: NavItem[], active: string) {
  * Every page sits in a PageBoundary: a crash or a page file that will not load shows "reload", never a white screen.
  * 0.6: desktopHeader={false} drops the top bar on desktop too; profile={{ id, name, sub }} builds the sidebar user button.
  */
-export function AppShell({ items, active, onNavigate, title = "VKS", header, children, fab, user, collapsible = true, phoneHeader = true, phoneProfile, desktopHeader = true, profile }: {
+export function AppShell({ items, active, onNavigate, title = "VKS", header, children, fab, user, collapsible = true, phoneHeader = true, phoneProfile, desktopHeader = true, profile, loading, hideNavOnScroll }: {
   items: NavItem[]; active: string; onNavigate: (id: string) => void; title?: string
   header?: React.ReactNode; children: React.ReactNode; fab?: React.ReactNode; user?: React.ReactNode
   /** Desktop rail can shrink to icons. Default true. */
@@ -74,10 +75,14 @@ export function AppShell({ items, active, onNavigate, title = "VKS", header, chi
   desktopHeader?: boolean
   /**
    * 0.6: the signed-in person in one prop. Desktop: a button under the sidebar (avatar, name, sub line, chevron) that
-   * opens the profile page and shows as current there. Phone: the profile page becomes the last bottom tab (ຂ້ອຍ).
+   * opens the settings page (SettingsPage) and shows as current there. Phone: the settings page becomes the last bottom tab (ຂ້ອຍ).
    * Replaces building your own user button + phoneProfile; user and phoneProfile still win when given.
    */
   profile?: ShellProfile
+  /** 0.9.3: true while the page's data loads: a thin gold TopProgress bar runs along the top (hidden for loads under 150 ms). */
+  loading?: boolean
+  /** 0.9.3: phone bottom nav steps aside while you scroll down a long page and comes back when you scroll up. */
+  hideNavOnScroll?: boolean
 }) {
   const dir = useNavDirection(items, active)
   const tab = phoneProfile ?? (profile ? { id: profile.id, label: profile.label ?? "ຂ້ອຍ", icon: profile.icon ?? <UserRound /> } : undefined)
@@ -85,7 +90,7 @@ export function AppShell({ items, active, onNavigate, title = "VKS", header, chi
   const userSlot = user ?? (profile ? <ProfileButton profile={profile} active={active === profile.id} onOpen={() => onNavigate(profile.id)} /> : undefined)
   const showHeader = !!header && (phoneHeader || desktopHeader)
   return (
-    <div className="flex min-h-dvh overflow-x-clip bg-background">
+    <div data-recede-root="" className="flex min-h-dvh overflow-x-clip bg-background">
       <Sidebar items={items} active={active} onNavigate={onNavigate} title={title} user={userSlot} collapsible={collapsible} persist className="hidden md:flex" />
       <div className="relative flex min-w-0 flex-1 flex-col overflow-x-clip">
         {showHeader && <header className={cn(!phoneHeader && "max-md:hidden", !desktopHeader && "md:hidden", "vks-glass sticky top-0 z-30 flex items-center gap-3 border-b border-border/60 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] shadow-[0_10px_24px_-22px_rgb(20_23_61/.6)] md:px-6")}>
@@ -94,17 +99,18 @@ export function AppShell({ items, active, onNavigate, title = "VKS", header, chi
         <main key={active} className={cn("flex-1 p-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-6", dir === "back" ? "vks-page-back" : "vks-page-fwd")}><PageBoundary resetKey={active}>{children}</PageBoundary></main>
       </div>
       {fab}
-      <BottomNav items={phoneItems} active={active} onNavigate={onNavigate} className="md:hidden" />
+      <BottomNav items={phoneItems} active={active} onNavigate={onNavigate} hideOnScroll={hideNavOnScroll} className="md:hidden" />
+      <TopProgress active={!!loading} />
     </div>
   )
 }
 
-/** The user button under the sidebar: opens the profile page; collapses with the rail (avatar only). */
+/** The user button under the sidebar: opens the settings page; collapses with the rail (avatar only). */
 function ProfileButton({ profile, active, onOpen }: { profile: ShellProfile; active: boolean; onOpen: () => void }) {
   return (
-    <button type="button" onClick={() => { haptics.tap(); onOpen() }} aria-label={profile.name + " · " + (profile.label ?? "ໂປຣໄຟລ໌")} aria-current={active ? "page" : undefined}
+    <button type="button" onClick={() => { haptics.tap(); onOpen() }} aria-label={profile.name + " · " + (profile.label ?? "ຕັ້ງຄ່າ")} aria-current={active ? "page" : undefined}
       className={cn("vks-press flex min-h-12 w-full min-w-0 items-center gap-2 rounded-xl px-1 text-left hover:bg-bar-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold", active && "bg-bar-foreground/10")}>
-      <UserChip className="vks-rail-fade min-w-0 flex-1 [&_.text-muted-foreground]:text-bar-foreground/70" name={profile.name} sub={profile.sub} src={profile.src} />
+      <UserChip className="vks-rail-user min-w-0 flex-1 [&_.text-muted-foreground]:text-bar-foreground/70" name={profile.name} sub={profile.sub} src={profile.src} />
       <ChevronRight aria-hidden className="vks-rail-fade size-4 shrink-0 opacity-60" />
     </button>
   )
@@ -145,8 +151,9 @@ export function Sidebar({ items, active, onNavigate, title, user, className, col
             const btn = (
               <button key={i.id} style={{ ["--i" as string]: k } as React.CSSProperties} aria-label={mini ? i.label : undefined}
                 onClick={() => { haptics.tap(); setPop(i.id + Date.now()); onNavigate(i.id) }} aria-current={on ? "page" : undefined}
-                className={cn("vks-nav-item vks-press relative z-10 flex h-11 w-full items-center gap-3 whitespace-nowrap rounded-xl px-3.5 text-sm font-semibold transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold",
+                className={cn("vks-nav-item vks-press relative z-10 flex h-11 w-full items-center gap-3 whitespace-nowrap rounded-xl px-3.5 text-sm font-semibold transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold after:absolute after:inset-x-0 after:top-full after:h-1 after:content-['']",
                   on ? "opacity-100" : "opacity-70 hover:opacity-100")}>
+                {/* 0.9.3: the ::after fills the 4 px gap below, so the hover never drops out between links (no dead zone) */}
                 <span className={cn("vks-nav-icon vks-nav-glow relative shrink-0 [&_svg]:size-5", on && "text-gold")}>
                   <span key={pop?.startsWith(i.id) ? pop : i.id} className={cn("block", pop?.startsWith(i.id) && "vks-icon-pop")}>{i.icon}</span>
                   {!!i.badge && <span aria-hidden className="vks-rail-dot absolute -right-1 -top-1 size-2.5 rounded-full bg-gold ring-2 ring-bar" />}
@@ -184,8 +191,11 @@ export function SidebarSheet({ open, onOpenChange, onNavigate, ...p }: Omit<Side
   )
 }
 
-/** Frosted tab bar. Rises in on first paint; the active icon sits on a pill that springs across; the icon bounces when tapped. */
-export function BottomNav({ items, active, onNavigate, className }: { items: NavItem[]; active: string; onNavigate: (id: string) => void; className?: string }) {
+/** Frosted tab bar. Rises in on first paint; the active icon sits on a pill that springs across; the icon bounces when tapped. 0.9.3: hideOnScroll. */
+export function BottomNav({ items, active, onNavigate, className, hideOnScroll }: { items: NavItem[]; active: string; onNavigate: (id: string) => void; className?: string
+  /** 0.9.3: slide away after scrolling down 48 px, back on any scroll up. Never on short pages or while a sheet/dialog locks the page. */
+  hideOnScroll?: boolean }) {
+  const hidden = useHideOnScroll(!!hideOnScroll, active)
   const [more, setMore] = React.useState(false)
   const [bounce, setBounce] = React.useState<string | null>(null)
   const shown = items.length > 5 ? items.slice(0, 4) : items
@@ -205,7 +215,7 @@ export function BottomNav({ items, active, onNavigate, className }: { items: Nav
   )
   return (
     <>
-      <nav ref={ref} aria-label="main" className={cn("vks-glass vks-nav-up fixed inset-x-0 bottom-0 z-40 flex border-t border-border/60 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(20_23_61/.25)]", className)}>
+      <nav ref={ref} aria-label="main" data-hidden={hidden || undefined} className={cn("vks-glass vks-nav-up vks-nav-hide fixed inset-x-0 bottom-0 z-40 flex border-t border-border/60 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(20_23_61/.25)]", className)}>
         <Indicator box={box} anim={anim} className="rounded-full bg-[linear-gradient(180deg,color-mix(in_oklab,var(--gold)_22%,transparent),color-mix(in_oklab,var(--gold)_10%,transparent))] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--gold)_35%,transparent)]" />
         <span aria-hidden className="vks-hairline pointer-events-none absolute inset-x-0 top-0 opacity-60" />
         {shown.map((i) => btn(i, () => onNavigate(i.id), active === i.id))}
@@ -221,6 +231,26 @@ export function BottomNav({ items, active, onNavigate, className }: { items: Nav
   )
 }
 
+/** 0.9.3: BottomNav hideOnScroll. Shows again on a new page (key) and whenever the page is locked by a sheet or dialog. */
+function useHideOnScroll(on: boolean, key: string) {
+  const [hidden, setHidden] = React.useState(false)
+  React.useEffect(() => {
+    setHidden(false)
+    if (!on || typeof window === "undefined") return
+    let st: ScrollHide = { y: window.scrollY, hidden: false }, raf = 0
+    const tick = () => {
+      raf = 0
+      if (document.body.hasAttribute("data-scroll-locked")) return
+      st = nextScrollHide(st, window.scrollY, document.documentElement.scrollHeight - window.innerHeight)
+      setHidden(st.hidden)
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick) }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => { window.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf) }
+  }, [on, key])
+  return hidden
+}
+
 const FAB_POS = "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 md:hidden"
 const FAB_LOOK = "flex h-14 items-center justify-center gap-2 rounded-full bg-primary bg-[image:linear-gradient(180deg,rgb(255_255_255/.14),transparent_55%)] text-primary-foreground ring-2 ring-gold/70 ring-offset-2 ring-offset-background shadow-[0_14px_30px_-10px_rgb(20_23_61/.65),inset_0_1px_0_rgb(255_255_255/.22)] dark:bg-gold dark:text-gold-foreground dark:ring-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-6"
 /** 0.9.2: one extra action on the Fab (speed dial). */
@@ -230,10 +260,12 @@ export type FabAction = { label: string; icon: React.ReactNode; onClick: () => v
  * 0.9.2: actions = 2-3 more actions that stretch out of the button like drops (goo filter on the full tier, plain slide in lite);
  * the + turns into ×, a tap outside or Escape closes. Only when the main action really has siblings (Scan / Report / Call).
  */
-export function Fab({ icon = <Plus />, label, onClick, extended, actions, className }: { icon?: React.ReactNode; label: string; onClick?: () => void; extended?: boolean; actions?: FabAction[]; className?: string }) {
+export function Fab({ icon = <Plus />, label, onClick, extended, actions, className, optical }: { icon?: React.ReactNode; label: string; onClick?: () => void; extended?: boolean; actions?: FabAction[]; className?: string
+  /** 0.9.3: nudge a lopsided icon toward where it looks centred (same as Button optical). */
+  optical?: "play" | "down" | "send" | "right" }) {
   const [open, setOpen] = React.useState(false)
   if (!actions?.length) return (
-    <button aria-label={label} onClick={() => { haptics.tap(); onClick?.() }}
+    <button aria-label={label} data-optical={optical} onClick={() => { haptics.tap(); onClick?.() }}
       className={cn("vks-press vks-bounce-in", FAB_POS, FAB_LOOK, extended ? "px-5 font-bold" : "w-14", className)}>{icon}{extended && <span>{label}</span>}</button>
   )
   const drop = (i: number): React.CSSProperties => ({ transform: open ? "translate3d(0," + -(i + 1) * 64 + "px,0)" : "none", transitionDelay: open ? i * 40 + "ms" : "0ms" })

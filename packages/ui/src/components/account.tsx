@@ -61,7 +61,7 @@ export type ProfileSection = { title?: string; rows: ProfileRow[] }
 export type ProfileQuickAction = { icon: React.ReactNode; label: string; onPress?: () => void }
 
 /**
- * Use for an employee or account profile page: two columns on a desktop (identity card + sections), one stacked column on a phone.
+ * Use for the record of somebody else (an employee, a guard); for the signed-in person use SettingsPage with me instead (the profile button opens settings). Layout: two columns on a desktop (identity card + sections), one stacked column on a phone.
  * For a single avatar + name line use UserChip instead.
  */
 export function ProfileView({ name, role, code, src, status, stats, sections, onSignOut, signOutLabel = "ອອກຈາກລະບົບ", actions, className, flush, variant = "banner", quickActions }: {

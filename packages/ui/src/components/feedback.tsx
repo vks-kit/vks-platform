@@ -41,12 +41,16 @@ export function OfflineBanner({ queued = 0, syncing = false, variant = "bar", cl
   )
 }
 /** Use for an empty list or "no results" state (icon orb + title + hint + optional action). size="sm" drops the dashed frame for use inside menus and lists. For an error or warning message use Alert instead; DataTable already shows its own empty state. */
-export function Empty({ title, hint, icon, action, size = "md", className }: { title: string; hint?: React.ReactNode; icon?: React.ReactNode; action?: React.ReactNode; size?: "md" | "sm"; className?: string }) {
-  const sm = size === "sm"
+export function Empty({ title, hint, icon, action, size = "md", tone = "empty", className }: { title: string; hint?: React.ReactNode; icon?: React.ReactNode; action?: React.ReactNode; size?: "md" | "sm"
+  /** 0.9.3: "done" = the list is empty because the work is finished (all checkpoints scanned, all paid): green orb, the check
+   *  pops once, no dashed frame. Put the next step in hint ("ຮອບຕໍ່ໄປ 02:00"). Default "empty". */
+  tone?: "empty" | "done"; className?: string }) {
+  const sm = size === "sm", done = tone === "done"
   return (
-    <div className={cn("vks-empty flex flex-col items-center text-center leading-normal", sm ? "gap-1.5 px-4 py-6" : "gap-2 rounded-xl border border-dashed p-8", className)}>
+    <div data-tone={done ? "done" : undefined} role={done ? "status" : undefined} className={cn("vks-empty flex flex-col items-center text-center leading-normal", sm ? "gap-1.5 px-4 py-6" : cn("gap-2 rounded-xl p-8", !done && "border border-dashed"), className)}>
       <span aria-hidden className={cn("vks-empty-orb relative grid shrink-0 place-items-center rounded-full text-muted-foreground", sm ? "mb-1 size-11 [&_svg]:size-5" : "mb-2 size-16 [&_svg]:size-7")}>
-        {icon ?? <Inbox />}
+        {done && <span className="vks-empty-halo" />}
+        {icon ?? (done ? <Check strokeWidth={3} className="relative" /> : <Inbox />)}
       </span>
       <p className={cn("font-semibold", sm && "text-sm")}>{title}</p>
       {hint && <p className={cn("max-w-xs text-muted-foreground", sm ? "text-xs" : "text-sm")}>{hint}</p>}
@@ -101,3 +105,41 @@ export function LiveDot({ className }: { className?: string }) {
   return <span className={cn("vks-ripple relative inline-block size-3 rounded-full bg-success", className)} />
 }
 export { Check }
+
+/**
+ * Use for a thin gold bar at the very top of the page while data loads: it runs to 70% fast, creeps, and finishes when
+ * active turns false, so a 3 s server call feels shorter. Loads under `delay` ms show nothing. AppShell loading={…} renders
+ * it for you. For a blocking wait use ProgressHUD instead; for a known percent use Progress instead; for the list itself use
+ * Skeleton (or cached rows) instead.
+ */
+export function TopProgress({ active, delay = 150, label = "ກຳລັງໂຫລດ", className }: {
+  /** true while the request runs. */
+  active: boolean
+  /** ms before the bar appears; fast answers never flash it. Default 150. */
+  delay?: number
+  /** Accessible name of the progress bar. */
+  label?: string; className?: string
+}) {
+  const [bar, setBar] = React.useState<{ x: number; ms: number; done?: boolean } | null>(null)
+  React.useEffect(() => {
+    const t: ReturnType<typeof setTimeout>[] = []
+    if (active) {
+      t.push(setTimeout(() => {
+        setBar({ x: 0, ms: 0 })
+        t.push(setTimeout(() => setBar({ x: 0.7, ms: 600 }), 20))
+        t.push(setTimeout(() => setBar({ x: 0.94, ms: 9000 }), 640))
+      }, delay))
+    } else {
+      setBar((b) => (b ? { x: 1, ms: 200, done: true } : null))
+      t.push(setTimeout(() => setBar(null), 520))
+    }
+    return () => t.forEach(clearTimeout)
+  }, [active, delay])
+  if (!bar) return null
+  return (
+    <div role="progressbar" aria-label={label} aria-busy={!bar.done} className={cn("pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px]", className)}>
+      <span data-done={bar.done || undefined} className="vks-topbar block h-full origin-left rounded-r-full bg-gold"
+        style={{ transform: `scaleX(${bar.x})`, transitionDuration: `${bar.ms}ms, 300ms` }} />
+    </div>
+  )
+}

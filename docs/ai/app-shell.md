@@ -23,10 +23,10 @@ const nav: NavItem[] = [
   { id: "tasks", label: "ວຽກ", icon: <ClipboardList />, badge: 3 },
   …
 ]
-// 0.6 recommended: no top bar anywhere; the person under the sidebar opens the profile page
+// 0.6 recommended: no top bar anywhere; the person under the sidebar opens the settings page (SettingsPage)
 <AppShell items={nav} active={page} onNavigate={setPage} title="VKS"
   phoneHeader={false} desktopHeader={false}
-  profile={{ id: "profile", name: me.full_name, sub: me.code }}
+  profile={{ id: "me", name: me.full_name, sub: me.code }}   // page "me" = <SettingsPage config={{ me, systems, onSignOut }} />
   fab={<Fab label="ເພີ່ມ" onClick={add} />}>
   {content}
 </AppShell>
@@ -54,7 +54,7 @@ const nav: NavItem[] = [
 | phoneHeader | boolean | true | false = no top bar on a phone (the bottom nav is the frame). Use it when the bar would only repeat the app name, the date or the nav. |
 | phoneProfile | NavItem |  | Phone only: adds the profile page as the last bottom-nav tab (desktop opens it from the user chip). e.g. { id: "profile", label: "ຂ້ອຍ", icon: <UserRound /> }. |
 | desktopHeader | boolean | true | 0.6: false = no top bar on desktop either. The sidebar and each page's PageHeader already say where you are (rule No top bar). |
-| profile | ShellProfile |  | 0.6: { id, name, sub?, src?, label?, icon? }. Desktop: a button under the sidebar that opens the profile page (current while you are on it). Phone: the profile page as the last bottom tab (ຂ້ອຍ). Replaces a hand-made user button + phoneProfile. |
+| profile | ShellProfile |  | 0.6: { id, name, sub?, src?, label?, icon? }. Desktop: a button under the sidebar that opens the settings page, SettingsPage (current while you are on it). Phone: the settings page as the last bottom tab (ຂ້ອຍ). Replaces a hand-made user button + phoneProfile. |
 
 ## Notes
 

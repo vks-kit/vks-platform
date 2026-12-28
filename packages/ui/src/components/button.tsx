@@ -23,7 +23,13 @@ export const buttonVariants = cva(
         destructive: "vks-btn-solid bg-destructive text-destructive-foreground [--vks-btn-glow:color-mix(in_oklab,var(--destructive)_55%,transparent)]",
       },
       // h-11 = 44 px: minimum comfortable touch target for guards on phones
-      size: { default: "h-11 px-5", sm: "h-11 px-4 md:h-9 md:px-3 md:rounded-lg", lg: "h-12 px-6 text-base", icon: "size-11" },
+      // 0.9.3 optical: the side with an icon gets ~20% less padding (the icon's own empty space makes up the rest)
+      size: {
+        default: "h-11 px-5 data-[icon-start]:pl-4 data-[icon-end]:pr-4",
+        sm: "h-11 px-4 md:pointer-fine:h-9 md:px-3 md:rounded-lg data-[icon-start]:pl-3 data-[icon-end]:pr-3 md:data-[icon-start]:pl-2.5 md:data-[icon-end]:pr-2.5",
+        lg: "h-12 px-6 text-base data-[icon-start]:pl-5 data-[icon-end]:pr-5",
+        icon: "size-11",
+      },
     },
     defaultVariants: { variant: "default", size: "default" },
   },
@@ -41,14 +47,33 @@ export interface ButtonProps extends React.ComponentProps<"button">, VariantProp
    */
   disabledReason?: string | null
   onBlockedPress?: (reason: string) => void
+  /**
+   * 0.9.3: nudge a lopsided icon toward where it LOOKS centred (round or square icon-only buttons, Fab):
+   * "play" a little right, "down" (download, tray) a little up, "send" (paper plane) up-right, "right" (arrow) a little right.
+   */
+  optical?: "play" | "down" | "send" | "right"
 }
+
+/** 0.9.3 optical alignment: an icon child is an element with no children of its own (<Save />, <svg …/>), not a <span>label</span>. */
+function isIconChild(c: React.ReactNode): boolean {
+  return React.isValidElement(c) && c.type !== "br" && (c.props as { children?: unknown }).children == null
+}
+/** Which ends of a button's content are icons next to a label: those sides get less padding. Icon-only content counts as neither. */
+export function iconSides(children: React.ReactNode): { start: boolean; end: boolean } {
+  const a = React.Children.toArray(children).filter((c) => !(typeof c === "string" && !c.trim()))
+  if (a.length < 2) return { start: false, end: false }
+  return { start: isIconChild(a[0]), end: isIconChild(a[a.length - 1]) }
+}
+/** An app that sets its own padding keeps it (a data-attribute rule would otherwise outrank it). */
+const OWN_PAD = /(^|\s|:)(p|px|pl|pr|ps|pe)-/
 /** Use for any clickable action (44 px tall, loading spinner built in). variant="action" for scan/save/done, "destructive" for delete. For a button that stays pressed use Toggle instead; for an icon-only row action use size="icon"; for a floating main action on phones use Fab instead. */
-export function Button({ className, variant, size, asChild, loading, disabled, disabledReason, onBlockedPress, children, onClick, spinner = "overlay", ...props }: ButtonProps) {
+export function Button({ className, variant, size, asChild, loading, disabled, disabledReason, onBlockedPress, children, onClick, spinner = "overlay", optical, ...props }: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button"
-  if (asChild) return <Comp className={cn(buttonVariants({ variant, size }), className)} onClick={onClick} {...props}>{children}</Comp>
+  if (asChild) return <Comp className={cn(buttonVariants({ variant, size }), className)} onClick={onClick} data-optical={optical} {...props}>{children}</Comp>
   const blocked = !!disabledReason && !disabled && !loading
+  const sides = size === "icon" || OWN_PAD.test(className ?? "") ? { start: false, end: false } : iconSides(children)
   return (
-    <Comp className={cn(buttonVariants({ variant, size }), loading && spinner === "overlay" && "relative", blocked && "opacity-55", className)} disabled={disabled || loading} aria-busy={loading || undefined}
+    <Comp data-icon-start={sides.start || undefined} data-icon-end={sides.end || undefined} data-optical={optical} className={cn(buttonVariants({ variant, size }), loading && spinner === "overlay" && "relative", blocked && "opacity-55", className)} disabled={disabled || loading} aria-busy={loading || undefined}
       aria-disabled={blocked || undefined} title={blocked ? disabledReason! : props.title}
       onClick={(e: React.MouseEvent<HTMLButtonElement>) => { if (blocked) { e.preventDefault(); onBlockedPress?.(disabledReason!); return } onClick?.(e) }} {...props}>
       {loading && spinner === "inline" && <Loader2 className="vks-spin" aria-hidden />}

@@ -12,6 +12,11 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [Performance tiers](docs/ai/performance.md): High-end vs low-end phone mode. Lite drops blur, looping motion and heavy shadows. Exports: PerfProvider, initPerf, PerfToggle, usePerf
 - [Instant data](docs/ai/instant-data.md): Pages open instantly on a second visit: cached data paints at once, refreshes in the background; Back keeps filters and scroll. Exports: useData, prefetchData, invalidateData, mutateData, peekData, useScrollRestore, useStickyState
 - [Hover effects](docs/ai/hover-effects.md): Premium mouse effects for desktop: spotlight, edge trace and 3D tilt on cards, mouse parallax, a sliding row highlight, icon nudge and a cursor ring for landing pages. Phones, lite mode and reduced motion get none of it. Exports: HoverFx, Parallax, ParallaxLayer, SlideHighlight, CursorRing, usePointerVars
+- [44 px on touch screens](docs/ai/touch-size.md): Small buttons and pickers used to drop to 36 px on any screen 768 px or wider, including touch tablets. They now stay 44 px on every touch screen; only a mouse (pointer: fine) gets the compact size. Exports: Button
+- [Text wrap](docs/ai/text-wrap.md): theme.css now gives headings text-wrap: balance and paragraphs text-wrap: pretty, so a heading or short note does not end with one word alone on a line. Lao keeps breaking at word edges; line height stays ≥ 1.5. Exports: 
+- [Dark mode without the white flash](docs/ai/theme-no-flash.md): themeScript() returns a tiny script for the top of index.html that applies the saved theme before anything draws, so a night-shift guard in dark mode never sees a white flash on open or reload. ThemeProvider now also switches before paint. Exports: ThemeProvider, themeScript
+- [Anchors clear the sticky header](docs/ai/anchor-offset.md): Anything with an id gets scroll-margin-top, so jumping to a section (On this page, report section links, scroll to the first error) stops below a sticky header instead of under it. Exports: 
+- [Optical alignment](docs/ai/optical-alignment.md): Centred by the numbers is not centred to the eye: an icon carries empty space in its box, and lopsided shapes (play, download, arrows) have their weight off to one side. Three kit-wide fixes: a Button with an icon at one end gets less padding on that side (automatic), dropdown chevrons sit 10 px from the edge, and optical= nudges a lopsided icon in an icon-only button or Fab toward where it looks centred. Exports: Button, IconButton, Fab
 
 ## Actions
 
@@ -22,6 +27,8 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [Button group](docs/ai/button-group.md): Joined buttons for a small set of related actions or views. Exports: ButtonGroup
 - [Contact actions](docs/ai/contact-actions.md): Round WhatsApp (real logo, green) and call buttons next to a phone number. WhatsApp only for a Lao mobile (020 / 030), never a landline; nothing for a do-not-call person. A click never opens the row. Exports: ContactActions, WhatsAppIcon, whatsappUrl, telUrl, laMobileDigits
 - [Submit button (form actions)](docs/ai/submit-button.md): The save button of a React 19 form action: it reads useFormStatus() itself, so it spins, keeps its width and blocks a second tap while <form action> runs. No pending state of your own. Exports: SubmitButton
+- [useEarlyUpload](docs/ai/early-upload.md): Starts uploading a photo the moment it is picked, so the wait happens while the guard types the note. Save then only waits for what is left (often nothing). Each file has progress for FileItem; removing one aborts it. Exports: useEarlyUpload
+- [SlideConfirm](docs/ai/slide-confirm.md): Slide to confirm, for actions that cannot be taken back and must not fire from a stray tap: send SOS, clock out, submit an inspection. Drag the knob to the end; let go early and it springs back; a still tap nudges it to show the way. It buzzes on confirm, spins while onConfirm runs, and springs back if it throws. Exports: SlideConfirm
 
 ## Form
 
@@ -51,6 +58,9 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [EmptyGap & GapJump](docs/ai/empty-gap.md): Optional fields that may stay empty: a dashed amber edge with 'ຍັງວ່າງ · ຕື່ມພາຍຫຼັງໄດ້', and one footer button that jumps to the next empty field (required first). Exports: EmptyGap, GapJump, gapOrder, GapItem
 - [ListManager](docs/ai/list-manager.md): Settings list editor: ↑ ↓ order, rename in place, on / off switch, delete only when unused (in use = switch off), locked system items, an add row. Exports: ListManager, listNameError, listDeleteBlock, moveItem, ListItem
 - [AmountChecklist](docs/ai/amount-checklist.md): Suggested amounts confirmed row by row: ✓ ຫັກ / ✗ ບໍ່ຫັກ, inline amount, per-day stepper, rows added by hand, total, and a required reason when it differs from the suggestion. Exports: AmountChecklist, amountRow, amountTotal, amountSuggested, amountDiffers, amountNote, emptyAmountValue, AmountItem, AmountValue
+- [SearchBox busy](docs/ai/search-busy.md): While a server search runs the search icon turns into a spinner, a thin gold line sweeps under the field and an optional line says what is being searched, so nobody types again or thinks nothing matched. Exports: SearchBox
+- [useFieldCheck (errors at the right moment)](docs/ai/field-check.md): No red while someone is still typing: the message shows after they leave the field or press Save, then follows the value live so it disappears the moment it is fixed. checkFields() checks a whole form on submit. Exports: useFieldCheck, checkFields
+- [SearchBox collapsed](docs/ai/search-collapsed.md): SearchBox collapsed: a 44 px magnifier in a small phone header; tap it and the field grows out of it and takes focus. Esc, or leaving it empty, shrinks it back. onOpenChange lets the header hide its title while searching. Exports: SearchBox
 
 ## Dates
 
@@ -78,6 +88,12 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [SwapText & IconSwap](docs/ai/swap-text.md): A label or icon that changes state in place: the new one slides (text) or pops (icon) out of a soft blur. SubmitButton uses it for ບັນທຶກ → ກຳລັງບັນທຶກ… → ບັນທຶກແລ້ວ. Exports: SwapText, IconSwap, SubmitButton
 - [Reveal (skeleton → content)](docs/ai/reveal.md): When data replaces a skeleton, the rows come into focus one after another, 40 ms apart, first 8 only, instead of one hard cut. Exports: Reveal
 - [ShimmerText](docs/ai/shimmer-text.md): A light band sweeps across words that mean 'working now' (ກຳລັງ sync…). SyncStatus uses it while syncing. Exports: ShimmerText
+- [TopProgress](docs/ai/top-progress.md): A thin gold bar along the very top while data loads: it runs to 70% fast, creeps, then finishes when the data lands. A 3 s server call feels shorter than a spinner in the middle. Loads under 150 ms show nothing. Exports: TopProgress
+- [Toast countdown pauses in the background](docs/ai/toast-pause.md): Sonner already stops a toast's timer while the app is hidden (another tab, WhatsApp). The kit's thin countdown line now pauses with it, so a guard who comes back sees the message and a line that still matches. Exports: Toaster, toast
+- [Calmer badge entrance](docs/ai/badge-pop.md): Count badges (nav, sidebar) and the toast icon used to grow from nothing and overshoot to 125%. They now fade in from 60% in 240 ms with no bounce, as the motion rules ask. Exports: BottomNav, Sidebar
+- [toast.progress](docs/ai/toast-progress.md): One toast that shows how far a batch has got ("3 / 8" and a thin gold bar), updated in place by calling again with the same id, and that turns into the success toast (with its buzz) when done reaches total. On slow 3G a guard can see the upload is moving instead of sending again. Exports: toast
+- [ShiftRecap](docs/ai/shift-recap.md): A small win at the end of a shift or patrol round: a gold ring closes on done / total, up to 3 facts rise in, and an optional streak ("ເຂົ້າກະກົງເວລາ 14 ມື້ຕິດ") gives a reason to be on time tomorrow. Show it once after clock-out. Exports: ShiftRecap
+- [Empty tone="done"](docs/ai/empty-done.md): When a list is empty because the work is finished (all checkpoints scanned, all paid), it should not look like "no data": a green orb, the check pops once, no dashed frame, and the next step as the hint. Exports: Empty
 
 ## Overlays
 
@@ -96,9 +112,12 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [Context menu](docs/ai/context-menu.md): Desktop-first: right-click menu (long-press works on phones but nobody discovers it, so give phones a visible ⋯ Menu or ActionSheet). Right-click (or long-press) menu with icons, shortcuts, sub-menus and a red destructive item. Exports: ContextMenu
 - [Share image](docs/ai/share-image.md): A picture people send on (receipt, client card, certificate): you draw it on a canvas, the popup shows it sized to the screen with no scrolling and gives Download + copy + share, or Save + Send on WhatsApp on a phone. Exports: ShareImageDialog, fitText, loadFonts, loadImage
 - [Expand card](docs/ai/expand-card.md): A card that opens into its own screen as one object (the iOS App Store card) and folds back into the same spot. With cover, the card is the foot of a coloured header that grows to full size while the body is revealed. Phone: full screen; desktop: a centred panel over a dimmed page. Exports: ExpandCard, insetClip
+- [FormActions: Delete away from Save](docs/ai/danger-left.md): On desktop a destructive rare action (more: [{ destructive: true }]) now sits at the far left of the footer, so a red Delete is never a few pixels from Save. The phone layout (⋯ sheet) is unchanged. Exports: FormActions
+- [Sheet recede](docs/ai/sheet-recede.md): SheetContent recede: while a bottom sheet is open the page behind steps back (92%, rounded top, black around it), like iOS, so it is clear the sheet sits on top. The page is held at its scroll position, so the bottom nav and sticky header stay put. Exports: Sheet, SheetTrigger, SheetContent
 
 ## Data display
 
+- [AnimatedList](docs/ai/animated-list.md): A short list whose rows glide when sorted or filtered, slide away when removed and come back on undo. Exports: AnimatedList, leavingRows, AnimatedListProps
 - [Card](docs/ai/card.md): The basic box. White on light, navy-ink on dark. Exports: Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter
 - [Data table](docs/ai/data-table.md): A table on desktop that turns into cards on a phone when there are more than 4 columns. Loading, error and empty states built in. Exports: DataTable, revealDelay, Column, DataTableSwipe
 - [Table](docs/ai/table.md): Plain table parts with a navy header. Every column can sort: pass sortKey + sort + onSort to TH. Exports: Table, THead, TBody, TR, TH, TD
@@ -120,17 +139,27 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [Guard ID badge](docs/ai/guard-id-badge.md): A guard's ID card on screen and in print (85.6 mm wide): VKS logo, photo, name, staff ID, role, posted site, status and a QR slot. Exports: GuardIdBadge, GuardIdStatus
 - [TenureTrack](docs/ai/tenure-track.md): Start → ◆ milestone → last day bar with gap / early / extra spans, ≤ 4 labels packed by measuring so they never overlap, long tenure compressed behind a break mark. Exports: TenureTrack, tenureScale, packLabels, TenurePoint, TenureSpan
 - [CardStack](docs/ai/card-stack.md): A few alerts sit as one compact pile and fan out into a list on hover or keyboard focus; on touch a tap toggles it. Exports: CardStack
-- [Squircle & concentric corners](docs/ai/corners.md): Buttons, cards, fields and menus get squircle corners where the browser supports corner-shape (Chrome/Android); others keep the plain radius. Inside a padded box use inner radius = outer − padding. Exports: Card, Button
+- [Squircle & concentric corners](docs/ai/corners.md): 0.9.3: corners are the plain border-radius everywhere again (the 0.9.2 squircle corner-shape was removed). Inside a padded box still use inner radius = outer − padding (.vks-inner-r). Exports: Card, Button
+- [FitText (big numbers)](docs/ai/fit-text.md): A big number that must stay on one line, such as ₭125,000,000 on a 375 px phone: it never wraps and shrinks just enough to fit; the unit beside it keeps its size. KpiHero, KpiStrip and StatCard use it. Exports: FitText
+- [BlurImage](docs/ai/blur-image.md): A photo that may load slowly (patrol evidence on 3G): a tiny preview, or a muted box, shows at once, softly blurred, and the real photo fades in over it. PhotoGrid uses it (LightboxImage.preview). Exports: BlurImage
+- [Table density + DensityPicker](docs/ai/table-density.md): Desktop DataTable rows in three sizes, ສະບາຍ · ປົກກະຕິ · ແໜ້ນ: row height, padding and font move together. DensityPicker saves each person's choice per table on the device; the table with the same densityKey follows it at once. Exports: DataTable, DensityPicker, useDensity
+- [Badge icon (status without colour)](docs/ai/badge-icon.md): Badge icon adds one shape per status (✓ ✕ clock i ★ –), so colour-blind staff, and anyone in bright sun, can tell ອະນຸມັດແລ້ວ from ຖືກປະຕິເສດ. Word the label as a state, not a verb. Exports: Badge
+- [AvatarGroup name tags](docs/ai/avatar-tags.md): AvatarGroup tags: hover (mouse), focus or tap (phone) an avatar and it lifts while a small tilted name tag springs up, with an optional post. A supervisor sees who is on shift without opening it. Exports: AvatarGroup
+- [SweepBorder](docs/ai/sweep-border.md): A light runs round the border of the ONE card that matters (an open SOS, a new feature) a few times, then rests as a tinted edge. Transform only. One per screen at most. Exports: SweepBorder
+- [useChanged](docs/ai/use-changed.md): Shows what just changed after a background refresh. useChanged compares each load with the last; DataTable changed= gives those rows one soft gold glow, and ChangeDot marks them until the person has looked. Nothing is marked on the first load. Exports: useChanged, ChangeDot, DataTable
+- [Insight](docs/ai/insight.md): One sentence under a chart, KPI or table that says what the numbers mean and what to do next, with one action. The dashboards people remember do this; the app writes the sentence, the kit gives it one calm look. Exports: Insight
+- [DataTable rowMuted](docs/ai/row-muted.md): Rows that need no attention (staff who left, closed sites, finished shifts) fade to 55%, still readable and tappable, so the active ones stand out. Works in table, rows and cards view. Pair with a Badge for the status. Exports: DataTable
 
 ## Layout & navigation
 
+- [StepSlide](docs/ai/step-slide.md): The Wizard's slide for step windows you build yourself: forward comes from the right, back from the left. Exports: StepSlide
 - [App shell](docs/ai/app-shell.md): Whole-app frame. Navy sidebar on desktop, bottom nav + FAB on a phone. One breakpoint: 768 px. Pages slide in the direction you moved and a gold bar sweeps the header. Exports: AppShell, Fab, NavItem, ShellProfile
 - [Sidebar](docs/ai/sidebar.md): Navy rail. The active pill springs between items with a gold edge and a glow behind the icon; icons pop when clicked; the logo spins in once. Collapses to a 72 px icon rail with tooltips. Exports: Sidebar, SidebarSheet
 - [Bottom nav & FAB](docs/ai/bottom-nav.md): 56 px tall tabs above the phone's home bar. The FAB sits above it on the right. Exports: BottomNav, Fab
 - [Page header](docs/ai/page-header.md): Title, subtitle and actions. Actions hide on a phone: put the main one in the FAB. Exports: PageHeader, LargeTitleBar, docTitleText
 - [Login card](docs/ai/login-card.md): Compact centred sign-in card with the logo shine, for simple apps and phones. For a full-page split-screen login with a brand panel use LoginScreen instead. Exports: LoginCard
 - [Login screen](docs/ai/login-screen.md): Premium full-page sign-in (for the compact centred card use LoginCard instead). Desktop: navy aurora brand panel with feature list beside the form. Phone: logo on top, form centred, safe-area padding. Exports: LoginScreen
-- [Profile view](docs/ai/profile-view.md): Employee / account profile. Desktop: sticky identity card on the left, grouped settings on the right. Phone: an iOS-contact-style header (big avatar, round call / message / edit buttons) edge to edge, then one stacked column. Exports: ProfileView, ProfileSection, ProfileRow, ProfileQuickAction
+- [Profile view](docs/ai/profile-view.md): Record of an employee or a guard (for the signed-in person use SettingsPage: the profile button opens settings). Desktop: sticky identity card on the left, grouped settings on the right. Phone: an iOS-contact-style header (big avatar, round call / message / edit buttons) edge to edge, then one stacked column. Exports: ProfileView, ProfileSection, ProfileRow, ProfileQuickAction
 - [Wizard](docs/ai/wizard.md): Multi-step form with a step bar. Long forms on a phone should always be a wizard. Exports: Wizard, gapState, StepGaps
 - [Step progress](docs/ai/step-progress.md): Compact 'Step 2 of 4' bar for long phone forms where the full wizard header won't fit. Exports: StepProgress
 - [Bottom toolbar](docs/ai/bottom-toolbar.md): Frosted row of actions for the current screen. Actions, not places (that is BottomNav). Exports: BottomToolbar
@@ -140,6 +169,11 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [Scroll area](docs/ai/scroll-area.md): Thin overlay scrollbar that matches the theme on Windows desktops. Exports: ScrollArea
 - [Fade crop](docs/ai/fade-crop.md): Show the top of something long and let its foot fade out instead of cutting it at a random line. A mask, so it fades into any background in both themes. expandable adds one ເບິ່ງທັງໝົດ button. Exports: FadeCrop
 - [ControlRow & FilterPopover](docs/ai/control-row.md): The one control row of a list page (lead · search · quick chips · ກັ່ນຕອງ · count · ⋯) and the filter popover: ≤ 6 options = chips, 7+ = a searchable list pushed inside, a bottom sheet under 768 px. Exports: ControlRow, FilterPopover, activeFilterCount, filterUsesChips, FilterGroup, FilterOption, FilterValue
+- [BottomNav hideOnScroll](docs/ai/hide-nav-on-scroll.md): On a phone the bottom bar steps aside while you scroll down a long list (more rows on screen) and comes back on any scroll up. AppShell hideNavOnScroll turns it on for the app. Exports: AppShell, BottomNav
+- [Tabs swipeable](docs/ai/swipe-tabs.md): On a touch screen, swipe the panel left/right to move to the next/previous tab; the new panel slides in from that side. The thumb no longer has to reach the tab row at the top. Exports: Tabs, TabsList, TabsTrigger, TabsContent
+- [No hover dead zones](docs/ai/dead-zones.md): Sidebar links (and underline tabs) sit 4 px apart; the hover used to drop out in every gap. Each link's hit area now reaches across the gap with an invisible ::after, so the pointer is always on a link. Looks identical. Exports: Sidebar, TabsList, TabsTrigger
+- [SettingsSection soft rows](docs/ai/soft-settings.md): Settings cards no longer draw a full-strength line under the header and between every row. Rows are split by one faint line (7%) inset to the text; borders stay for inputs, focus and selection. Exports: SettingsSection, SettingsRow
+- [useCardMorph](docs/ai/card-morph.md): Card → page: the tapped card grows into the header of the page it opens (browser View Transitions), so on a phone you never lose which card you tapped. Name the card and the header the same with morphName(id). Browsers without View Transitions, lite mode and reduced motion just switch pages. Exports: useCardMorph, morphName
 
 ## Mobile & touch
 

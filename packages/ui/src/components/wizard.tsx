@@ -20,7 +20,18 @@ const GAP_CHIP: Record<GapTone, string> = { danger: "bg-destructive/12 text-dest
 /** The small state chip used by the rail and by StepProgress. */
 function GapChip({ g, tried, className }: { g?: StepGaps; tried?: boolean; className?: string }) {
   const s = gapState(g, tried)
-  return <span data-slot="gap-chip" data-tone={s.tone} className={cn("inline-flex w-max max-w-full items-center whitespace-nowrap rounded-full px-[7px] text-xs font-bold leading-relaxed", GAP_CHIP[s.tone], className)}>{s.text}</span>
+  return <span data-slot="gap-chip" data-tone={s.tone} className={cn("inline-flex w-max max-w-full items-center whitespace-nowrap rounded-full px-2 text-xs font-bold leading-relaxed", GAP_CHIP[s.tone], className)}>{s.text}</span>
+}
+
+/**
+ * Use around the content of a step, page or month that you change yourself (a hand-built step window): going forward
+ * slides it in from the right, going back from the left. For dots, Back and Next as well use Wizard instead.
+ */
+export function StepSlide({ step, children, className }: { step: number; children: React.ReactNode; className?: string }) {
+  const [at, setAt] = React.useState({ step, back: false })   // the direction belongs to the step, not to the last render
+  if (at.step !== step) setAt({ step, back: step < at.step })
+  const back = at.step === step ? at.back : step < at.step
+  return <div data-slot="step-slide" className={cn("overflow-hidden", className)}><div key={step} className={back ? "vks-step-prev" : "vks-step-next"}>{children}</div></div>
 }
 
 /**
@@ -41,8 +52,6 @@ export function Wizard({ steps, step, onStep, onFinish, canNext = true, finishLa
 }) {
   const last = step === steps.length - 1
   if (layout === "rail") return <WizardRail {...{ steps, step, onStep, onFinish, canNext, finishLabel, nextLabel, backLabel, busy, children, className, gaps, tried, railTitle }} />
-  const prev = React.useRef(step), dir = step >= prev.current ? "next" : "prev"
-  React.useEffect(() => { prev.current = step }, [step])
   const pct = steps.length > 1 ? step / (steps.length - 1) : 1
   return (
     <div className={cn("space-y-5", className)}>
@@ -70,7 +79,7 @@ export function Wizard({ steps, step, onStep, onFinish, canNext = true, finishLa
           })}
         </ol>
       </div>
-      <div className="overflow-hidden"><div key={step} className={dir === "next" ? "vks-step-next" : "vks-step-prev"}>{children}</div></div>
+      <StepSlide step={step}>{children}</StepSlide>
       <div className="flex justify-between gap-2">
         <Button variant="outline" disabled={step === 0 || busy} onClick={() => onStep(step - 1)}>{backLabel}</Button>
         <Button variant={last ? "action" : "default"} disabled={!canNext} loading={busy} onClick={() => (last ? onFinish() : onStep(step + 1))}>{last ? finishLabel : nextLabel}</Button>
@@ -84,8 +93,6 @@ function WizardRail({ steps, step, onStep, onFinish, canNext, finishLabel, nextL
   busy?: boolean; children: React.ReactNode; className?: string; gaps?: (StepGaps | undefined)[]; tried?: boolean; railTitle: string
 }) {
   const last = step === steps.length - 1
-  const prev = React.useRef(step), dir = step >= prev.current ? "next" : "prev"
-  React.useEffect(() => { prev.current = step }, [step])
   const states = steps.map((_, i) => gapState(gaps?.[i], tried))
   const left = (gaps ?? []).reduce((n, g) => n + (g?.missing ?? 0) + (g?.empty ?? 0), 0)
   const done = states.filter((s) => s.done).length
@@ -111,7 +118,7 @@ function WizardRail({ steps, step, onStep, onFinish, canNext, finishLabel, nextL
       </nav>
       <div className="min-w-0 space-y-5">
         <StepProgress className="md:hidden" step={step + 1} total={steps.length} label={steps[step]} gaps={gaps?.[step]} tried={tried} />
-        <div className="overflow-hidden"><div key={step} className={dir === "next" ? "vks-step-next" : "vks-step-prev"}>{children}</div></div>
+        <StepSlide step={step}>{children}</StepSlide>
         <div className="flex justify-between gap-2">
           <Button variant="outline" disabled={step === 0 || busy} onClick={() => onStep(step - 1)}>{backLabel}</Button>
           <Button variant={last ? "action" : "default"} disabled={!canNext} loading={busy} onClick={() => (last ? onFinish() : onStep(step + 1))}>{last ? finishLabel : nextLabel}</Button>

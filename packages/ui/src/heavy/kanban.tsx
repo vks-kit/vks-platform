@@ -23,8 +23,10 @@ export type KanbanCard = { id: string; column: string; title: string; meta?: str
   /** 0.9: id of a group inside the column (day buckets: today / tomorrow / later), see Kanban groups. */
   group?: string }
 export type KanbanMove = { id: string; from: string; to: string; card: KanbanCard }
-export type KanbanGroup = { id: string; title: string; /** marks the head (gold dot), e.g. today */ accent?: boolean }
-export type KanbanColumn = { id: string; title: string; tone?: KanbanTone }
+export type KanbanGroup = { id: string; /** "" = a bucket with no head (cards pinned above the first head) */ title: string; /** marks the head (gold dot), e.g. today */ accent?: boolean }
+export type KanbanColumn = { id: string; title: string; tone?: KanbanTone
+  /** 0.9.3: a panel at the top of the column, above its cards (not a card: no drag, not counted), e.g. a summary with a button. */
+  top?: React.ReactNode }
 
 const DOT: Record<KanbanTone, string> = { muted: "bg-muted-foreground/50", primary: "bg-primary", warning: "bg-warning", success: "bg-success", destructive: "bg-destructive" }
 const EDGE: Record<KanbanTone | "gold", string> = { muted: "before:bg-muted-foreground/40", primary: "before:bg-primary", warning: "before:bg-warning", success: "before:bg-success", destructive: "before:bg-destructive", gold: "before:bg-gold" }
@@ -146,15 +148,17 @@ function Column({ col, cards, onAdd, onOpen, emptyLabel, addLabel, groups }: { c
   return (
     <section ref={setNodeRef} aria-label={col.title}
       className={cn("flex w-[82%] max-w-[20rem] shrink-0 snap-start flex-col rounded-2xl bg-muted/60 p-2 transition-[box-shadow,background-color] duration-200 md:w-auto md:max-w-none",
+        col.tone === "destructive" && "bg-destructive/5 ring-1 ring-inset ring-destructive/25",   // 0.9.3: a "problem" column (overdue) is tinted
         isOver && "bg-muted ring-2 ring-primary/40")}>
       <header className="flex items-center gap-2 px-2 pb-2 pt-1">
         <span className={cn("size-2 rounded-full", DOT[col.tone ?? "muted"])} />
         <h3 className="min-w-0 flex-1 truncate text-sm font-bold leading-normal">{col.title}</h3>
         <span key={cards.length} className="vks-badge-pop min-w-6 rounded-full bg-background px-2 py-0.5 text-center text-xs font-semibold tabular-nums text-muted-foreground">{cards.length}</span>
       </header>
+      {col.top && <div className="mb-2">{col.top}</div>}
       <SortableContext items={cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
         <div className="flex min-h-24 flex-1 flex-col gap-2">
-          {groupCards(cards, groups).map((b, bi) => <React.Fragment key={b.group?.id ?? "_" + bi}>{b.group && <GroupHead g={b.group} n={b.cards.length} />}{b.cards.map((c) => <Card key={c.id} card={c} onOpen={onOpen} />)}</React.Fragment>)}
+          {groupCards(cards, groups).map((b, bi) => <React.Fragment key={b.group?.id ?? "_" + bi}>{b.group?.title && <GroupHead g={b.group} n={b.cards.length} />}{b.cards.map((c) => <Card key={c.id} card={c} onOpen={onOpen} />)}</React.Fragment>)}
           {cards.length === 0 && (
             <div className={cn("grid min-h-24 flex-1 place-items-center rounded-[8px] border-2 border-dashed px-3 text-center text-xs leading-normal text-muted-foreground transition-colors",
               isOver ? "border-primary/50 bg-primary/5" : "border-border")}>{emptyLabel}</div>
@@ -301,7 +305,8 @@ function KanbanPhone(props: KanbanProps) {
       <div ref={track} onScroll={onScroll} className="-mx-1 flex snap-x snap-mandatory items-start overflow-x-auto px-1 [scrollbar-width:none]">
         {columns.map((c) => { const list = cards.filter((k) => k.column === c.id)
           return <section key={c.id} aria-label={c.title} className="w-full shrink-0 snap-center space-y-2 px-0.5 pb-2">
-            {groupCards(list, groups).map((b, bi) => <React.Fragment key={b.group?.id ?? "_" + bi}>{b.group && <GroupHead g={b.group} n={b.cards.length} />}
+            {c.top}
+            {groupCards(list, groups).map((b, bi) => <React.Fragment key={b.group?.id ?? "_" + bi}>{b.group?.title && <GroupHead g={b.group} n={b.cards.length} />}
               {b.cards.map((k) => { const tap = () => (tapOpens ? onOpen!(k) : setPicked(k.id))
                 // a card with its own buttons cannot be a <button> (no nested buttons): same look as a div role=button
                 return k.actions

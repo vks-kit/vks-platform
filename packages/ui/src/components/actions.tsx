@@ -4,6 +4,7 @@ import { useFormStatus } from "react-dom"
 import { Check, X } from "lucide-react"
 import { cn } from "../lib/cn"
 import { applyPatches, type ListPatch } from "../lib/actions"
+import { earlyUploadReducer, type EarlyUpload } from "../lib/kit093"
 import { Button, type ButtonProps } from "./button"
 import { toast } from "./toaster"
 
@@ -221,4 +222,39 @@ export function ExpandCard({ summary, cover, coverClassName, coverHeight = 220, 
         </>, document.body)}
     </div>
   )
+}
+
+/**
+ * Use to start uploading a photo or file the moment it is picked, so the wait happens while the guard types and Save
+ * only sends the text. Each file gets progress for FileItem; settle() waits for the rest when Save is pressed (throws if
+ * one failed, so the form can ask to retry); remove() aborts that upload. For saving a whole form use SubmitButton
+ * instead; for queued offline writes use OfflineQueue instead.
+ *
+ * upload(file, { onProgress, signal }) is yours: call onProgress(0-100) as bytes go and honour signal (fetch(…, { signal })).
+ */
+export function useEarlyUpload<T = unknown>(upload: (file: File, opts: { onProgress: (pct: number) => void; signal: AbortSignal }) => Promise<T>) {
+  const [items, dispatch] = React.useReducer(earlyUploadReducer<T>, [])
+  const jobs = React.useRef(new Map<string, { promise: Promise<T>; ctl: AbortController }>())
+  const up = React.useRef(upload); up.current = upload
+  const run = React.useCallback((id: string, file: File) => {
+    const ctl = new AbortController()
+    const promise = up.current(file, { onProgress: (pct) => dispatch({ type: "progress", id, pct }), signal: ctl.signal })
+    jobs.current.set(id, { promise, ctl })
+    promise.then((result) => { if (jobs.current.get(id)?.ctl === ctl) dispatch({ type: "done", id, result }) },
+      (error) => { if (jobs.current.get(id)?.ctl === ctl) dispatch({ type: "error", id, error }) })
+    promise.catch(() => {}) // the state carries the error; settle() rethrows it
+  }, [])
+  const add = React.useCallback((files: File | File[] | FileList) => {
+    for (const file of Array.from(files instanceof File ? [files] : files)) {
+      const id = Math.random().toString(36).slice(2) + Date.now().toString(36)
+      dispatch({ type: "add", id, file }); run(id, file)
+    }
+  }, [run])
+  const remove = React.useCallback((id: string) => { jobs.current.get(id)?.ctl.abort(); jobs.current.delete(id); dispatch({ type: "remove", id }) }, [])
+  const retry = React.useCallback((id: string, file: File) => { jobs.current.get(id)?.ctl.abort(); dispatch({ type: "retry", id }); run(id, file) }, [run])
+  const reset = React.useCallback(() => { jobs.current.forEach((j) => j.ctl.abort()); jobs.current.clear(); dispatch({ type: "reset" }) }, [])
+  React.useEffect(() => () => jobs.current.forEach((j) => j.ctl.abort()), [])
+  /** Waits for every upload still running and returns all results in the order they were added. */
+  const settle = React.useCallback(() => Promise.all([...jobs.current.values()].map((j) => j.promise)), [])
+  return { items, add, remove, retry: (u: EarlyUpload<T>) => retry(u.id, u.file), reset, settle, busy: items.some((u) => u.status === "uploading"), failed: items.some((u) => u.status === "error") }
 }

@@ -83,7 +83,7 @@ export function DateInput({ id, value, onChange, today, minAge = 16, invalid, on
     const cur = value ? +value.slice(0, 4) : 0
     setStep("y"); setPage(cur && cur <= maxY ? Math.min(maxY - 11, cur - (cur % 12 === 0 ? 0 : 5)) : maxY - 11)
   }
-  const cell = "vks-press flex h-11 items-center justify-center rounded-lg text-sm tabular-nums transition-colors hover:bg-muted disabled:opacity-30 disabled:hover:bg-transparent md:h-9"
+  const cell = "vks-press flex h-11 items-center justify-center rounded-lg text-sm tabular-nums transition-colors hover:bg-muted disabled:opacity-30 disabled:hover:bg-transparent md:pointer-fine:h-9"
   const on = "bg-primary font-bold text-primary-foreground hover:bg-primary"
   const head = (title: React.ReactNode, prev?: () => void, next?: () => void, canNext = true) => (
     <div className="mb-2 flex items-center justify-between">
@@ -118,7 +118,7 @@ export function DateInput({ id, value, onChange, today, minAge = 16, invalid, on
               {monthCells(y, m).map((d, i) => {
                 if (!d) return <div key={i} />
                 const iso = toISO(y, m, d)
-                return <button key={i} type="button" disabled={iso > maxIso} aria-label={iso} onClick={() => { onChange(iso); setText(fmtDmy(iso)); onText?.(fmtDmy(iso)); setOpen(false) }} className={cn(cell, "mx-auto size-11 rounded-full md:size-9", iso === value && on)}>{d}</button>
+                return <button key={i} type="button" disabled={iso > maxIso} aria-label={iso} onClick={() => { onChange(iso); setText(fmtDmy(iso)); onText?.(fmtDmy(iso)); setOpen(false) }} className={cn(cell, "mx-auto size-11 rounded-full md:pointer-fine:size-9", iso === value && on)}>{d}</button>
               })}
             </div>
           </>}

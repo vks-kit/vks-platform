@@ -103,6 +103,8 @@ export const kit094Docs: Doc[] = [
     desc: "Top of an employee profile: the photo card (main photo 4:5 + thumbnails, Lightbox) with name (nickname), copyable code, ONE chip row, start / tenure line and the ⋯ slot, the contact lines (phone + WhatsApp via ContactActions, emergency, lodging; numbers copy on tap), and the current-seat card (ticket over a map).",
     file: FILE, importLine: 'import { ProfileTop, type ProfileContact } from "@vks-kit/ui/hr"',
     demo: L("ProfileTopDemo"), bleed: false,
+    examples: [{ id: "edit", title: "0.9.3: photo controls (onPhoto / onPhotos)", note: "HR can change photos on the card itself: the camera changes the photo shown, an empty slot says ໃສ່ຮູບ…, the switch on the photo picks the slot, ⊕ fills the first empty one. On a touch screen the buttons stay visible; with a mouse they show on hover / focus.", demo: L("ProfileTopDemo", { edit: true }),
+      code: `<ProfileTop name={p.name} code={p.code}\n  photos={[{ src: uniform?.src, caption: "ຊຸດ VKS" }, { src: plain?.src, caption: "ເສື້ອທຳມະດາ" }]}\n  onPhoto={(i) => openUpload(i === 0 ? 1 : 2)} onPhotos={openPhotoManager} … />` }],
     code: `<ProfileTop name={p.name} nickname={p.nick} code={p.code} photos={photos}
   chips={<><Badge>ຍາມປະຈຳ</Badge><Badge variant="success">ເຮັດວຽກ</Badge></>}
   meta={[{ label: "ເລີ່ມວຽກ", value: "01/03/2025" }, { label: "ອາຍຸງານ", value: "1 ປີ 9 ເດືອນ" }]}
@@ -111,6 +113,9 @@ export const kit094Docs: Doc[] = [
   seat={<><MapView pins={pins} height="100%" /><SeatTicket floating … /></>} />`,
     props: [
       { name: "name / nickname / code / photos / chips / meta / more", type: "…", desc: "Identity block; code copies on tap (toast); more = the only action (⋯ menu)." },
+      { name: "photos[].src", type: "string | null", desc: "0.9.3: optional — an entry without src is an empty slot (shown only with onPhoto). caption = the slot name (ຊຸດ VKS · ເສື້ອທຳມະດາ)." },
+      { name: "onPhoto", type: "(index: number) => void", desc: "0.9.3: photo controls: camera on the photo (change the one shown), empty slot = initials + ໃສ່ຮູບ…, slot switch on the photo, n/N + ⊕ (first empty slot). Open your upload for that slot." },
+      { name: "onPhotos", type: "() => void", desc: "0.9.3: ⤢ / tap on a photo opens your photo manager instead of the Lightbox." },
       { name: "contacts", type: "ProfileContact[]", desc: "{ kind: phone | emergency | home, label, value?, phone?: string | string[] } — phone kind adds the WhatsApp button (mobiles only)." },
       { name: "seat / seatTitle", type: "ReactNode / ReactNode", def: '— / "ຈຸດຍາມ ແລະ ແຜນທີ່"', desc: "Second card (side by side from xl, stacked below); omit for office staff." },
     ],
