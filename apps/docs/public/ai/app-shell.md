@@ -12,7 +12,7 @@ import { AppShell, Fab, type NavItem, type ShellProfile } from "@vks-kit/ui"
 
 ## When to use
 
-- **AppShell**: One breakpoint, whole system pivots on it: 768 px (rule from vks-kit RESPONSIVE.md). Desktop = sidebar rail (collapsible, remembered). Mobile = bottom nav, max 5 items, the rest under "More"; phoneHeader={false} drops the top bar on a phone (when it would only repeat the nav); phoneProfile makes the profile page a bottom tab. Pages slide in the direction you moved in the nav and a thin gold bar sweeps across the top. Every page sits in a PageBoundary: a crash or a page file that will not load shows "reload", never a white screen. 0.6: desktopHeader={false} drops the top bar on desktop too; profile={{ id, name, sub }} builds the sidebar user button.
+- **AppShell**: One breakpoint, whole system pivots on it: 768 px (rule from vks-kit RESPONSIVE.md). Desktop = sidebar rail (collapsible, remembered). Mobile = bottom nav, max 5 items, the rest under "More"; phoneHeader={false} drops the top bar on a phone (when it would only repeat the nav); phoneProfile makes the profile page a bottom tab. Pages slide in the direction you moved in the nav and a thin gold bar sweeps across the top. Every page sits in a PageBoundary: a crash or a page file that will not load shows "reload", never a white screen. 0.6: desktopHeader={false} drops the top bar on desktop too; profile={{ id, name, sub }} builds the sidebar user button. New apps: tabBar swaps the phone's bottom nav for the floating TabBar (search, main action, live, shrink, More).
 - **Fab**: Create button (navy + gold ring, brand-lit). Desktop: sits in the header (use inline). Mobile: floating. Icon must say what it creates. extended = pill with label. 0.9.2: actions = 2-3 more actions that stretch out of the button like drops (goo filter on the full tier, plain slide in lite); the + turns into ×, a tap outside or Escape closes. Only when the main action really has siblings (Scan / Report / Call).
 
 ## Example
@@ -50,6 +50,7 @@ const nav: NavItem[] = [
 | header | ReactNode |  | Sticky top bar, respects the notch. |
 | fab | ReactNode |  | Phone only. |
 | user | ReactNode |  | Bottom of the sidebar. |
+| tabBar | boolean \| TabBar props | false | Phone: the floating TabBar instead of the BottomNav. true = plain; or { shrink, search, action, live, keep, solid }. With action, leave fab out. Without tabBar nothing changes. |
 | collapsible | boolean | true | Desktop rail can shrink to 72 px icons. State is remembered. |
 | phoneHeader | boolean | true | false = no top bar on a phone (the bottom nav is the frame). Use it when the bar would only repeat the app name, the date or the nav. |
 | phoneProfile | NavItem |  | Phone only: adds the profile page as the last bottom-nav tab (desktop opens it from the user chip). e.g. { id: "profile", label: "ຂ້ອຍ", icon: <UserRound /> }. |
@@ -58,5 +59,6 @@ const nav: NavItem[] = [
 
 ## Notes
 
+- New apps: turn on tabBar for the floating bar (search, main action, live, shrink, More). Which one to pick: docs/ai/tab-bar.md.
 - Motion: page = 320 ms slide + fade (transform/opacity only), header bar = 400 ms, bottom nav rises once on load. Lite mode shortens the page swap to 150 ms and snaps the rail.
 - Page gutter: main pads every page 16 px on a phone and 24 px from 768 px, plus room for the bottom nav. Pages must NOT add their own outer p-4 - that doubles the margin and makes tabs look misaligned. Root a phone page with mx-auto flex w-full max-w-md flex-col gap-4. See Design thinking → One page gutter.

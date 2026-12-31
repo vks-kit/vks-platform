@@ -19,6 +19,7 @@ export * from "./components/toaster"
 export * from "./components/logo"
 
 export * from "./components/shell"
+export * from "./components/tab-bar"
 export * from "./components/data-display"
 export * from "./components/wizard"
 export * from "./components/date-picker"

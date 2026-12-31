@@ -9,8 +9,12 @@ import { nextScrollHide, type ScrollHide } from "../lib/kit093"
 import { Sheet, SheetContent, SheetTitle, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "./overlay"
 import { UserChip } from "./data-display"
 import { docTitleText } from "../lib/actions"
+import { FAB_LOOK } from "../lib/fab-look"
+import { TabBar, type TabBarProps } from "./tab-bar"
 
-export type NavItem = { id: string; label: string; icon: React.ReactNode; badge?: number }
+export type NavItem = { id: string; label: string; icon: React.ReactNode; badge?: number
+  /** TabBar only: a shorter name for the bar when the full one is long, e.g. "ຈັດວາງ" for "ຈັດວາງ / ຍ້າຍຈຸດ". The More list keeps the full name. */
+  short?: string }
 
 const RAIL_KEY = "vks.rail"
 /** Collapsed state that survives reloads. Controlled when `collapsed` is passed. */
@@ -52,8 +56,9 @@ function useNavDirection(items: NavItem[], active: string) {
  * Pages slide in the direction you moved in the nav and a thin gold bar sweeps across the top.
  * Every page sits in a PageBoundary: a crash or a page file that will not load shows "reload", never a white screen.
  * 0.6: desktopHeader={false} drops the top bar on desktop too; profile={{ id, name, sub }} builds the sidebar user button.
+ * New apps: tabBar swaps the phone's bottom nav for the floating TabBar (search, main action, live, shrink, More).
  */
-export function AppShell({ items, active, onNavigate, title = "VKS", header, children, fab, user, collapsible = true, phoneHeader = true, phoneProfile, desktopHeader = true, profile, loading, hideNavOnScroll }: {
+export function AppShell({ items, active, onNavigate, title = "VKS", header, children, fab, user, collapsible = true, phoneHeader = true, phoneProfile, desktopHeader = true, profile, loading, hideNavOnScroll, tabBar }: {
   items: NavItem[]; active: string; onNavigate: (id: string) => void; title?: string
   header?: React.ReactNode; children: React.ReactNode; fab?: React.ReactNode; user?: React.ReactNode
   /** Desktop rail can shrink to icons. Default true. */
@@ -83,6 +88,11 @@ export function AppShell({ items, active, onNavigate, title = "VKS", header, chi
   loading?: boolean
   /** 0.9.3: phone bottom nav steps aside while you scroll down a long page and comes back when you scroll up. */
   hideNavOnScroll?: boolean
+  /**
+   * Phone: use the floating TabBar in place of BottomNav. true = plain, or its options, e.g. { shrink: true } or
+   * { action: { label, actions } }. Put the main button in tabBar.action, not in fab. Left out = BottomNav, exactly as before.
+   */
+  tabBar?: boolean | Omit<TabBarProps, "items" | "active" | "onNavigate" | "className">
 }) {
   const dir = useNavDirection(items, active)
   const tab = phoneProfile ?? (profile ? { id: profile.id, label: profile.label ?? "ຂ້ອຍ", icon: profile.icon ?? <UserRound /> } : undefined)
@@ -96,10 +106,12 @@ export function AppShell({ items, active, onNavigate, title = "VKS", header, chi
         {showHeader && <header className={cn(!phoneHeader && "max-md:hidden", !desktopHeader && "md:hidden", "vks-glass sticky top-0 z-30 flex items-center gap-3 border-b border-border/60 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] shadow-[0_10px_24px_-22px_rgb(20_23_61/.6)] md:px-6")}>
           <span aria-hidden className="vks-hairline pointer-events-none absolute inset-x-0 top-0 opacity-70" />{header}
           <span key={active} aria-hidden className="vks-route-bar pointer-events-none absolute inset-x-0 -bottom-px h-0.5 bg-gold" /></header>}
-        <main key={active} className={cn("flex-1 p-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-6", dir === "back" ? "vks-page-back" : "vks-page-fwd")}><PageBoundary resetKey={active}>{children}</PageBoundary></main>
+        <main key={active} className={cn("flex-1 p-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-6", tabBar && "max-md:pb-[calc(var(--tab-bar-room,7.5rem)+env(safe-area-inset-bottom))]", dir === "back" ? "vks-page-back" : "vks-page-fwd")}><PageBoundary resetKey={active}>{children}</PageBoundary></main>
       </div>
       {fab}
-      <BottomNav items={phoneItems} active={active} onNavigate={onNavigate} hideOnScroll={hideNavOnScroll} className="md:hidden" />
+      {tabBar
+        ? <TabBar {...(tabBar === true ? {} : tabBar)} items={phoneItems} active={active} onNavigate={onNavigate} className="md:hidden" />
+        : <BottomNav items={phoneItems} active={active} onNavigate={onNavigate} hideOnScroll={hideNavOnScroll} className="md:hidden" />}
       <TopProgress active={!!loading} />
     </div>
   )
@@ -252,7 +264,6 @@ function useHideOnScroll(on: boolean, key: string) {
 }
 
 const FAB_POS = "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 md:hidden"
-const FAB_LOOK = "flex h-14 items-center justify-center gap-2 rounded-full bg-primary bg-[image:linear-gradient(180deg,rgb(255_255_255/.14),transparent_55%)] text-primary-foreground ring-2 ring-gold/70 ring-offset-2 ring-offset-background shadow-[0_14px_30px_-10px_rgb(20_23_61/.65),inset_0_1px_0_rgb(255_255_255/.22)] dark:bg-gold dark:text-gold-foreground dark:ring-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-6"
 /** 0.9.2: one extra action on the Fab (speed dial). */
 export type FabAction = { label: string; icon: React.ReactNode; onClick: () => void }
 /**

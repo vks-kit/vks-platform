@@ -35,6 +35,7 @@ import { SwapSaveDemo, SwapBitsDemo, RevealDemo, CornersDemo, ShimmerDemo, Disso
 import { TopProgressDemo, FitTextDemo, SearchBusyDemo, HideNavDemo, TouchSizeDemo, BlurImageDemo, EarlyUploadDemo, DangerLeftDemo, TextWrapDemo, SwipeTabsDemo } from "../../docs/src/docs/kit096"
 import { NoFlashDemo, ToastPauseDemo, DeadZoneDemo, AnchorDemo, BadgePopDemo, DensityDemo, BadgeIconDemo, SoftSettingsDemo, FieldCheckDemo } from "../../docs/src/docs/kit097"
 import { SlideConfirmDemo, RecedeDemo, CardMorphDemo, ToastProgressDemo, AvatarTagsDemo, SearchCollapsedDemo, SweepDemo, ChangedDemo, InsightDemo, RecapDemo, EmptyDoneDemo, RowMutedDemo, OpticalPadDemo, OpticalChevronDemo, OpticalNudgeDemo } from "../../docs/src/docs/kit098"
+import { TabBarOverlayDemo } from "../../docs/src/docs/tab-bar"
 import { PersonPickerDemo, ProgressFooterDemo, SidePaneDialogDemo, ControlRowDemo, EmptyGapDemo, ListManagerDemo, AmountChecklistDemo, TenureTrackDemo } from "../../docs/src/docs/kit093"
 
 function FieldsGallery() {
@@ -273,6 +274,7 @@ export function More() {
         <Kit093YouTube />
         <Kit093Creators />
         <Kit093Shares />
+        <Sec id="tab-bar" title="Draft · TabBar: one floating phone bar, five behaviours (search, main action, live, shrink, More)"><TabBarOverlayDemo /></Sec>
         <Kit092Motion />
         <KitHr />
         <DomainKit />

@@ -818,3 +818,121 @@ html[data-morph]::view-transition-group(*) { animation-duration: .34s; animation
 /* step slide (Wizard, StepSlide): off in lite mode and for reduced motion */
 [data-perf=lite] .vks-step-next, [data-perf=lite] .vks-step-prev { animation: none; }
 @media (prefers-reduced-motion: reduce) { .vks-step-next, .vks-step-prev { animation: none; } }
+
+/* ---- TabBar: the floating phone bar (search, main action, live, shrink, More) ----
+   One piece of glass narrows to a circle and widens back on the same curve both ways. The tabs keep their size inside it and are
+   uncovered, never squeezed. Its width is animated on purpose, like .vks-rail: one or two small fixed boxes that push nothing else.
+   Everything that moves with it (row, circle, live bar, action) uses transform, translate and opacity.
+   --h bar height, --c circle, --off how far the tabs stop from the right edge (room for the search button). */
+.vks-fbar { --h: 72px; --c: 62px; --off: 0px; --lift: 0px; --fold: .4s cubic-bezier(.35,.15,.15,1); --pop: .38s cubic-bezier(.3,1.3,.5,1); position: relative; z-index: 40; }
+.vks-fbar[data-dense] { --h: 62px; }
+.vks-fbar[data-search] { --off: 70px; }
+.vks-fbar[data-live]:not([data-solo]) { --lift: 62px; }
+.vks-fbar-dock { position: fixed; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); height: var(--h); max-width: 30rem; margin-inline: auto; z-index: 3; container-type: inline-size; pointer-events: none; transform: translate3d(0,calc(var(--kb,0px) * -1),0); transition: transform .2s var(--ease-ios); }
+.vks-fbar-dock button, .vks-fbar-dock form, .vks-fbar-glass, .vks-fbar-panel { pointer-events: auto; }
+.vks-fbar-dock [inert], .vks-fbar-dock [inert] * { pointer-events: none; }
+.vks-fbar-glass { background: color-mix(in oklab, var(--card) 80%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .6), inset 1.5px 2px 1px -1px rgb(255 255 255 / .95), 0 0 0 1px rgb(20 23 61 / .12), 0 8px 24px rgb(20 23 61 / .18); }
+.dark .vks-fbar-glass { box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .12), inset 1.5px 2px 1px -1px rgb(255 255 255 / .22), 0 0 0 1px rgb(0 0 0 / .2), 0 8px 24px rgb(0 0 0 / .4); }
+.vks-fbar[data-solid] .vks-fbar-glass { background: color-mix(in oklab, var(--card) 96%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* the last rows fade out under the bar instead of being cut by it */
+.vks-fbar-fade { position: fixed; inset: auto 0 0; height: calc(var(--h) + 4px + env(safe-area-inset-bottom)); z-index: 1; pointer-events: none; background: linear-gradient(transparent, var(--background) 85%); }
+.vks-fbar[data-solid] .vks-fbar-fade { display: none; }
+.vks-fbar-shut { position: fixed; inset: 0; z-index: 2; cursor: default; animation: vks-fbar-dim .2s ease-out both; }
+.vks-fbar-shut[data-dim] { background: rgb(10 11 30 / .28); }
+@keyframes vks-fbar-dim { from { opacity: 0 } }
+
+/* tabs */
+.vks-fbar-tabs { position: absolute; left: 0; top: 0; width: calc(100% - var(--off)); height: var(--h); border-radius: 36px; overflow: hidden; overflow: clip; contain: layout; transition: width var(--fold), height var(--fold), top var(--fold); }
+.vks-fbar-row { position: absolute; left: 0; top: 50%; width: calc(100cqw - var(--off)); height: var(--h); margin-top: calc(var(--h) / -2); display: flex; gap: 2px; padding: 0 8px; transition: opacity .2s .05s, visibility 0s; }
+.vks-fbar-tab { position: relative; z-index: 1; flex: 1 1 auto; min-width: 48px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding-top: 2px; border-radius: 24px; font-size: 13px; font-weight: 600; color: var(--muted-foreground); transition: color .2s; }
+.vks-fbar-tab[aria-current] { color: var(--foreground); }
+.vks-fbar-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: -4px; }
+.vks-fbar[data-dense] .vks-fbar-tab { gap: 1px; font-size: 12px; }
+.vks-fbar-slot { position: relative; display: grid; place-items: center; width: 60px; max-width: 100%; height: 32px; flex: none; }
+.vks-fbar[data-dense] .vks-fbar-slot { width: 52px; height: 30px; }
+.vks-fbar-ico { transition: transform var(--pop); }
+.vks-fbar-ico svg { width: 22px; height: 22px; transition: stroke-width .2s; }
+.vks-fbar-tab[aria-current] .vks-fbar-ico { transform: translate3d(0,-1px,0) scale(1.1); }
+.vks-fbar-tab[aria-current] .vks-fbar-ico svg { stroke-width: 2.3; }
+.vks-fbar-tab:active .vks-fbar-ico { transform: scale(.9); }
+.vks-fbar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.6; }
+.vks-fbar-names { display: grid; justify-items: center; max-width: 5.5rem; }
+.vks-fbar-names > * { grid-area: 1 / 1; max-width: 100%; }
+.vks-fbar-names > [aria-hidden] { visibility: hidden; }
+.vks-fbar-fresh { animation: vks-fbar-dim .24s ease-out; }
+.vks-fbar-badge { position: absolute; top: -3px; left: calc(50% + 4px); min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--destructive); color: var(--destructive-foreground); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--card); }
+.vks-fbar-dot { top: 1px; left: calc(50% + 8px); min-width: 10px; height: 10px; padding: 0; }
+.vks-fbar-hl, .vks-fbar-mini .vks-fbar-slot { border-radius: 999px; background: linear-gradient(180deg, color-mix(in oklab, var(--gold) 26%, transparent), color-mix(in oklab, var(--gold) 12%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 40%, transparent); }
+.vks-fbar-hl.vks-ind[data-anim=true] { transition: transform var(--pop), width var(--pop); }
+
+/* the circle it folds into */
+.vks-fbar-mini { position: absolute; left: 0; top: calc((var(--h) - var(--c)) / 2); width: var(--c); height: var(--c); border-radius: 999px; display: grid; place-items: center; color: var(--foreground); transform: scale(.7); opacity: 0; visibility: hidden; transition: transform .16s, opacity .14s, visibility 0s .16s; }
+.vks-fbar-mini .vks-fbar-slot { width: 44px; height: 30px; }
+.vks-fbar-mini:focus-visible, .vks-fbar-find:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.vks-fbar:is([data-fold],[data-find]) .vks-fbar-tabs { width: var(--c); height: var(--c); top: calc((var(--h) - var(--c)) / 2); }
+.vks-fbar:is([data-fold],[data-find]) .vks-fbar-row { opacity: 0; visibility: hidden; transition: opacity .22s .07s, visibility 0s .29s; }
+.vks-fbar:is([data-fold],[data-find]) .vks-fbar-mini { transform: none; opacity: 1; visibility: visible; transition: transform .22s .18s, opacity .2s .18s, visibility 0s; }
+
+/* search: the field grows out of its round button */
+.vks-fbar-find { position: absolute; right: 0; top: 0; width: 62px; height: 62px; border-radius: 999px; display: grid; place-items: center; color: var(--foreground); transition: opacity 0s .4s; }
+.vks-fbar-find svg, .vks-fbar-field svg { width: 22px; height: 22px; flex: none; }
+.vks-fbar[data-find] .vks-fbar-find { opacity: 0; transition: none; }
+.vks-fbar-field { position: absolute; left: calc(100% - 62px); right: 0; top: 0; height: 62px; border-radius: 31px; display: flex; align-items: center; gap: 8px; padding: 0 9px 0 20px; overflow: hidden; overflow: clip; contain: layout; color: var(--foreground); visibility: hidden; transition: left var(--fold), visibility 0s .4s; }
+.vks-fbar-field > :not(svg) { opacity: 0; transition: opacity .14s; }
+.vks-fbar[data-find] .vks-fbar-field { left: 70px; visibility: visible; transition: left var(--fold), visibility 0s; }
+.vks-fbar[data-find] .vks-fbar-field > :not(svg) { opacity: 1; transition: opacity .2s .16s; }
+.vks-fbar-field:focus-within { outline: 2px solid var(--ring); outline-offset: 1px; }
+.vks-fbar-field input { flex: 1; min-width: 0; height: 44px; background: none; border: 0; outline: 0; font-size: 16px; line-height: 1.6; }
+.vks-fbar-field input::placeholder { color: var(--muted-foreground); opacity: 1; }
+.vks-fbar-field > button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 999px; }
+.vks-fbar-results { position: fixed; inset: 0 0 var(--kb,0px); z-index: 1; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: calc(16px + env(safe-area-inset-top)) 16px calc(var(--h) + 28px + env(safe-area-inset-bottom)); background: var(--background); opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; }
+.vks-fbar-results[data-on] { opacity: 1; visibility: visible; transition: opacity .2s, visibility 0s; }
+
+/* live: sits above the tabs; when they fold it moves down beside the circle */
+.vks-fbar-live { position: absolute; left: 0; right: 0; bottom: calc(var(--h) + 8px); height: 54px; transition: transform var(--fold), left var(--fold), right var(--fold), translate .3s var(--ease-out-quint), opacity .2s; animation: vks-fbar-rise .34s var(--ease-out-quint); }
+.vks-fbar-live[data-on=false] { translate: 0 14px; opacity: 0; }
+@keyframes vks-fbar-rise { from { translate: 0 18px; opacity: 0 } }
+.vks-fbar-pill { display: flex; align-items: center; gap: 10px; height: 100%; padding: 5px 5px 5px 16px; border-radius: 999px; overflow: hidden; overflow: clip; contain: layout; }
+.vks-fbar[data-fold] .vks-fbar-live, .vks-fbar[data-find] .vks-fbar-live { left: 70px; }
+.vks-fbar[data-fold] .vks-fbar-live { right: var(--off); transform: translate3d(0,calc(8px + var(--h) - (var(--h) - 54px) / 2),0); }
+.vks-fbar[data-find] .vks-fbar-live { left: 0; }
+.vks-fbar[data-solo] .vks-fbar-live { bottom: 0; height: 62px; }
+.vks-fbar[data-solo] .vks-fbar-pill { padding-right: 9px; }
+.vks-fbar-tray { width: 44px; height: 44px; margin-right: -8px; flex: none; display: grid; place-items: center; border-radius: 999px; overflow: hidden; transition: width var(--fold), margin var(--fold), opacity .16s, visibility 0s; }
+.vks-fbar-tray svg { width: 22px; height: 22px; transition: transform .3s var(--ease-out-quint); }
+.vks-fbar-tray[aria-expanded=true] svg { transform: rotate(180deg); }
+.vks-fbar[data-fold] .vks-fbar-tray { width: 0; margin-right: -10px; opacity: 0; visibility: hidden; transition: width var(--fold), margin var(--fold), opacity .16s, visibility 0s .16s; }
+
+/* main action: above the bar on the right; the label eases into the circle, and with shrink the button drops beside the folded bar */
+.vks-fbar-act { position: absolute; right: 2px; bottom: calc(var(--h) + 12px + var(--lift)); transition: transform var(--fold), scale .26s var(--ease-out-quint), opacity .2s; animation: vks-fbar-grow .3s var(--ease-out-quint); }
+.vks-fbar-act[data-on=false] { scale: .6; opacity: 0; }
+@keyframes vks-fbar-grow { from { scale: .6; opacity: 0 } }
+.vks-fbar[data-fold] .vks-fbar-act { transform: translate3d(0,var(--lift),0); }
+.vks-fbar[data-fold]:not([data-live],[data-search]) .vks-fbar-act { transform: translate3d(0,calc(var(--h) + 12px - (var(--h) - 56px) / 2),0); }
+.vks-fbar-go { min-width: 56px; padding: 0; gap: 0; font-size: 15px; font-weight: 700; margin-left: auto; transition: transform .1s ease, padding var(--pop); }
+.vks-fbar-go[data-extended] { padding: 0 18px 0 16px; }
+.vks-fbar-plus { display: inline-flex; transition: transform var(--pop); }
+.vks-fbar-plus[data-turn] { transform: rotate(45deg); }
+.vks-fbar-name { display: grid; grid-template-columns: 1fr; transition: grid-template-columns var(--pop), opacity .2s .08s; }
+.vks-fbar-name > span { min-width: 0; overflow: hidden; white-space: nowrap; line-height: 1.7; padding-left: 8px; }
+.vks-fbar[data-small] .vks-fbar-go { padding: 0 16px; transition-timing-function: ease, cubic-bezier(.4,0,.2,1); }
+.vks-fbar[data-small] .vks-fbar-name { grid-template-columns: 0fr; opacity: 0; transition-timing-function: cubic-bezier(.4,0,.2,1), ease; transition-delay: 0s; }
+.vks-fbar[data-small] .vks-fbar-name > span { padding-left: 0; }
+
+/* named actions (main action, live): the first is closest to the thumb */
+.vks-fbar-menu { position: absolute; right: 0; bottom: calc(100% + 12px); display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 8px; visibility: hidden; transition: visibility 0s .2s; }
+.vks-fbar-menu[data-on] { visibility: visible; transition: none; }
+.vks-fbar-menu > button { white-space: nowrap; box-shadow: 0 6px 18px rgb(20 23 61 / .2); transform: translate3d(0,14px,0) scale(.86); transform-origin: 100% 100%; opacity: 0; transition: transform .16s, opacity .14s; }
+.vks-fbar-menu[data-on] > button { transform: none; opacity: 1; transition: transform .32s cubic-bezier(.3,1.3,.5,1), opacity .16s; transition-delay: calc(var(--i, 0) * 35ms); }
+
+/* More: opens above its own place */
+.vks-fbar-panel { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(17.5rem, 100%); max-height: min(24rem, 60dvh); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 24px; background: var(--card); box-shadow: 0 0 0 1px rgb(20 23 61 / .12), 0 12px 32px rgb(20 23 61 / .24); transform-origin: 100% 100%; transform: scale(.6); opacity: 0; visibility: hidden; transition: transform .2s var(--ease-out-quint), opacity .16s, visibility 0s .2s; }
+.dark .vks-fbar-panel { box-shadow: 0 0 0 1px var(--border), 0 12px 32px rgb(0 0 0 / .5); }
+.vks-fbar-panel[data-on] { transform: none; opacity: 1; visibility: visible; transition: transform .34s cubic-bezier(.3,1.3,.5,1), opacity .16s, visibility 0s; }
+
+@media (max-width: 345px) { .vks-fbar-row { padding: 0 5px; gap: 0; } .vks-fbar-tab { font-size: 12px; } }
+/* cheap phones: solid, so folding repaints a flat shape and no blur */
+[data-perf=lite] .vks-fbar-glass { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-transparency: reduce) { .vks-fbar-glass { background: var(--card) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
+@media (prefers-reduced-motion: reduce) { .vks-fbar, .vks-fbar *, .vks-fbar *::before { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; } }
