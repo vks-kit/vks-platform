@@ -1,0 +1,2 @@
+/** The look of the round create button, shared by Fab and TabBar action. */
+export const FAB_LOOK = "flex h-14 items-center justify-center gap-2 rounded-full bg-primary bg-[image:linear-gradient(180deg,rgb(255_255_255/.14),transparent_55%)] text-primary-foreground ring-2 ring-gold/70 ring-offset-2 ring-offset-background shadow-[0_14px_30px_-10px_rgb(20_23_61/.65),inset_0_1px_0_rgb(255_255_255/.22)] dark:bg-gold dark:text-gold-foreground dark:ring-gold/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-6"

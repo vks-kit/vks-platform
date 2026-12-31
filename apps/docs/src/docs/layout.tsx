@@ -6,6 +6,7 @@ import { Menu, ShieldCheck, Clock, MapPin, Phone, Mail, Bell as BellIcon, Lock, 
 import { FabActionsDemo } from "./kit095"
 import type { Doc } from "./types"
 import { GapRailDemo } from "./kit092"
+import { tabBarFrames } from "./tab-bar"
 import { useT } from "./kit"
 
 const nav: NavItem[] = [
@@ -144,7 +145,7 @@ function LargeTitleDemo() { const t = useT(); return <div className="w-full max-
 function LoginAdaptive() { return useIsMobile() ? <LoginScreenDemo /> : <DesktopFrame frame="login-screen" /> }
 function ProfileAdaptive() { return useIsMobile() ? <ProfileDemo /> : <DesktopFrame frame="profile" h={640} /> }
 /** Pages rendered alone inside a PhoneFrame iframe. */
-export const frames: Record<string, React.FC> = { "app-shell": ShellDemo, "bottom-nav": BottomDemo, "login-card": LoginDemo, "login-screen": LoginScreenDemo, profile: ProfileDemo, touch: SwipeDemo }
+export const frames: Record<string, React.FC> = { "app-shell": ShellDemo, "bottom-nav": BottomDemo, "login-card": LoginDemo, "login-screen": LoginScreenDemo, profile: ProfileDemo, touch: SwipeDemo, ...tabBarFrames }
 
 export const layoutDocs: Doc[] = [
   {
@@ -172,13 +173,14 @@ export const layoutDocs: Doc[] = [
       { name: "active / onNavigate", type: "string / (id) => void", desc: "" }, { name: "title", type: "string", def: '"VKS"', desc: "Sidebar title." },
       { name: "header", type: "ReactNode", desc: "Sticky top bar, respects the notch." }, { name: "fab", type: "ReactNode", desc: "Phone only." },
       { name: "user", type: "ReactNode", desc: "Bottom of the sidebar." },
+      { name: "tabBar", type: "boolean | TabBar props", def: "false", desc: "Phone: the floating TabBar instead of the BottomNav. true = plain; or { shrink, search, action, live, keep, solid }. With action, leave fab out. Without tabBar nothing changes." },
       { name: "collapsible", type: "boolean", def: "true", desc: "Desktop rail can shrink to 72 px icons. State is remembered." },
       { name: "phoneHeader", type: "boolean", def: "true", desc: "false = no top bar on a phone (the bottom nav is the frame). Use it when the bar would only repeat the app name, the date or the nav." },
       { name: "phoneProfile", type: "NavItem", desc: "Phone only: adds the profile page as the last bottom-nav tab (desktop opens it from the user chip). e.g. { id: \"profile\", label: \"ຂ້ອຍ\", icon: <UserRound /> }." },
       { name: "desktopHeader", type: "boolean", def: "true", desc: "0.6: false = no top bar on desktop either. The sidebar and each page's PageHeader already say where you are (rule No top bar)." },
       { name: "profile", type: "ShellProfile", desc: "0.6: { id, name, sub?, src?, label?, icon? }. Desktop: a button under the sidebar that opens the settings page, SettingsPage (current while you are on it). Phone: the settings page as the last bottom tab (ຂ້ອຍ). Replaces a hand-made user button + phoneProfile." },
     ],
-    notes: ["Motion: page = 320 ms slide + fade (transform/opacity only), header bar = 400 ms, bottom nav rises once on load. Lite mode shortens the page swap to 150 ms and snaps the rail.",
+    notes: ["New apps: turn on tabBar for the floating bar (search, main action, live, shrink, More). Which one to pick: docs/ai/tab-bar.md.", "Motion: page = 320 ms slide + fade (transform/opacity only), header bar = 400 ms, bottom nav rises once on load. Lite mode shortens the page swap to 150 ms and snaps the rail.",
       "Page gutter: main pads every page 16 px on a phone and 24 px from 768 px, plus room for the bottom nav. Pages must NOT add their own outer p-4 - that doubles the margin and makes tabs look misaligned. Root a phone page with mx-auto flex w-full max-w-md flex-col gap-4. See Design thinking → One page gutter."],
   },
   {
@@ -203,7 +205,7 @@ export const layoutDocs: Doc[] = [
   },
   {
     slug: "bottom-nav", name: "Bottom nav & FAB", group: "Layout & navigation", badge: "Mobile",
-    desc: "56 px tall tabs above the phone's home bar. The FAB sits above it on the right.",
+    desc: "56 px tall tabs above the phone's home bar. The FAB sits above it on the right. New apps: use the floating Tab bar instead.",
     file: "packages/ui/src/components/shell.tsx", importLine: 'import { BottomNav, Fab } from "@vks-kit/ui"',
     demo: () => <PhoneFrame frame="bottom-nav" h={320} />,
     code: `<BottomNav items={nav} active={page} onNavigate={setPage} />

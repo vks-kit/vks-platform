@@ -155,7 +155,7 @@ function TocInline(t: ReturnType<typeof useToc>) {
 
 /* ---------- component page template ---------- */
 /** Pages whose demo already draws its own phone/desktop frame. */
-const OWN_FRAME = ["app-shell", "bottom-nav", "login-card", "touch"]
+const OWN_FRAME = ["app-shell", "bottom-nav", "login-card", "touch", "tab-bar"]
 /**
  * Device audit: which parts make sense where, decided from what the component needs (hover / right-click / keyboard / wide canvas = desktop;
  * thumb gestures / bottom-docked / safe-area = phone). Anything not listed works on both. A doc's own `device` field wins over this map.

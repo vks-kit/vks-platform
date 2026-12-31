@@ -1,6 +1,6 @@
 # Bottom nav & FAB
 
-> 56 px tall tabs above the phone's home bar. The FAB sits above it on the right.
+> 56 px tall tabs above the phone's home bar. The FAB sits above it on the right. New apps: use the floating Tab bar instead.
 
 - Group: Layout & navigation · Mobile
 - Source: `packages/ui/src/components/shell.tsx`

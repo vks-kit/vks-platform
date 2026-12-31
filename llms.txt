@@ -155,7 +155,7 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [StepSlide](docs/ai/step-slide.md): The Wizard's slide for step windows you build yourself: forward comes from the right, back from the left. Exports: StepSlide
 - [App shell](docs/ai/app-shell.md): Whole-app frame. Navy sidebar on desktop, bottom nav + FAB on a phone. One breakpoint: 768 px. Pages slide in the direction you moved and a gold bar sweeps the header. Exports: AppShell, Fab, NavItem, ShellProfile
 - [Sidebar](docs/ai/sidebar.md): Navy rail. The active pill springs between items with a gold edge and a glow behind the icon; icons pop when clicked; the logo spins in once. Collapses to a 72 px icon rail with tooltips. Exports: Sidebar, SidebarSheet
-- [Bottom nav & FAB](docs/ai/bottom-nav.md): 56 px tall tabs above the phone's home bar. The FAB sits above it on the right. Exports: BottomNav, Fab
+- [Bottom nav & FAB](docs/ai/bottom-nav.md): 56 px tall tabs above the phone's home bar. The FAB sits above it on the right. New apps: use the floating Tab bar instead. Exports: BottomNav, Fab
 - [Page header](docs/ai/page-header.md): Title, subtitle and actions. Actions hide on a phone: put the main one in the FAB. Exports: PageHeader, LargeTitleBar, docTitleText
 - [Login card](docs/ai/login-card.md): Compact centred sign-in card with the logo shine, for simple apps and phones. For a full-page split-screen login with a brand panel use LoginScreen instead. Exports: LoginCard
 - [Login screen](docs/ai/login-screen.md): Premium full-page sign-in (for the compact centred card use LoginCard instead). Desktop: navy aurora brand panel with feature list beside the form. Phone: logo on top, form centred, safe-area padding. Exports: LoginScreen
@@ -174,6 +174,7 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [No hover dead zones](docs/ai/dead-zones.md): Sidebar links (and underline tabs) sit 4 px apart; the hover used to drop out in every gap. Each link's hit area now reaches across the gap with an invisible ::after, so the pointer is always on a link. Looks identical. Exports: Sidebar, TabsList, TabsTrigger
 - [SettingsSection soft rows](docs/ai/soft-settings.md): Settings cards no longer draw a full-strength line under the header and between every row. Rows are split by one faint line (7%) inset to the text; borders stay for inputs, focus and selection. Exports: SettingsSection, SettingsRow
 - [useCardMorph](docs/ai/card-morph.md): Card → page: the tapped card grows into the header of the page it opens (browser View Transitions), so on a phone you never lose which card you tapped. Name the card and the header the same with morphName(id). Browsers without View Transitions, lite mode and reduced motion just switch pages. Exports: useCardMorph, morphName
+- [Tab bar (floating)](docs/ai/tab-bar.md): The phone bar for new apps: one floating glass bar, five behaviours you turn on with props (search, main action, live, shrink, More). Read "Which bar to pick" before choosing. Apps on BottomNav keep it until they are moved on purpose. Exports: AppShell, TabBar, TabBarProps
 
 ## Mobile & touch
 

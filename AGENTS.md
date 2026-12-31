@@ -28,6 +28,7 @@ Full text: `docs/ai/design-thinking.md` (rules "Phone lists" … "Check it like 
 - **Long forms**: parts not needed every time fold on a phone and say what is missing — `FoldSection`. A save that cannot run yet says why — `Button disabledReason`.
 - **Sheets**: never a sheet on a sheet (pickers slide in inside it); buttons never scroll away — `SheetContent footer={…}`.
 - **Frame**: on a phone the bottom nav is the frame — `AppShell phoneHeader={false}` when the bar would only repeat the nav, `profile={{ id, name, sub }}` for the signed-in person.
+- **Phone bar** (owner, 31/12/2026): a new app takes its bar from the kit, `AppShell tabBar`, never a hand-built one. Pick by what people do most, two at most: `docs/ai/tab-bar.md` ("Which bar to pick"). Apps already on `BottomNav` change only when asked.
 - **Profile = settings** (owner, 24/12/2026): the profile button (desktop: under the sidebar, phone: last tab ຂ້ອຍ) opens `SettingsPage`, never a hand-built "my profile" page. Pass `me` (read only from VKS HR), `systems` and `onSignOut`. Links to other VKS systems live only in its section ລະບົບ VKS and only for systems the person may open (the server says which); never a button on a work page. `ProfileView` is for somebody else's record.
 - **Tap opens**: a card or row tap opens the thing; moving/marking happens inside — `Kanban phoneTap="open"`.
 - **Grids and lists** use `grid-cols-[minmax(0,1fr)]` / `min-w-0`: a long line truncates, a row never gets wider than the screen.
@@ -42,7 +43,7 @@ Full text: `docs/ai/design-thinking.md` (rules "Phone lists" … "Check it like 
    - **Add** — nothing fits: follow "Adding a new UI feature" below.
 4. Quick search: `rg -i "<word>" llms.txt docs/ai` or `rg "export function" packages/ui/src/components`.
 
-## The 15 parts you will use most
+## The 16 parts you will use most
 | Need | Use | Catalogue |
 |---|---|---|
 | Any button | `Button` (variants: default, action, gold, outline, ghost…) | docs/ai/button.md |
@@ -56,6 +57,7 @@ Full text: `docs/ai/design-thinking.md` (rules "Phone lists" … "Check it like 
 | Table with sort/search | `DataTable` | docs/ai/data-table.md |
 | Feedback after an action | `toast` | docs/ai/toast.md |
 | Page frame + nav | `AppShell` | docs/ai/app-shell.md |
+| Phone bar of a new app | `AppShell tabBar` (`TabBar`): pick search, action, live, shrink or More | docs/ai/tab-bar.md |
 | Page title + actions | `PageHeader` | docs/ai/page-header.md |
 | Date | `DatePicker` / `DateRangePicker` | docs/ai/date-picker.md |
 | Status pill | `Badge` | docs/ai/badge.md |
