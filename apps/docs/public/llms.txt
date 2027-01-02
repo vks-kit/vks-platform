@@ -29,6 +29,7 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [Submit button (form actions)](ai/submit-button.md): The save button of a React 19 form action: it reads useFormStatus() itself, so it spins, keeps its width and blocks a second tap while <form action> runs. No pending state of your own. Exports: SubmitButton
 - [useEarlyUpload](ai/early-upload.md): Starts uploading a photo the moment it is picked, so the wait happens while the guard types the note. Save then only waits for what is left (often nothing). Each file has progress for FileItem; removing one aborts it. Exports: useEarlyUpload
 - [SlideConfirm](ai/slide-confirm.md): Slide to confirm, for actions that cannot be taken back and must not fire from a stray tap: send SOS, clock out, submit an inspection. Drag the knob to the end; let go early and it springs back; a still tap nudges it to show the way. It buzzes on confirm, spins while onConfirm runs, and springs back if it throws. Exports: SlideConfirm
+- [ProgressButton](ai/progress-button.md): The upload button becomes its own progress bar: it fills as the file goes up, then shows a tick, or turns red and offers another try. The width never changes. Exports: ProgressButton, ProgressState
 
 ## Form
 
@@ -94,6 +95,7 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [toast.progress](ai/toast-progress.md): One toast that shows how far a batch has got ("3 / 8" and a thin gold bar), updated in place by calling again with the same id, and that turns into the success toast (with its buzz) when done reaches total. On slow 3G a guard can see the upload is moving instead of sending again. Exports: toast
 - [ShiftRecap](ai/shift-recap.md): A small win at the end of a shift or patrol round: a gold ring closes on done / total, up to 3 facts rise in, and an optional streak ("ເຂົ້າກະກົງເວລາ 14 ມື້ຕິດ") gives a reason to be on time tomorrow. Show it once after clock-out. Exports: ShiftRecap
 - [Empty tone="done"](ai/empty-done.md): When a list is empty because the work is finished (all checkpoints scanned, all paid), it should not look like "no data": a green orb, the check pops once, no dashed frame, and the next step as the hint. Exports: Empty
+- [SweepReveal (first load)](ai/sweep-reveal.md): On the first load, one soft light crosses the skeleton from the top right to the bottom left, and the content takes its place behind it. Once only, never on a refresh. Exports: SweepReveal
 
 ## Overlays
 
@@ -114,6 +116,7 @@ Before designing a page, read docs/ai/design-thinking.md: one job per page, cont
 - [Expand card](ai/expand-card.md): A card that opens into its own screen as one object (the iOS App Store card) and folds back into the same spot. With cover, the card is the foot of a coloured header that grows to full size while the body is revealed. Phone: full screen; desktop: a centred panel over a dimmed page. Exports: ExpandCard, insetClip
 - [FormActions: Delete away from Save](ai/danger-left.md): On desktop a destructive rare action (more: [{ destructive: true }]) now sits at the far left of the footer, so a red Delete is never a few pixels from Save. The phone layout (⋯ sheet) is unchanged. Exports: FormActions
 - [Sheet recede](ai/sheet-recede.md): SheetContent recede: while a bottom sheet is open the page behind steps back (92%, rounded top, black around it), like iOS, so it is clear the sheet sits on top. The page is held at its scroll position, so the bottom nav and sticky header stay put. Exports: Sheet, SheetTrigger, SheetContent
+- [Interruptible open and close](ai/interruptible.md): Close a sheet, dialog or menu while it is still opening and it turns round from where it is, instead of jumping to fully open first. One line per app, no change to any screen. Exports: initInterruptible
 
 ## Data display
 

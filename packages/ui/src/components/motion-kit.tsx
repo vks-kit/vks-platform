@@ -31,6 +31,42 @@ export function Reveal({ as: Tag = "div", className, children, ...p }: React.HTM
 }
 
 /**
+ * Use on the first load of a screen or card that shows a skeleton: when the data lands, one soft light crosses it from the top
+ * right to the bottom left and the content takes the skeleton's place behind it. Once only: with data there from the start, or on a later refresh, nothing
+ * sweeps. For a list whose rows should come in one by one use Reveal instead; for work that is still running use TopProgress
+ * or ShimmerText instead.
+ */
+export function SweepReveal({ loading, skeleton, children, className, style, ...p }: Omit<React.HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** true until the first data is there. */
+  loading: boolean
+  /** The placeholder (SkeletonCard, SkeletonList …), about as tall as the content. */
+  skeleton: React.ReactNode
+  /** The content. A function is only called once there is data, so it can read it safely. */
+  children: React.ReactNode | (() => React.ReactNode)
+}) {
+  const [phase, setPhase] = React.useState<"loading" | "sweep" | "done">(loading ? "loading" : "done")
+  if (phase === "loading" && !loading) setPhase("sweep")
+  // the diagonal needs the size of the content; measured before the first painted frame. No size = lite or reduced motion: a fade
+  const root = React.useRef<HTMLDivElement>(null), body = React.useRef<HTMLDivElement>(null)
+  const [size, setSize] = React.useState<{ w: number; h: number } | null>(null)
+  React.useLayoutEffect(() => {
+    if (phase !== "sweep" || document.documentElement.dataset.perf === "lite" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+    setSize({ w: root.current!.getBoundingClientRect().width, h: body.current!.getBoundingClientRect().height })
+  }, [phase])
+  const go = phase === "sweep" && size
+  // a tab in the background, or a phone with animations off, may never send animationend
+  React.useEffect(() => { if (phase !== "sweep") return; const t = setTimeout(() => setPhase("done"), 1300); return () => clearTimeout(t) }, [phase])
+  return (
+    <div ref={root} aria-busy={loading || undefined} data-phase={phase} data-go={go ? "" : undefined} className={cn("vks-sr", className)} {...p}
+      style={go ? { ...style, "--w": go.w + "px", "--h": go.h + "px", "--d": (go.w + go.h) / Math.SQRT2 + "px" } as React.CSSProperties : style}>
+      {phase !== "done" && <div key="old" aria-hidden className="vks-sr-old"><div><div>{skeleton}</div></div></div>}
+      {phase !== "loading" && <div key="new" className="vks-sr-new" onAnimationEnd={(e) => { if (e.target === e.currentTarget) setPhase("done") }}><div><div ref={body}>{typeof children === "function" ? children() : children}</div></div></div>}
+      {go && <span key="light" aria-hidden className="vks-sr-light" />}
+    </div>
+  )
+}
+
+/**
  * Use for status words that mean "working right now" (ກຳລັງ sync…, ກຳລັງສົ່ງ…): a light band sweeps across the text, so the
  * line reads as busy without a spinner. Off in lite mode and for reduced motion. For a blocking wait use ProgressHUD instead;
  * for a button that is saving use Button loading instead.

@@ -936,3 +936,53 @@ html[data-morph]::view-transition-group(*) { animation-duration: .34s; animation
 [data-perf=lite] .vks-fbar-glass { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (prefers-reduced-transparency: reduce) { .vks-fbar-glass { background: var(--card) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
 @media (prefers-reduced-motion: reduce) { .vks-fbar, .vks-fbar *, .vks-fbar *::before { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; } }
+
+/* ---- SweepReveal: a light crosses the skeleton once, top right to bottom left, and uncovers the content. A square turned 135deg
+   (so its own "right" points to the bottom left) slides over the box and clips what is in it; the inside makes the exact opposite
+   move, so it stands still while the edge travels: transform only, nothing is re-laid out or masked. --d is how long the box is
+   along that diagonal, the square is 1.5 times that. One square uncovers the content, a second right behind its edge keeps the
+   skeleton. .9s on purpose, longer than the 400 ms rule: it runs once per screen and blocks nothing. ---- */
+.vks-sr { position: relative; }
+.vks-sr > .vks-sr-old > div > div, .vks-sr > .vks-sr-new > div > div { display: flow-root; }
+.vks-sr[data-phase=loading] .vks-shimmer { background-image: linear-gradient(225deg, var(--border) 32%, var(--card) 50%, var(--border) 68%); animation: vks-sr-shimmer 1.8s linear infinite; }
+.vks-sr[data-phase=sweep] .vks-shimmer { animation: none; }
+@keyframes vks-sr-shimmer { to { background-position: 200% 0 } }
+.vks-sr[data-go] { --sr: .9s cubic-bezier(.45,.05,.35,1) both; height: var(--h); overflow: clip; }
+.vks-sr[data-go] > * { position: absolute; left: 50%; top: 50%; width: calc(var(--d) * 1.5); height: calc(var(--d) * 1.5); margin: calc(var(--d) * -.75) 0 0 calc(var(--d) * -.75); will-change: transform; }
+.vks-sr[data-go] > .vks-sr-old { overflow: hidden; animation: vks-sr-old var(--sr); }
+.vks-sr[data-go] > .vks-sr-new { overflow: hidden; animation: vks-sr-go var(--sr); }
+.vks-sr[data-go] > .vks-sr-old > div, .vks-sr[data-go] > .vks-sr-new > div { position: absolute; inset: 0; will-change: transform; animation: vks-sr-stay var(--sr); }
+.vks-sr[data-go] > .vks-sr-old > div { animation-name: vks-sr-old-stay; }
+.vks-sr[data-go] > * > div > div { position: absolute; left: calc(50% - var(--w) / 2); top: calc(50% - var(--h) / 2); width: var(--w); height: var(--h); }
+.vks-sr[data-go] > .vks-sr-light { pointer-events: none; animation: vks-sr-go var(--sr); }
+/* the edge of the square is at 100%; the light is soft on both sides of it, so no hard line shows */
+.vks-sr-light::after { content: ""; position: absolute; inset: 0 -12% 0 auto; width: 36%; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 14%, transparent) 28%, color-mix(in oklab, var(--gold) 34%, transparent) 48%, color-mix(in oklab, var(--card) 92%, var(--gold)) 64%, color-mix(in oklab, var(--card) 92%, var(--gold)) 69%, color-mix(in oklab, var(--card) 45%, transparent) 84%, transparent); }
+@keyframes vks-sr-go { from { transform: rotate(135deg) translate3d(-88%,0,0) } to { transform: rotate(135deg) translate3d(8%,0,0) } }
+@keyframes vks-sr-stay { from { transform: translate3d(88%,0,0) rotate(-135deg) } to { transform: translate3d(-8%,0,0) rotate(-135deg) } }
+@keyframes vks-sr-old { from { transform: rotate(135deg) translate3d(12%,0,0) } to { transform: rotate(135deg) translate3d(108%,0,0) } }
+@keyframes vks-sr-old-stay { from { transform: translate3d(-12%,0,0) rotate(-135deg) } to { transform: translate3d(-108%,0,0) rotate(-135deg) } }
+/* cheap phones: a short fade, no light. Reduced motion: it just appears (SweepReveal sets no data-go for either) */
+.vks-sr[data-phase=sweep]:not([data-go]) > .vks-sr-old { display: none; }
+.vks-sr[data-phase=sweep]:not([data-go]) > .vks-sr-new { animation: vks-fade-in .18s ease-out both; }
+[data-perf=lite] .vks-sr[data-phase=loading] .vks-shimmer { animation: none; background: var(--border); }
+@media (prefers-reduced-motion: reduce) {
+  .vks-sr[data-phase=loading] .vks-shimmer { animation: none; }
+  .vks-sr[data-phase=sweep]:not([data-go]) > .vks-sr-new { animation-duration: .01ms; }
+}
+
+/* ---- ProgressButton: the button is its own progress bar. All four labels share one grid cell, so the widest one sets the
+   width and nothing jumps. The fill only scales. ---- */
+.vks-pbtn[data-progress=busy] { cursor: progress; background-image: none; background-color: color-mix(in oklab, var(--primary) 68%, var(--card)); }
+.vks-pbtn.bg-success[data-progress=busy] { background-color: color-mix(in oklab, var(--success) 58%, var(--foreground)); }
+.vks-pbtn[data-progress=busy]::after { display: none; }
+.vks-pbtn[data-progress=busy]:active { transform: none; }
+.vks-pbtn[data-progress=done] { background-color: var(--success); color: var(--success-foreground); }
+.vks-pbtn[data-progress=error] { background-color: var(--destructive); color: var(--destructive-foreground); }
+.vks-pbtn-fill { position: absolute; inset: 0; z-index: -1; transform-origin: 0 50%; background: var(--primary); transition: transform .25s linear; }
+.vks-pbtn.bg-success .vks-pbtn-fill { background: var(--success); }
+.vks-pbtn-faces { display: grid; place-items: center; }
+.vks-pbtn-face { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; visibility: hidden; }
+.vks-pbtn-face[data-on] { visibility: visible; animation: vks-swap-in .24s var(--ease-out-quint) both; }
+.vks-pbtn-pct { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+[data-perf=lite] .vks-pbtn-face[data-on] { animation-name: vks-swap-lite; }
+@media (prefers-reduced-motion: reduce) { .vks-pbtn-fill { transition: none; } .vks-pbtn-face[data-on] { animation: none; } }
