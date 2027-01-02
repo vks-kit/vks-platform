@@ -36,6 +36,7 @@ import { TopProgressDemo, FitTextDemo, SearchBusyDemo, HideNavDemo, TouchSizeDem
 import { NoFlashDemo, ToastPauseDemo, DeadZoneDemo, AnchorDemo, BadgePopDemo, DensityDemo, BadgeIconDemo, SoftSettingsDemo, FieldCheckDemo } from "../../docs/src/docs/kit097"
 import { SlideConfirmDemo, RecedeDemo, CardMorphDemo, ToastProgressDemo, AvatarTagsDemo, SearchCollapsedDemo, SweepDemo, ChangedDemo, InsightDemo, RecapDemo, EmptyDoneDemo, RowMutedDemo, OpticalPadDemo, OpticalChevronDemo, OpticalNudgeDemo } from "../../docs/src/docs/kit098"
 import { TabBarOverlayDemo } from "../../docs/src/docs/tab-bar"
+import { InterruptibleDemo, ProgressButtonDemo, SweepRevealDemo } from "../../docs/src/docs/motion-three"
 import { PersonPickerDemo, ProgressFooterDemo, SidePaneDialogDemo, ControlRowDemo, EmptyGapDemo, ListManagerDemo, AmountChecklistDemo, TenureTrackDemo } from "../../docs/src/docs/kit093"
 
 function FieldsGallery() {
@@ -275,6 +276,9 @@ export function More() {
         <Kit093Creators />
         <Kit093Shares />
         <Sec id="tab-bar" title="Draft · TabBar: one floating phone bar, five behaviours (search, main action, live, shrink, More)"><TabBarOverlayDemo /></Sec>
+        <Sec id="motion-three" title="Draft · SweepReveal, ProgressButton, interruptible open and close">
+          <div className="grid gap-6 md:grid-cols-3"><SweepRevealDemo /><ProgressButtonDemo /><InterruptibleDemo /></div>
+        </Sec>
         <Kit092Motion />
         <KitHr />
         <DomainKit />
